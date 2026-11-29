@@ -1,0 +1,23 @@
+{{- if .Values.connections }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: chouse-ui-connections-seed
+data:
+  connections.json: |
+    {{- $specs := list }}
+    {{- range $i, $c := .Values.connections }}
+    {{- $specs = append $specs (dict
+          "name" $c.name
+          "host" $c.host
+          "port" (int ($c.port | default 8123))
+          "username" $c.username
+          "database" ($c.database | default "")
+          "sslEnabled" ($c.sslEnabled | default false)
+          "isDefault" ($c.isDefault | default false)
+          "passwordEnvVar" (printf "CHOUSE_SEED_CONNECTION_%d_PASSWORD" $i)) }}
+    {{- end }}
+    {{ toJson $specs }}
+  seed-connections.ts: |
+{{ .Files.Get "files/seed-connections.ts" | indent 4 }}
+{{- end }}

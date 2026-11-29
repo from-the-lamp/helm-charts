@@ -1,6 +1,6 @@
 # lamp-chouse-ui
 
-![Version: 0.1.3](https://img.shields.io/badge/Version-0.1.3-informational?style=flat-square)
+![Version: 0.2.0](https://img.shields.io/badge/Version-0.2.0-informational?style=flat-square)
 
 Thin wrapper around the upstream CHouse UI chart
 
@@ -16,6 +16,8 @@ Thin wrapper around the upstream CHouse UI chart
 |-----|------|---------|-------------|
 | chouse-ui.database.postgres.existingSecret | string | `"chouse-ui-postgres"` |  |
 | chouse-ui.secrets.existingSecret | string | `"chouse-ui-secrets"` |  |
+| chouseUiAppVersion | string | `"3.18.1"` |  |
+| connections | list | `[]` |  |
 | externalSecrets.creationPolicy | string | `"Orphan"` |  |
 | externalSecrets.kind | string | `"ClusterSecretStore"` |  |
 | externalSecrets.name | string | `"vault"` |  |

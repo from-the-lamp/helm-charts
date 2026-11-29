@@ -1,3 +1,13 @@
+# Must track the "chouse-ui" dependency's chart version in Chart.yaml (that
+# chart's own appVersion) - bump both together. Used only by
+# templates/connections-job.yaml, to pin the seed Job to the exact same
+# image as the web Deployment (it mounts its script into that image's own
+# source tree and calls its own internal functions). Chart.yaml's own
+# `dependencies[].version` is the OCI chart version, not the app version, so
+# there is no way to derive this one from it inside a template - it has to
+# be kept in sync by hand.
+chouseUiAppVersion: "3.18.1"
+
 externalSecrets:
   kind: ClusterSecretStore
   name: vault
@@ -61,6 +71,29 @@ sso:
   remoteSecretKey: chouse-ui
   clientIdProperty: gitlab_client_id
   clientSecretProperty: gitlab_client_secret
+
+# Declarative ClickHouse connections (servers CHouse UI can query), seeded
+# by a one-off Job (templates/connections-job.yaml) rather than through
+# Admin > Connections by hand - upstream's own CLI deliberately keeps
+# connection creation UI-only ("stores credentials, so it stays in the UI"),
+# with no supported API/CLI path for it. The Job runs the running app's own
+# createConnection() function from inside its own image (mounted into its
+# source tree), so the encryption can never drift from what the app expects
+# to decrypt - it is not a reimplementation. Idempotent by name: skips (never
+# updates) a connection that already exists, so a later edit made through
+# the UI always wins over a redeploy. Requires postgres.enabled above (the
+# Job reads RBAC_POSTGRES_URL/RBAC_ENCRYPTION_KEY/RBAC_ENCRYPTION_SALT from
+# the same two Secrets as the web Deployment). Empty by default.
+connections: []
+# - name: ""               # shown in the connection selector; also this seed's idempotency key
+#   host: ""
+#   port: 8123
+#   username: ""
+#   database: ""            # optional, empty uses the server's default
+#   sslEnabled: false
+#   isDefault: false
+#   remoteSecretKey: ""     # Vault key holding this ClickHouse user's password
+#   passwordProperty: ""    # Vault property
 
 chouse-ui:
   secrets:
