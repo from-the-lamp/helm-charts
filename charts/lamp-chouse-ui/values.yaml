@@ -43,6 +43,25 @@ postgres:
   remoteSecretKey: postgres
   passwordProperty: users.chouse-ui.password
 
+# GitLab (or any other OIDC) SSO client credentials. `enabled` gates whether
+# THIS chart's ExternalSecret (-> Secret "chouse-ui-sso", holding
+# AUTH_SSO_PROVIDERS_<PROVIDERID>_CLIENT_ID/_CLIENT_SECRET) gets rendered.
+# Neither value belongs in chouse-ui.config.auth.sso.providers.<id> directly
+# - that block is rendered byte-for-byte into a committed, un-encrypted
+# values.yaml at the argo-apps consumer layer (see templates/config-secret.yaml
+# upstream). Per upstream's own loader, a key the config.yaml omits falls back
+# to its env var (nesting joined by underscores, upper-cased) - so the
+# consumer leaves client_id/client_secret out of that provider block entirely
+# and instead wires chouse-ui.extraEnv[].valueFrom.secretKeyRef at this
+# Secret's two keys. `providerId` must match the id the consumer uses as the
+# key under chouse-ui.config.auth.sso.providers. Disabled by default.
+sso:
+  enabled: false
+  providerId: gitlab
+  remoteSecretKey: chouse-ui
+  clientIdProperty: gitlab_client_id
+  clientSecretProperty: gitlab_client_secret
+
 chouse-ui:
   secrets:
     existingSecret: chouse-ui-secrets

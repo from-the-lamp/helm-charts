@@ -1,6 +1,6 @@
 # lamp-chouse-ui
 
-![Version: 0.1.2](https://img.shields.io/badge/Version-0.1.2-informational?style=flat-square)
+![Version: 0.1.3](https://img.shields.io/badge/Version-0.1.3-informational?style=flat-square)
 
 Thin wrapper around the upstream CHouse UI chart
 
@@ -32,6 +32,11 @@ Thin wrapper around the upstream CHouse UI chart
 | secrets.encryptionSaltProperty | string | `"rbac_encryption_salt"` |  |
 | secrets.jwtSecretProperty | string | `"jwt_secret"` |  |
 | secrets.remoteSecretKey | string | `"chouse-ui"` |  |
+| sso.clientIdProperty | string | `"gitlab_client_id"` |  |
+| sso.clientSecretProperty | string | `"gitlab_client_secret"` |  |
+| sso.enabled | bool | `false` |  |
+| sso.providerId | string | `"gitlab"` |  |
+| sso.remoteSecretKey | string | `"chouse-ui"` |  |
 # Trivy scan - Helm Chart
 
 ## Report Summary
