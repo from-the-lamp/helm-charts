@@ -1,6 +1,6 @@
 # lamp-chouse-ui
 
-![Version: 0.1.0](https://img.shields.io/badge/Version-0.1.0-informational?style=flat-square)
+![Version: 0.1.1](https://img.shields.io/badge/Version-0.1.1-informational?style=flat-square)
 
 Thin wrapper around the upstream CHouse UI chart
 
@@ -14,7 +14,6 @@ Thin wrapper around the upstream CHouse UI chart
 
 | Key | Type | Default | Description |
 |-----|------|---------|-------------|
-| chouse-ui.annotations."reloader.stakater.com/auto" | string | `"true"` |  |
 | chouse-ui.extraEnvFrom[0].secretRef.name | string | `"chouse-ui-secrets"` |  |
 | chouse-ui.extraEnvFrom[0].secretRef.optional | bool | `true` |  |
 | chouse-ui.extraEnvFrom[1].secretRef.name | string | `"chouse-ui-postgres"` |  |

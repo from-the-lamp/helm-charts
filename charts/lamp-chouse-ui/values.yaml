@@ -38,8 +38,11 @@ postgres:
   passwordProperty: users.chouse-ui.password
 
 chouse-ui:
-  annotations:
-    reloader.stakater.com/auto: "true"
+  # No Reloader wiring here - the upstream chart's values schema has no
+  # root-level `annotations` field (additionalProperties: false) and no
+  # per-Deployment annotations knob either. Not a real gap: secrets.enabled's
+  # own comment above already says these are never rotated, so there's
+  # nothing for a rolling restart to pick up.
   # optional: true - each Secret only exists when its own feature flag
   # above is enabled; without it this must not block pod startup.
   extraEnvFrom:
