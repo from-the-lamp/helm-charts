@@ -8,8 +8,9 @@ metadata:
     # re-applied on every sync, not a Helm hook. Replace=true alone issues a
     # "kubectl replace" (PUT), which fails once the rendered template
     # differs from the live Job (selector/template-hash immutable fields);
-    # Force=true makes ArgoCD delete and recreate it instead. Idempotency is
-    # the seed script's own job (skip-if-exists), not this annotation's.
+    # Force=true makes ArgoCD delete and recreate it instead. Reconciliation
+    # (create/update/delete to match .Values.connections exactly - see that
+    # value's own comment) is the script's own job, not this annotation's.
     argocd.argoproj.io/sync-options: Replace=true,Force=true
 spec:
   backoffLimit: 6

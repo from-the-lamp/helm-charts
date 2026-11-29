@@ -72,18 +72,27 @@ sso:
   clientIdProperty: gitlab_client_id
   clientSecretProperty: gitlab_client_secret
 
-# Declarative ClickHouse connections (servers CHouse UI can query), seeded
-# by a one-off Job (templates/connections-job.yaml) rather than through
+# Declarative ClickHouse connections (servers CHouse UI can query), fully
+# reconciled by a Job (templates/connections-job.yaml) rather than through
 # Admin > Connections by hand - upstream's own CLI deliberately keeps
 # connection creation UI-only ("stores credentials, so it stays in the UI"),
 # with no supported API/CLI path for it. The Job runs the running app's own
-# createConnection() function from inside its own image (mounted into its
-# source tree), so the encryption can never drift from what the app expects
-# to decrypt - it is not a reimplementation. Idempotent by name: skips (never
-# updates) a connection that already exists, so a later edit made through
-# the UI always wins over a redeploy. Requires postgres.enabled above (the
-# Job reads RBAC_POSTGRES_URL/RBAC_ENCRYPTION_KEY/RBAC_ENCRYPTION_SALT from
-# the same two Secrets as the web Deployment). Empty by default.
+# createConnection()/updateConnection()/deleteConnection() from inside its
+# own image (mounted into its source tree), so the encryption can never
+# drift from what the app expects to decrypt - it is not a reimplementation.
+#
+# THIS LIST IS THE SOURCE OF TRUTH, by name, on every deploy:
+#   - a name not yet in the database is created;
+#   - a name already there is updated to match every field below
+#     (including the password - always re-set, not diffed, since the
+#     Vault-stored one can rotate independently of this file);
+#   - a connection that exists in the database but is NOT in this list is
+#     DELETED. A connection added through Admin > Connections by hand, and
+#     never added here too, is removed on the next sync.
+#
+# Requires postgres.enabled above (the Job reads
+# RBAC_POSTGRES_URL/RBAC_ENCRYPTION_KEY/RBAC_ENCRYPTION_SALT from the same
+# two Secrets as the web Deployment). Empty by default.
 connections: []
 # - name: ""               # shown in the connection selector; also this seed's idempotency key
 #   host: ""
