@@ -4,15 +4,18 @@ externalSecrets:
   refreshInterval: 1h
   creationPolicy: Orphan
 
-# JWT_SECRET/RBAC_ENCRYPTION_KEY/RBAC_ENCRYPTION_SALT, wired in via
-# chouse-ui.extraEnvFrom below rather than the upstream chart's own
-# `secrets.existingSecret` field - that field is a required scalar once
-# non-empty, so flipping this off would leave it pointing at a Secret that
-# doesn't exist. extraEnvFrom + `optional: true` no-ops cleanly instead.
-# Disabled by default; a consumer points remoteSecretKey at its own Vault
-# entry. Never auto-generated or rotated here - the encryption key/salt
-# protect stored ClickHouse connection passwords, and regenerating them
-# makes those unrecoverable.
+# JWT_SECRET/RBAC_ENCRYPTION_KEY/RBAC_ENCRYPTION_SALT. `enabled` only gates
+# whether THIS chart's ExternalSecret (-> Secret "chouse-ui-secrets") gets
+# rendered - chouse-ui.secrets.existingSecret below always points at that
+# same fixed name, so a consumer who disables this and wants upstream's own
+# self-managed Secret instead must also override
+# chouse-ui.secrets.existingSecret to "" (empty) and supply
+# chouse-ui.secrets.jwtSecret/encryptionKey/encryptionSalt inline - upstream
+# requires one of the two paths unconditionally. Disabled by default; a
+# consumer points remoteSecretKey at its own Vault entry. Never
+# auto-generated or rotated here - the encryption key/salt protect stored
+# ClickHouse connection passwords, and regenerating them makes those
+# unrecoverable.
 secrets:
   enabled: false
   remoteSecretKey: chouse-ui
@@ -22,12 +25,15 @@ secrets:
 
 # External PostgreSQL for the RBAC store (required for HA / for the RBAC
 # database to survive a pod restart - the chart's default is SQLite on a
-# PVC). Builds RBAC_POSTGRES_URL from host/user/database plus the role's own
-# Vault-stored password via the ExternalSecret template below - same
+# PVC). `enabled` only gates whether THIS chart's ExternalSecret (-> Secret
+# "chouse-ui-postgres", holding RBAC_POSTGRES_URL built from
+# host/user/database plus the role's own Vault-stored password) gets
+# rendered - chouse-ui.database.postgres.existingSecret below always points
+# at that same fixed name, but it's inert unless the consumer also sets
+# chouse-ui.database.type: postgres (this chart doesn't flip that for you,
+# since it's an upstream field this wrapper doesn't otherwise own). Same
 # host/password-property shape as apps/homelab/platform/postgres' other
-# consumers. Disabled by default; enabling this also requires the consumer
-# to set `chouse-ui.database.type: postgres` (this chart doesn't flip that
-# for you, since it's an upstream field this wrapper doesn't otherwise own).
+# consumers. Disabled by default.
 postgres:
   enabled: false
   host: postgres-rw.postgres.svc.cluster.local
@@ -38,17 +44,8 @@ postgres:
   passwordProperty: users.chouse-ui.password
 
 chouse-ui:
-  # No Reloader wiring here - the upstream chart's values schema has no
-  # root-level `annotations` field (additionalProperties: false) and no
-  # per-Deployment annotations knob either. Not a real gap: secrets.enabled's
-  # own comment above already says these are never rotated, so there's
-  # nothing for a rolling restart to pick up.
-  # optional: true - each Secret only exists when its own feature flag
-  # above is enabled; without it this must not block pod startup.
-  extraEnvFrom:
-    - secretRef:
-        name: chouse-ui-secrets
-        optional: true
-    - secretRef:
-        name: chouse-ui-postgres
-        optional: true
+  secrets:
+    existingSecret: chouse-ui-secrets
+  database:
+    postgres:
+      existingSecret: chouse-ui-postgres
