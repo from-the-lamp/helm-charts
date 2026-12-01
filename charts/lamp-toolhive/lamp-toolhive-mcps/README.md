@@ -1,6 +1,6 @@
 # lamp-toolhive-mcps
 
-![Version: 0.0.70](https://img.shields.io/badge/Version-0.0.70-informational?style=flat-square)
+![Version: 0.0.71](https://img.shields.io/badge/Version-0.0.71-informational?style=flat-square)
 
 ## Values
 
@@ -132,7 +132,7 @@
 | mcp.kubernetes.mcps[2].kubeconfig.property | string | `"kubeconfig-prod-0"` |  |
 | mcp.kubernetes.mcps[2].name | string | `"oracle-0"` |  |
 | mcp.letsfg.enabled | bool | `true` |  |
-| mcp.letsfg.image | string | `"registry.gitlab.com/from-the-lamp/infra/docker-images/lamp-letsfg-mcp:1.1.0"` |  |
+| mcp.letsfg.image | string | `"registry.gitlab.com/from-the-lamp/infra/docker-images/lamp-letsfg-mcp:1.1.3"` |  |
 | mcp.letsfg.mcps[0].name | string | `"letsfg"` |  |
 | mcp.linkedin.enabled | bool | `true` |  |
 | mcp.linkedin.image | string | `"stickerdaniel/linkedin-mcp-server:latest"` |  |
