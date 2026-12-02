@@ -11,6 +11,15 @@
   "schedule": ["every weekend"],
   "timezone": "Europe/Bucharest",
   "recreateWhen": "always",
+  "packageRules": [
+    {
+      "description": "Patch and minor bumps merge themselves once GitLab's pipeline is green; major bumps stay a normal MR for manual review.",
+      "matchUpdateTypes": ["patch", "minor"],
+      "automerge": true,
+      "automergeType": "pr",
+      "platformAutomerge": true
+    }
+  ],
   "ignorePaths": [
     "**/node_modules/**",
     "**/bower_components/**",
