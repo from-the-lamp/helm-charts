@@ -79,6 +79,9 @@ spec:
                 secretKeyRef:
                   name: tailscale-{{ .name }}-auth
                   key: TS_AUTHKEY
+            {{- with .extraEnv }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
           {{- with .resources }}
           resources:
             {{- toYaml . | nindent 12 }}
