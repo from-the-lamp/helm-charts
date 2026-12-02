@@ -18,6 +18,11 @@
       "automerge": true,
       "automergeType": "pr",
       "platformAutomerge": true
+    },
+    {
+      "description": "Major bumps get a label instead of automerge, so ingest-gitlab's webhook handler can reliably flag them for the automated advisory risk review posted as an MR comment.",
+      "matchUpdateTypes": ["major"],
+      "addLabels": ["renovate-major"]
     }
   ],
   "ignorePaths": [
