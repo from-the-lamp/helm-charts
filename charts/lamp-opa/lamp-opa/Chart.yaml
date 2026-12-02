@@ -1,0 +1,8 @@
+apiVersion: v2
+name: lamp-opa
+version: 0.0.1
+
+dependencies:
+  - name: opa-kube-mgmt
+    version: 11.0.14
+    repository: oci://ghcr.io/open-policy-agent/helm

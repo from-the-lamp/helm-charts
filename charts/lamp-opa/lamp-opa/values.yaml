@@ -1,0 +1,93 @@
+# Pure OPA-server wrapper - no policy/secret of its own. Mount a ConfigMap
+# (key "policy.rego") at /policy and a Secret (key "secret.json") at
+# /secrets via extraVolumes/extraVolumeMounts below; lamp-opa-policy is the
+# reusable chart that creates exactly those two resources from a Rego
+# policy string and a Vault path.
+
+opa-kube-mgmt:
+  # Keeps this release's Service/Deployment/ServiceAccount named "opa"
+  # regardless of the Helm release name ArgoCD assigns (the appset gives
+  # each app its own directory basename as releaseName) - without this,
+  # opa.fullname falls back to "<release-name>-opa-kube-mgmt" since the
+  # chart name isn't contained in a short release name.
+  fullnameOverride: opa
+
+  # kube-mgmt sidecar (policy/data sync from ConfigMaps via the Kubernetes
+  # API) and the validating/mutating admission webhook are both unused here
+  # - this deployment exists only to run OPA's envoy_ext_authz_grpc plugin
+  # for Istio's ext_authz. admissionController.enabled is already false by
+  # chart default.
+  mgmt:
+    enabled: false
+
+  # Default true: bootstraps a system.authz.rego + random mgmt token via an
+  # extra initContainer (pulling the kube-mgmt image) and adds
+  # --authentication/--authorization flags, guarding OPA's own REST API -
+  # meant for when kube-mgmt (above) calls that API. Nothing here calls it
+  # (Envoy's ext_authz talks to the gRPC plugin, not the REST API), so this
+  # is pure unused overhead with mgmt disabled; turning it off also drops
+  # the now-pointless kube-mgmt image pull at pod start.
+  authz:
+    enabled: false
+
+  # Chart default is true, which mounts a TLS cert/key from a Secret
+  # "<fullname>-cert" that nothing in this chart (or ours) ever creates -
+  # only cert-manager's own Certificate resource would populate it, and this
+  # chart ships no such template even with certManager.enabled. Left at the
+  # default, the Deployment would reference a Secret that's never created.
+  # OPA's HTTP listener here is only used for in-cluster health checks, so
+  # plain HTTP is fine, matching the original raw-manifest setup.
+  useHttps: false
+
+  image:
+    repository: openpolicyagent/opa
+    # renovate: datasource=docker depName=openpolicyagent/opa
+    tag: "1.23.0-envoy"
+
+  resources:
+    requests:
+      cpu: 10m
+      memory: 64Mi
+    limits:
+      cpu: 100m
+      memory: 128Mi
+
+  # Service port for Envoy's ext_authz gRPC plugin - the chart's own
+  # "port"/"prometheus.port" only cover OPA's REST API and diagnostics.
+  extraPorts:
+    - name: grpc
+      port: 9191
+      protocol: TCP
+      targetPort: 9191
+
+  # Enables the envoy_ext_authz_grpc plugin and console decision logs, then
+  # loads our policy/data files mounted below. extraArgs is spliced
+  # verbatim onto the end of the container's "args:" list after the chart's
+  # own flags (including the bootstrap bundle path, unused here since
+  # bootstrapPolicies is left empty) - OPA's CLI accepts bare file/dir
+  # positional arguments interspersed with flags, so the two paths below
+  # get picked up as additional bundle/data sources. This isn't a
+  # chart-documented use of extraArgs, just a consequence of it being
+  # appended as raw strings.
+  extraArgs:
+    - --set=plugins.envoy_ext_authz_grpc.addr=:9191
+    - --set=plugins.envoy_ext_authz_grpc.path=istio/authz/allow
+    - --set=decision_logs.console=true
+    - /policy/policy.rego
+    - /secrets/secret.json
+
+  extraVolumes:
+    - name: policy
+      configMap:
+        name: opa-policy
+    - name: secret
+      secret:
+        secretName: opa-secret
+
+  extraVolumeMounts:
+    - name: policy
+      mountPath: /policy
+      readOnly: true
+    - name: secret
+      mountPath: /secrets
+      readOnly: true

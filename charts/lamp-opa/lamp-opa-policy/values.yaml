@@ -1,0 +1,14 @@
+# Rego policy text loaded into an OPA instance (e.g. lamp-opa) as a data
+# document, via a ConfigMap this chart renders (templates/configmap.yaml).
+# Left empty by default; a consumer sets its own policy under this key.
+policy: ""
+
+# Vault path/property for the one secret value this chart exposes as a
+# data document (templates/externalsecret.yaml). A consumer sets both.
+secretVaultKey: ""
+secretVaultProperty: ""
+
+# ClusterSecretStore backing the ExternalSecret above - same "vault" store
+# every other app on this cluster uses.
+externalSecrets:
+  storeName: vault
