@@ -20,12 +20,12 @@ mcp:
 
   github:
     enabled: true
-    image: ghcr.io/github/github-mcp-server:v2.2.0
+    image: ghcr.io/github/github-mcp-server:v2.3.0
     mcps: []
 
   gitlab:
     enabled: true
-    image: zereight050/gitlab-mcp:2.3.30
+    image: zereight050/gitlab-mcp:3.1.0
     mcps:
       - name: gitlab
         apiUrl: https://gitlab.com/api/v4
@@ -77,7 +77,7 @@ mcp:
 
   jira:
     enabled: false
-    image: ghcr.io/sooperset/mcp-atlassian:0.24.4
+    image: ghcr.io/sooperset/mcp-atlassian:0.24.8
     mcps: []
 
   atlassian:
@@ -355,7 +355,7 @@ mcp:
 
   sentry:
     enabled: true
-    image: ghcr.io/stacklok/dockyard/npx/sentry-mcp-server:0.42.0
+    image: ghcr.io/stacklok/dockyard/npx/sentry-mcp-server:0.50.0
     mcps: []
 
   linkedin:
