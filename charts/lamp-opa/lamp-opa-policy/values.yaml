@@ -3,10 +3,16 @@
 # Left empty by default; a consumer sets its own policy under this key.
 policy: ""
 
-# Vault path/property for the one secret value this chart exposes as a
-# data document (templates/externalsecret.yaml). A consumer sets both.
-secretVaultKey: ""
-secretVaultProperty: ""
+# One or more Vault-backed secret values this chart exposes to the policy
+# as data documents (templates/externalsecret.yaml), each readable in Rego
+# as data.<key>. A consumer sets one entry per secret the policy needs
+# (e.g. a GitLab shared-secret token and, separately, a Slack signing
+# secret) - every entry lands as its own top-level field in the same
+# opa-secret Secret's secret.json.
+secrets:
+  - key: ""
+    vaultKey: ""
+    vaultProperty: ""
 
 # ClusterSecretStore backing the ExternalSecret above - same "vault" store
 # every other app on this cluster uses.
