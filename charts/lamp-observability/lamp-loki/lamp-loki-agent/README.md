@@ -1,6 +1,6 @@
 # lamp-loki-agent
 
-![Version: 0.6.0](https://img.shields.io/badge/Version-0.6.0-informational?style=flat-square)
+![Version: 0.7.0](https://img.shields.io/badge/Version-0.7.0-informational?style=flat-square)
 
 ## Requirements
 
@@ -29,6 +29,8 @@
 | alloy.config.selector.label.label | string | `"alloy.logs=enabled"` |  |
 | alloy.config.selector.namespace.enabled | bool | `false` |  |
 | alloy.config.selector.namespace.namespaces[0] | string | `"example-ns"` |  |
+| alloy.config.syslog.enabled | bool | `false` |  |
+| alloy.config.syslog.port | int | `1514` |  |
 | alloy.controller.volumes.extra[0].hostPath.path | string | `"/var/run/cilium"` |  |
 | alloy.controller.volumes.extra[0].name | string | `"cilium-run"` |  |
 | alloy.fullnameOverride | string | `"alloy-logs"` |  |

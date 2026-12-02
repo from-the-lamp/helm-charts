@@ -112,6 +112,23 @@ data:
       forward_to = [loki.write.default.receiver]
     }
     {{- end }}
+    {{- if .Values.alloy.config.syslog.enabled }}
+    // OpenWrt/BusyBox syslogd (e.g. a GL.iNet router's `system.ntp.server`-
+    // style remote logging) sends RFC 3164, not the loki.source.syslog
+    // default of RFC 5424 - get this wrong and messages silently fail to
+    // parse. Requires alloy.alloy.extraPorts (UDP, this same port) and
+    // alloy.service.type: NodePort set by the consumer - values.yaml isn't
+    // templated, so those can't be wired automatically from this flag.
+    loki.source.syslog "openwrt" {
+      listener {
+        address       = "0.0.0.0:{{ .Values.alloy.config.syslog.port }}"
+        protocol      = "udp"
+        syslog_format = "rfc3164"
+        labels        = { job = "openwrt_syslog" }
+      }
+      forward_to = [loki.write.default.receiver]
+    }
+    {{- end }}
     loki.write "default" {
       endpoint {
         url = "{{ .Values.alloy.config.endpoint.url }}"

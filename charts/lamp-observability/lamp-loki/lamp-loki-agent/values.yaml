@@ -49,3 +49,11 @@ alloy:
     hubble:
       enabled: false
       path: /var/run/cilium/hubble/events.log
+    # Disabled by default - a UDP listener for remote syslog (e.g. a
+    # router's own `log_ip`/`log_port`/`log_proto=udp`). Enabling this alone
+    # is not enough: the consumer must also add a matching UDP entry to
+    # alloy.alloy.extraPorts and set alloy.service.type: NodePort, since
+    # values.yaml isn't templated and can't wire those from this flag.
+    syslog:
+      enabled: false
+      port: 1514
