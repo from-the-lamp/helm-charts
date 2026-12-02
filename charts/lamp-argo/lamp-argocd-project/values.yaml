@@ -62,7 +62,7 @@ sync:
   selfHeal: true
   createNamespace: true
   changeSyncPolicy: true
-  preserveResourcesOnDeletion: true
+  preserveResourcesOnDeletion: false
   namespaceLabels: {}
   namespaceAnnotations: {}
 

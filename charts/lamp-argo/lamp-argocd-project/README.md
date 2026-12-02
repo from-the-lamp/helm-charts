@@ -1,6 +1,6 @@
-# xdata-argocd-project
+# lamp-argocd-project
 
-![Version: 0.0.4](https://img.shields.io/badge/Version-0.0.4-informational?style=flat-square)
+![Version: 0.0.3](https://img.shields.io/badge/Version-0.0.3-informational?style=flat-square)
 
 ## Values
 
@@ -8,7 +8,7 @@
 |-----|------|---------|-------------|
 | appset.app.annotations | object | `{}` |  |
 | appset.app.nameGenerator | string | `"{{ .Values.project.type }}-{{ .Values.project.environment }}-{{`{{ .path.basename }}`}}"` |  |
-| appset.generators[0].git.directories[0].path | string | `"envs/{{ .Values.project.environment }}/{{ .Values.project.type }}/*"` |  |
+| appset.generators[0].git.files[0].path | string | `"envs/{{ .Values.project.environment }}/{{ .Values.project.type }}/*/appConfig.yaml"` |  |
 | appset.generators[0].git.repoURL | string | `"{{ .Values.git.repo }}"` |  |
 | appset.generators[0].git.revision | string | `"{{ .Values.git.revision }}"` |  |
 | appset.name | string | `"example"` |  |
@@ -53,6 +53,17 @@
 | ignoreDifferences[4].group | string | `"apps"` |  |
 | ignoreDifferences[4].jqPathExpressions[0] | string | `".spec.template.spec.containers[].env[]? | select(.valueFrom.resourceFieldRef != null) | .valueFrom.resourceFieldRef.divisor"` |  |
 | ignoreDifferences[4].kind | string | `"Deployment"` |  |
+| ignoreDifferences[5].group | string | `"external-secrets.io"` |  |
+| ignoreDifferences[5].jqPathExpressions[0] | string | `".spec.data[].remoteRef.conversionStrategy"` |  |
+| ignoreDifferences[5].jqPathExpressions[1] | string | `".spec.data[].remoteRef.decodingStrategy"` |  |
+| ignoreDifferences[5].jqPathExpressions[2] | string | `".spec.data[].remoteRef.metadataPolicy"` |  |
+| ignoreDifferences[5].kind | string | `"ExternalSecret"` |  |
+| ignoreDifferences[6].group | string | `"gateway.networking.k8s.io"` |  |
+| ignoreDifferences[6].jqPathExpressions[0] | string | `".spec.parentRefs[].group"` |  |
+| ignoreDifferences[6].jqPathExpressions[1] | string | `".spec.parentRefs[].kind"` |  |
+| ignoreDifferences[6].jqPathExpressions[2] | string | `".spec.rules[].backendRefs[].group"` |  |
+| ignoreDifferences[6].jqPathExpressions[3] | string | `".spec.rules[].backendRefs[].kind"` |  |
+| ignoreDifferences[6].kind | string | `"HTTPRoute"` |  |
 | project.clusterName | string | `"common-dev-eu-w4-main-0"` |  |
 | project.description | string | `""` |  |
 | project.enabled | bool | `false` |  |
@@ -70,6 +81,13 @@
 | sync.createNamespace | bool | `true` |  |
 | sync.namespaceAnnotations | object | `{}` |  |
 | sync.namespaceLabels | object | `{}` |  |
-| sync.preserveResourcesOnDeletion | bool | `true` |  |
+| sync.preserveResourcesOnDeletion | bool | `false` |  |
 | sync.prune | bool | `true` |  |
 | sync.selfHeal | bool | `true` |  |
+# Trivy scan - Helm Chart
+
+## Report Summary
+
+| Target | Type | Misconfigurations |
+| --- | --- | --- |
+| templates/appset.yaml | helm | 0 |
