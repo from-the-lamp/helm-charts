@@ -37,8 +37,23 @@ data:
         else:
             print(f"{old_file} missing required fields, skipping migration")
 
-    os.chown(token_dir, 10001, 10001)
-    for root, dirs, files in os.walk(token_dir):
-        for name in dirs + files:
-            os.chown(os.path.join(root, name), 10001, 10001)
-    print("token dir owned by 10001:10001")
+    # 2026-12-03: this container runs as the image's own nonroot user (no
+    # securityContext override here), which lacks CAP_CHOWN - chown to a
+    # fixed 10001:10001 only ever worked when this ran as root (or the PVC
+    # happened to already be owned by whatever uid this container runs as).
+    # Confirmed live: crash-looped with PermissionError on the very first
+    # restart after the dual-account (chatgptAccountMode: balancer) change,
+    # even though every file was already migrated ("nothing to migrate").
+    # chown is best-effort here - its only purpose is making sure the main
+    # litellm container can read/write these files, which a PVC already
+    # owned by the right uid (or group-writable via fsGroup) doesn't need -
+    # a denied chown must not crash the init container and block every
+    # future rollout.
+    try:
+        os.chown(token_dir, 10001, 10001)
+        for root, dirs, files in os.walk(token_dir):
+            for name in dirs + files:
+                os.chown(os.path.join(root, name), 10001, 10001)
+        print("token dir owned by 10001:10001")
+    except PermissionError as e:
+        print(f"skipping chown of {token_dir} (not permitted: {e}) - leaving existing ownership as-is")
