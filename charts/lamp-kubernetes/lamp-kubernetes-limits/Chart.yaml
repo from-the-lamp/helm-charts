@@ -1,0 +1,4 @@
+apiVersion: v2
+name: lamp-kubernetes-limits
+version: 0.0.1
+description: Templated per-namespace LimitRange and cluster-wide ValidatingAdmissionPolicy resources

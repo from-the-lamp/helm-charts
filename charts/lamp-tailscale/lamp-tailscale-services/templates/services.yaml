@@ -4,9 +4,20 @@ apiVersion: v1
 kind: Service
 metadata:
   name: {{ .name }}
+  namespace: {{ default $.Release.Namespace .namespace }}
   annotations:
-    tailscale.com/tailnet-fqdn: {{ .name }}.{{ $.Values.tailnet }}
+    tailscale.com/tailnet-fqdn: {{ default (printf "%s.%s" .name $.Values.tailnet) .tailnetFqdn }}
+    {{- with .proxyGroup }}
+    tailscale.com/proxy-group: {{ . }}
+    {{- end }}
+    {{- with .tailnetTags }}
+    tailscale.com/tags: {{ . | quote }}
+    {{- end }}
 spec:
   type: ExternalName
   externalName: placeholder
+  {{- with .ports }}
+  ports:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
 {{- end }}

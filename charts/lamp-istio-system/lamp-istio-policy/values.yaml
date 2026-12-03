@@ -1,0 +1,15 @@
+authorizationPolicies: []
+  # - name: example-ext-authz
+  #   namespace: istio-system # default: release namespace
+  #   targetRef:
+  #     group: gateway.networking.k8s.io
+  #     kind: Gateway
+  #     name: istio-gateway-internal
+  #   action: CUSTOM
+  #   provider:
+  #     name: oauth2-proxy
+  #   rules:
+  #     - to:
+  #         - operation:
+  #             hosts:
+  #               - "example.from-the-lamp.work"

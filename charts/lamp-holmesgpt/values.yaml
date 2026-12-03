@@ -1,3 +1,15 @@
 holmes:
   commonAnnotations:
     reloader.stakater.com/auto: "true"
+
+externalSecrets:
+  kind: ClusterSecretStore
+  name: vault
+  refreshInterval: 1h
+  creationPolicy: Owner
+
+litellmKey:
+  enabled: false
+  secretName: holmes-litellm-key
+  remoteSecretKey: litellm
+  property: holmesgpt_api_key

@@ -1,6 +1,6 @@
 # lamp-oauth2-proxy
 
-![Version: 1.2.1](https://img.shields.io/badge/Version-1.2.1-informational?style=flat-square)
+![Version: 1.2.2](https://img.shields.io/badge/Version-1.2.2-informational?style=flat-square)
 
 ## Requirements
 
@@ -12,6 +12,16 @@
 
 | Key | Type | Default | Description |
 |-----|------|---------|-------------|
+| credentials.clientIdProperty | string | `"oauth-client-id"` |  |
+| credentials.clientSecretProperty | string | `"oauth-client-secret"` |  |
+| credentials.cookieSecretProperty | string | `"cookie-secret"` |  |
+| credentials.enabled | bool | `false` |  |
+| credentials.remoteSecretKey | string | `"oauth2-proxy"` |  |
+| credentials.secretName | string | `"oauth2-proxy-credentials"` |  |
+| externalSecrets.creationPolicy | string | `"Owner"` |  |
+| externalSecrets.kind | string | `"ClusterSecretStore"` |  |
+| externalSecrets.name | string | `"vault"` |  |
+| externalSecrets.refreshInterval | string | `"1h"` |  |
 | oauth2-proxy.config.cookieName | string | `"eikooc"` |  |
 | oauth2-proxy.deploymentAnnotations."reloader.stakater.com/auto" | string | `"true"` |  |
 | oauth2-proxy.extraArgs.cookie-csrf-expire | string | `"5m"` |  |

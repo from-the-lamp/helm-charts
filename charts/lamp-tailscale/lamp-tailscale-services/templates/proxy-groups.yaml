@@ -1,0 +1,14 @@
+{{- range .Values.proxyGroups }}
+---
+apiVersion: tailscale.com/v1alpha1
+kind: ProxyGroup
+metadata:
+  name: {{ .name }}
+spec:
+  type: {{ .type }}
+  {{- with .tags }}
+  tags:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+  replicas: {{ .replicas | default 1 }}
+{{- end }}

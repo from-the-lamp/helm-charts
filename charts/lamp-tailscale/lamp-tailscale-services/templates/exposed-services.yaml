@@ -1,0 +1,21 @@
+{{- range .Values.exposedServices }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .name }}
+  namespace: {{ default $.Release.Namespace .namespace }}
+  annotations:
+    tailscale.com/expose: "true"
+    {{- with .tailnetTags }}
+    tailscale.com/tags: {{ . | quote }}
+    {{- end }}
+    {{- with .hostname }}
+    tailscale.com/hostname: {{ . | quote }}
+    {{- end }}
+spec:
+  selector:
+    {{- toYaml .selector | nindent 4 }}
+  ports:
+    {{- toYaml .ports | nindent 4 }}
+{{- end }}

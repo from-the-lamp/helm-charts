@@ -9,3 +9,15 @@ httpRoutes:
       - backendRefs:
         - name: argocd-argocd-server
           port: 80
+
+serviceEntries: []
+  # - name: example
+  #   namespace: relay # default: release namespace
+  #   hosts:
+  #     - example.relay
+  #   endpoints:
+  #     - address: example-svc.relay.svc.cluster.local
+  #   ports:
+  #     - number: 80
+  #       name: http
+  #       protocol: HTTP

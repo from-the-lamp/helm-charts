@@ -1,0 +1,19 @@
+{{- range .Values.serviceEntries }}
+---
+apiVersion: networking.istio.io/v1beta1
+kind: ServiceEntry
+metadata:
+  name: {{ .name }}
+  namespace: {{ default $.Release.Namespace .namespace }}
+spec:
+  hosts:
+    {{- toYaml .hosts | nindent 4 }}
+  location: {{ default "MESH_EXTERNAL" .location }}
+  resolution: {{ default "DNS" .resolution }}
+  {{- with .endpoints }}
+  endpoints:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+  ports:
+    {{- toYaml .ports | nindent 4 }}
+{{- end }}

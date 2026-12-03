@@ -1,3 +1,7 @@
+serviceAccounts: []
+  # - name: example-sa
+  #   namespace: product-example # default: release namespace
+
 roles: []
   # - name: example-reader
   #   namespace: product-example # default: release namespace

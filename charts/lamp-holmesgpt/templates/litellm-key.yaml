@@ -1,0 +1,19 @@
+{{- if .Values.litellmKey.enabled }}
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: {{ .Values.litellmKey.secretName }}
+spec:
+  refreshInterval: "{{ .Values.externalSecrets.refreshInterval }}"
+  secretStoreRef:
+    kind: "{{ .Values.externalSecrets.kind }}"
+    name: "{{ .Values.externalSecrets.name }}"
+  target:
+    name: {{ .Values.litellmKey.secretName }}
+    creationPolicy: "{{ .Values.externalSecrets.creationPolicy }}"
+  data:
+    - secretKey: masterkey
+      remoteRef:
+        key: {{ .Values.litellmKey.remoteSecretKey }}
+        property: {{ .Values.litellmKey.property }}
+{{- end }}

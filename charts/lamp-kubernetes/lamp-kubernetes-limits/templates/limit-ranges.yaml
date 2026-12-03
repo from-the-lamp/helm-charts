@@ -1,0 +1,26 @@
+{{- range .Values.limitRanges }}
+{{- $spec := . }}
+{{- range .namespaces }}
+---
+apiVersion: v1
+kind: LimitRange
+metadata:
+  name: {{ $spec.name }}
+  namespace: {{ . }}
+spec:
+  limits:
+    - type: Container
+      {{- with $spec.defaultRequest }}
+      defaultRequest:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with $spec.default }}
+      default:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with $spec.max }}
+      max:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+{{- end }}
+{{- end }}

@@ -1,0 +1,4 @@
+apiVersion: v2
+name: lamp-istio-policy
+version: 0.0.1
+description: Templated Istio AuthorizationPolicy resources

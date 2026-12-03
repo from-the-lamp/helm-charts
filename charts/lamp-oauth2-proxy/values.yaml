@@ -19,3 +19,17 @@ oauth2-proxy:
     email-domain: "*"
     oidc-issuer-url: "https://gitlab.com"
     scope: "openid email"
+
+externalSecrets:
+  kind: ClusterSecretStore
+  name: vault
+  refreshInterval: 1h
+  creationPolicy: Owner
+
+credentials:
+  enabled: false
+  secretName: oauth2-proxy-credentials
+  remoteSecretKey: oauth2-proxy
+  clientIdProperty: oauth-client-id
+  clientSecretProperty: oauth-client-secret
+  cookieSecretProperty: cookie-secret

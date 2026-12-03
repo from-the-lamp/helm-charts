@@ -1,3 +1,39 @@
 tailnet: coin-cichlid.ts.net
+
+# ExternalName Services pointing at a tailnet peer, so an in-cluster
+# workload can reach it as a normal Kubernetes Service.
 services: []
   # - name: example
+  #   namespace: tailscale # default: release namespace
+  #   tailnetFqdn: example.coin-cichlid.ts.net # default: "<name>.<tailnet>"
+  #   proxyGroup: example-egress # tailscale.com/proxy-group, omit for the operator default
+  #   ports:
+  #     - port: 443
+  #       protocol: TCP
+  #       name: https
+
+# Dedicated tailscale-operator egress/ingress identities (ProxyGroup CRs) -
+# needed whenever a Service's tailnet identity/tags must differ from the
+# operator-wide proxyConfig.defaultTags, since that default has no
+# per-Service override.
+proxyGroups: []
+  # - name: example-egress
+  #   type: egress # egress | ingress
+  #   tags:
+  #     - "tag:example-egress"
+  #   replicas: 1
+
+# Services exposing an in-cluster workload OUT to the tailnet
+# (tailscale.com/expose), as a separate selector-based Service so
+# ArgoCD's selfHeal has nothing chart-templated to fight over.
+exposedServices: []
+  # - name: example-tailnet
+  #   namespace: example
+  #   hostname: example
+  #   tailnetTags: "tag:example-ingress"
+  #   selector:
+  #     app.kubernetes.io/name: example
+  #   ports:
+  #     - name: http
+  #       port: 8080
+  #       targetPort: 8080

@@ -1,3 +1,22 @@
+externalSecrets:
+  kind: ClusterSecretStore
+  name: vault
+  refreshInterval: 1h
+  creationPolicy: Owner
+
+postgresCredentials:
+  enabled: false
+  secretName: kestra-postgres-credentials
+  remoteSecretKey: postgres
+  passwordProperty: users.kestra.password
+
+storageCredentials:
+  enabled: false
+  secretName: kestra-storage-credentials
+  remoteSecretKey: s3
+  accessKeyProperty: backblaze.from-the-lamp.id
+  secretKeyProperty: backblaze.from-the-lamp.secret
+
 kestra:
   configurations:
     application:
