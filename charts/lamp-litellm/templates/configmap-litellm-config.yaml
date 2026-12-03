@@ -102,6 +102,21 @@ data:
       enable_weighted_failover: true
       num_retries: 2
       timeout: 120
+      {{- if .Values.modelTiers }}
+      # Semantic tier aliases (2026-12-03) - a consumer calling e.g.
+      # "tier-chat-default" gets transparently redirected to whatever
+      # concrete model currently backs that tier, before the router's own
+      # deployment/fallback selection runs. This is pure request-time
+      # redirection: the redirected-to model's own modelFallbacks entry
+      # (below) still applies unchanged, no separate per-tier fallback
+      # chain needed. Lets a new consumer pick a tier instead of a literal
+      # model name, and lets the owner repoint a tier at a different
+      # concrete model in one place instead of N consumer configs - the
+      # one documented exception is the Claude Code CLI, which rejects
+      # non-Claude model strings client-side before a tier alias could
+      # ever apply (see litellm/values.yaml's modelFallbacks comment).
+      model_group_alias: {{ .Values.modelTiers | toJson }}
+      {{- end }}
       # 2026-11-14 incident: Anthropic credit exhaustion and the ChatGPT
       # plan's own usage-limit window are not transient - once a model
       # starts failing this way it stays broken anywhere from tens of
@@ -177,4 +192,8 @@ data:
       {{- if .Values.postgres.enabled }}
       store_model_in_db: true
       allow_requests_on_db_unavailable: true
+      {{- end }}
+      {{- if .Values.alerting.enabled }}
+      alerting: ["slack"]
+      alert_types: {{ .Values.alerting.alertTypes | toJson }}
       {{- end }}
