@@ -193,7 +193,3 @@ data:
       store_model_in_db: true
       allow_requests_on_db_unavailable: true
       {{- end }}
-      {{- if .Values.alerting.enabled }}
-      alerting: ["slack"]
-      alert_types: {{ .Values.alerting.alertTypes | toJson }}
-      {{- end }}

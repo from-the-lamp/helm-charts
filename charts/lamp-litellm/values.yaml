@@ -138,28 +138,6 @@ fallbackTail: []
 # so a tier alias can never reach it).
 modelTiers: {}
 
-# Budget/spend Slack alerting (general_settings.alerting), separate from the
-# otel/prometheus callbacks above - until 2026-12-03 no budget-overrun alert
-# existed anywhere: the only alerting was the homelab app's own VMRules on
-# fallback exhaustion, not spend. slackWebhook's ExternalSecret always
-# renders (same pattern as groqApiKey/openrouterApiKey above, unconditional
-# on alerting.enabled), so it needs platform/litellm's slack_webhook_url
-# property to already exist in Vault before the first apply, same
-# precondition as every other *ApiKey here - otherwise this ExternalSecret
-# just fails to sync (SecretSyncedError), with no effect on the rest of the
-# deployment unless alerting.enabled is also true (environmentSecrets below
-# wires its secret name into the pod unconditionally, but litellm only reads
-# SLACK_WEBHOOK_URL when general_settings.alerting actually includes "slack").
-alerting:
-  enabled: false
-  alertTypes:
-    - budget_alerts
-    - spend_reports
-slackWebhook:
-  secretName: litellm-slack-webhook
-  remoteRef:
-    key: litellm
-    property: slack_webhook_url
 
 # Audio transcription (Whisper) via Groq - same shape as deepseekApiKey/
 # deepseekModels above, each becomes `groq/<model>` in litellm's model_list
@@ -239,7 +217,6 @@ litellm-helm:
     - litellm-postgres-secret
     - litellm-salt
     - litellm-openrouter
-    - litellm-slack-webhook
 
   image:
     repository: registry.gitlab.com/from-the-lamp/infra/docker-images/lamp-litellm

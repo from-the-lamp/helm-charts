@@ -1,6 +1,6 @@
 # lamp-litellm
 
-![Version: 0.9.3](https://img.shields.io/badge/Version-0.9.3-informational?style=flat-square)
+![Version: 0.9.4](https://img.shields.io/badge/Version-0.9.4-informational?style=flat-square)
 
 ## Requirements
 
@@ -12,9 +12,6 @@
 
 | Key | Type | Default | Description |
 |-----|------|---------|-------------|
-| alerting.alertTypes[0] | string | `"budget_alerts"` |  |
-| alerting.alertTypes[1] | string | `"spend_reports"` |  |
-| alerting.enabled | bool | `false` |  |
 | chatgptAccountMode | string | `"single"` |  |
 | chatgptAccounts[0].authFile | string | `"/var/lib/litellm/chatgpt-auth/chatgpt-auth.json"` |  |
 | chatgptAccounts[0].name | string | `"primary"` |  |
@@ -77,7 +74,6 @@
 | litellm-helm.environmentSecrets[5] | string | `"litellm-postgres-secret"` |  |
 | litellm-helm.environmentSecrets[6] | string | `"litellm-salt"` |  |
 | litellm-helm.environmentSecrets[7] | string | `"litellm-openrouter"` |  |
-| litellm-helm.environmentSecrets[8] | string | `"litellm-slack-webhook"` |  |
 | litellm-helm.extraInitContainers[0].command[0] | string | `"python3"` |  |
 | litellm-helm.extraInitContainers[0].command[1] | string | `"/scripts/migrate-chatgpt-auth.py"` |  |
 | litellm-helm.extraInitContainers[0].image | string | `"ghcr.io/berriai/litellm@sha256:83ead050a8e93842f3468a6cad3c43a0abb267915cdc84a0db8354cfd42dfd7c"` |  |
@@ -138,9 +134,6 @@
 | saltKey.remoteRef.key | string | `"litellm"` |  |
 | saltKey.remoteRef.property | string | `"salt_key"` |  |
 | saltKey.secretName | string | `"litellm-salt"` |  |
-| slackWebhook.remoteRef.key | string | `"litellm"` |  |
-| slackWebhook.remoteRef.property | string | `"slack_webhook_url"` |  |
-| slackWebhook.secretName | string | `"litellm-slack-webhook"` |  |
 | whisperModels[0] | string | `"whisper-large-v3"` |  |
 # Trivy scan - Helm Chart
 
