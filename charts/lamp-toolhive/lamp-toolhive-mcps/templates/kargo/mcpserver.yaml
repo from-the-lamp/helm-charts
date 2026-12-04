@@ -21,7 +21,6 @@ spec:
       annotations:
         {{- include "lamp-toolhive-mcps.podAnnotations" . | nindent 8 }}
     spec:
-      serviceAccountName: {{ $item.serviceAccount }}
       volumes:
         - name: kargo-token
           projected:

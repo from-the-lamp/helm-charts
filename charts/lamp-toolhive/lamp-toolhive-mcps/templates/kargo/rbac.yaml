@@ -1,9 +1,7 @@
 {{- if .Values.mcp.kargo.enabled }}
 {{- $clusterRoles := dict }}
 {{- range $item := .Values.mcp.kargo.mcps }}
-{{- if $item.serviceAccount }}
-{{- $_ := set $clusterRoles $item.serviceAccount true }}
-{{- end }}
+{{- $_ := set $clusterRoles (printf "mcp-%s-sa" $item.name) true }}
 {{- end }}
 {{- range $cr, $_ := $clusterRoles }}
 ---
@@ -23,20 +21,21 @@ rules:
     verbs: ["get", "list", "watch", "promote"]
 {{- end }}
 {{- range $item := .Values.mcp.kargo.mcps }}
+{{- $sa := printf "mcp-%s-sa" $item.name }}
 {{- range $ns := $item.projectNamespaces }}
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: RoleBinding
 metadata:
-  name: {{ $item.serviceAccount }}-binding
+  name: {{ $sa }}-binding
   namespace: {{ $ns }}
 roleRef:
   apiGroup: rbac.authorization.k8s.io
   kind: ClusterRole
-  name: {{ $item.serviceAccount }}
+  name: {{ $sa }}
 subjects:
   - kind: ServiceAccount
-    name: {{ $item.serviceAccount }}
+    name: {{ $sa }}
     namespace: {{ $.Release.Namespace }}
 {{- end }}
 {{- end }}

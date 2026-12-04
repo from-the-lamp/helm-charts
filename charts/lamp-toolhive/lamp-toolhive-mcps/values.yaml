@@ -171,8 +171,14 @@ mcp:
   # auth.go's verifyKubernetesToken), then authorizes via plain Kubernetes
   # RBAC (SubjectAccessReview). So this never needs `kargo create token` or
   # a Vault secret - a plain projected ServiceAccount token plus a
-  # namespaced Role/RoleBinding on kargo.akuity.io resources (same pattern
-  # as mcp-k8s-homelab's readonly RBAC) is the whole credential. Freight
+  # ClusterRole/RoleBinding on kargo.akuity.io resources is the whole
+  # credential. No custom ServiceAccount is created here - the toolhive
+  # operator always provisions and forces its own per-MCPServer SA
+  # (`mcp-<name>-sa`) regardless of any podTemplateSpec.serviceAccountName
+  # override (confirmed live via debug_token decoding the pod's actual JWT
+  # `sub` claim - every other MCPServer in this cluster has the same
+  # `<name>-sa`/`<name>-proxy-runner` pair, none has a custom SA), so RBAC
+  # here binds directly to that name instead of fighting it. Freight
   # approval specifically still can't be done by a caller's own kubectl -
   # it's a SubjectAccessReview-only check (patch on freights/status, promote
   # on stages) satisfied by RBAC while kargo-api-server itself performs the
@@ -184,8 +190,7 @@ mcp:
     mcps: []
       # - name: kargo-homelab
       #   url: https://kargo.from-the-lamp.work
-      #   serviceAccount: kargo-mcp     # ServiceAccount created in this chart's own release namespace
-      #   projectNamespaces:            # Role+RoleBinding created in each (kargo-project-<app> convention)
+      #   projectNamespaces:            # ClusterRole+RoleBinding bound to mcp-kargo-homelab-sa in each
       #     - kargo-project-book
 
   # Bridges to Kelos's own console-server REST+WebSocket API
