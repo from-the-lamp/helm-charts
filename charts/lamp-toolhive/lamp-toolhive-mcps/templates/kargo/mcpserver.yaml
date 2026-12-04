@@ -21,16 +21,25 @@ spec:
       annotations:
         {{- include "lamp-toolhive-mcps.podAnnotations" . | nindent 8 }}
     spec:
+      serviceAccountName: {{ $item.serviceAccount }}
+      volumes:
+        - name: kargo-token
+          projected:
+            sources:
+              - serviceAccountToken:
+                  expirationSeconds: {{ $item.tokenDuration | default 3600 }}
+                  path: token
       containers:
         - name: mcp
           env:
             - name: KARGO_API_ADDRESS
               value: {{ $item.url }}
-            - name: KARGO_API_TOKEN
-              valueFrom:
-                secretKeyRef:
-                  name: {{ $item.name }}-mcp-secret
-                  key: token
+            - name: KARGO_API_TOKEN_FILE
+              value: /var/run/secrets/kargo-token/token
+          volumeMounts:
+            - name: kargo-token
+              mountPath: /var/run/secrets/kargo-token
+              readOnly: true
   {{- with $item.env }}
   env:
     {{- toYaml . | nindent 4 }}

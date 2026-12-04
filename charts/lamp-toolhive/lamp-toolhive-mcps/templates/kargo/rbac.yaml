@@ -1,0 +1,36 @@
+{{- if .Values.mcp.kargo.enabled }}
+{{- range $item := .Values.mcp.kargo.mcps }}
+{{- range $ns := $item.projectNamespaces }}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: {{ $item.serviceAccount }}
+  namespace: {{ $ns }}
+rules:
+  - apiGroups: ["kargo.akuity.io"]
+    resources: ["promotions"]
+    verbs: ["create", "get", "list", "watch"]
+  - apiGroups: ["kargo.akuity.io"]
+    resources: ["freights", "freights/status"]
+    verbs: ["get", "list", "watch", "patch"]
+  - apiGroups: ["kargo.akuity.io"]
+    resources: ["stages"]
+    verbs: ["get", "list", "watch", "promote"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: {{ $item.serviceAccount }}
+  namespace: {{ $ns }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: {{ $item.serviceAccount }}
+subjects:
+  - kind: ServiceAccount
+    name: {{ $item.serviceAccount }}
+    namespace: {{ $.Release.Namespace }}
+{{- end }}
+{{- end }}
+{{- end }}

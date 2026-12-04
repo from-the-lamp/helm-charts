@@ -165,18 +165,28 @@ mcp:
   # akuity/kargo#6212 was closed as not planned, and Akuity's own MCP Access
   # is a managed Akuity Platform feature, not available to this self-hosted
   # instance). Custom image (infra/docker-images' images/lamp-kargo-mcp).
-  # promote_freight/approve_freight both go through kargo-api-server by
-  # token, never kubectl - approving a Freight's verification specifically
-  # cannot be done via kubectl at all (status-subresource write).
+  # kargo-api-server's "API Tokens" are nothing but a labeled Kubernetes
+  # ServiceAccount under the hood - it authenticates any bearer token by
+  # calling GET /api on the k8s API server itself (pkg/server/option/
+  # auth.go's verifyKubernetesToken), then authorizes via plain Kubernetes
+  # RBAC (SubjectAccessReview). So this never needs `kargo create token` or
+  # a Vault secret - a plain projected ServiceAccount token plus a
+  # namespaced Role/RoleBinding on kargo.akuity.io resources (same pattern
+  # as mcp-k8s-homelab's readonly RBAC) is the whole credential. Freight
+  # approval specifically still can't be done by a caller's own kubectl -
+  # it's a SubjectAccessReview-only check (patch on freights/status, promote
+  # on stages) satisfied by RBAC while kargo-api-server itself performs the
+  # actual write - so promote_freight/approve_freight both still have to go
+  # through this MCP's kargo CLI, never mcp-k8s-homelab.
   kargo:
     enabled: false
     image: ""
     mcps: []
       # - name: kargo-homelab
       #   url: https://kargo.from-the-lamp.work
-      #   token:                       # project-scoped `kargo create token --role ...`, not kargo-admin
-      #     key: kargo
-      #     property: mcp-token
+      #   serviceAccount: kargo-mcp     # ServiceAccount created in this chart's own release namespace
+      #   projectNamespaces:            # Role+RoleBinding created in each (kargo-project-<app> convention)
+      #     - kargo-project-book
 
   # Bridges to Kelos's own console-server REST+WebSocket API
   # (ghcr.io/kelos-dev/kelos-console-server) instead of raw k8s pods/exec -
