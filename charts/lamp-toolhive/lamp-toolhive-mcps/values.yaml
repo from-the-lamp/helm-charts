@@ -190,7 +190,10 @@ mcp:
     mcps: []
       # - name: kargo-homelab
       #   url: https://kargo.from-the-lamp.work
-      #   projectNamespaces:            # ClusterRole+RoleBinding bound to mcp-kargo-homelab-sa in each
+      #   clusterWide: true             # one ClusterRoleBinding, every Kargo project - promote/approve too, since
+      #                                  # a single ClusterRole/ClusterRoleBinding pair can't be read-everywhere +
+      #                                  # write-one-project; use projectNamespaces below instead for that split
+      #   projectNamespaces:             # ignored when clusterWide is true - narrow RoleBinding per namespace
       #     - kargo-project-book
 
   # Bridges to Kelos's own console-server REST+WebSocket API

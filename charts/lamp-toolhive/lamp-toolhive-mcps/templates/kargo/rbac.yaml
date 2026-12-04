@@ -11,6 +11,9 @@ metadata:
   name: {{ $cr }}
 rules:
   - apiGroups: ["kargo.akuity.io"]
+    resources: ["projects"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: ["kargo.akuity.io"]
     resources: ["promotions"]
     verbs: ["create", "get", "list", "watch"]
   - apiGroups: ["kargo.akuity.io"]
@@ -22,6 +25,21 @@ rules:
 {{- end }}
 {{- range $item := .Values.mcp.kargo.mcps }}
 {{- $sa := printf "mcp-%s-sa" $item.name }}
+{{- if $item.clusterWide }}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: {{ $sa }}-binding
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: {{ $sa }}
+subjects:
+  - kind: ServiceAccount
+    name: {{ $sa }}
+    namespace: {{ $.Release.Namespace }}
+{{- else }}
 {{- range $ns := $item.projectNamespaces }}
 ---
 apiVersion: rbac.authorization.k8s.io/v1
@@ -37,6 +55,7 @@ subjects:
   - kind: ServiceAccount
     name: {{ $sa }}
     namespace: {{ $.Release.Namespace }}
+{{- end }}
 {{- end }}
 {{- end }}
 {{- end }}
