@@ -1,5 +1,6 @@
 httpRoutes:
   - name: book
+    # namespace: product-example # default: release namespace
     parentRefs:
     - name: istio-gateway-internal
       namespace: istio-system

@@ -203,3 +203,37 @@ slackServer:
     requests:
       cpu: 10m
       memory: 64Mi
+
+# Namespace Tasks/Workspaces/Sessions actually run in - separate from the
+# controller's own fixed "kelos-system" namespace (templates/namespace.yaml).
+tasksNamespace:
+  create: false
+  name: kelos-tasks
+
+# ExternalSecrets for this release's Tasks/Workspaces (litellm virtual keys,
+# bot tokens, console auth, ...) - every one of these is the same shape
+# (one Vault property -> one Secret key), so a generic list covers them
+# instead of a dedicated template per credential.
+externalSecrets: []
+  # - name: example-credential
+  #   namespace: kelos-tasks # default: tasksNamespace.name
+  #   secretKey: token
+  #   remoteSecretKey: example
+  #   property: example_property
+
+# TaskBudget CRs - one per kelos.dev/spawned-by label value.
+taskBudgets: []
+  # - name: example-flow
+  #   namespace: kelos-tasks # default: tasksNamespace.name
+  #   spawnedBy: example-flow # default: name
+  #   period: Daily
+  #   maxInputTokens: 4000000
+  #   maxOutputTokens: 500000
+
+# AgentConfig CRs - shared agentsMD/instructions a Task can reference via
+# worker.agentConfigRefs.
+agentConfigs: []
+  # - name: example-conventions
+  #   namespace: kelos-tasks # default: tasksNamespace.name
+  #   agentsMD: |
+  #     Example conventions.

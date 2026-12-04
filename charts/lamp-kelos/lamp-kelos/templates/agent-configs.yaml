@@ -1,0 +1,11 @@
+{{- range .Values.agentConfigs }}
+---
+apiVersion: kelos.dev/v1alpha2
+kind: AgentConfig
+metadata:
+  name: {{ .name }}
+  namespace: {{ default $.Values.tasksNamespace.name .namespace }}
+spec:
+  agentsMD: |
+    {{- .agentsMD | nindent 4 }}
+{{- end }}

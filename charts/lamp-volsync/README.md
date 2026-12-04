@@ -1,6 +1,6 @@
 # lamp-volsync
 
-![Version: 0.0.2](https://img.shields.io/badge/Version-0.0.2-informational?style=flat-square)
+![Version: 0.0.3](https://img.shields.io/badge/Version-0.0.3-informational?style=flat-square)
 
 ## Requirements
 
@@ -12,6 +12,7 @@
 
 | Key | Type | Default | Description |
 |-----|------|---------|-------------|
+| alerts.enabled | bool | `false` |  |
 | volsync.resources.limits.cpu | string | `nil` |  |
 | volsync.resources.limits.memory | string | `"256Mi"` |  |
 | volsync.resources.requests.cpu | string | `"20m"` |  |

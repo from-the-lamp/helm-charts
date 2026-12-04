@@ -1,0 +1,58 @@
+{{- if .Values.alerts.enabled }}
+# vmalert picks up any VMRule cluster-wide (VMAlertmanager
+# selectAllByDefault: true). vmalert's double-curly-brace templating below
+# is escaped with Helm's quoted-literal trick, since Helm renders this whole
+# file as a Go template before YAML parsing - an unescaped vmalert variable
+# reference would be parsed as Helm template syntax instead and fail
+# `helm template`.
+#
+# Label names (obj_name/obj_namespace) are VolSync's documented metric
+# labels.
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMRule
+metadata:
+  name: volsync-alerts
+spec:
+  groups:
+    - name: volsync
+      rules:
+        - alert: VolSyncMetricsDown
+          expr: |
+            up{job="volsync-metrics"} == 0
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: "VolSync metrics endpoint has not been scrapeable for 15 minutes"
+            description: >-
+              vmagent cannot scrape the VolSync controller's /metrics endpoint, so
+              VolSyncMissedBackupInterval and VolSyncVolumeOutOfSync cannot fire - backup
+              failures would currently go unnoticed.
+
+        - alert: VolSyncMissedBackupInterval
+          expr: |
+            increase(volsync_missed_intervals_total[1h]) > 0
+          for: 0m
+          labels:
+            severity: critical
+          annotations:
+            summary: "VolSync {{ "{{" }} $labels.obj_namespace {{ "}}" }}/{{ "{{" }} $labels.obj_name {{ "}}" }} missed a scheduled backup interval"
+            description: >-
+              The ReplicationSource/ReplicationDestination {{ "{{" }} $labels.obj_namespace {{ "}}" }}/{{ "{{" }} $labels.obj_name {{ "}}" }}
+              missed its scheduled sync window entirely - the mover did not even run, so no
+              backup was attempted.
+
+        - alert: VolSyncVolumeOutOfSync
+          expr: |
+            max_over_time(volsync_volume_out_of_sync[10m]) > 0
+          for: 30m
+          labels:
+            severity: warning
+          annotations:
+            summary: "VolSync {{ "{{" }} $labels.obj_namespace {{ "}}" }}/{{ "{{" }} $labels.obj_name {{ "}}" }} has been out of sync for 30 minutes"
+            description: >-
+              {{ "{{" }} $labels.obj_namespace {{ "}}" }}/{{ "{{" }} $labels.obj_name {{ "}}" }} has reported out-of-sync for
+              30 minutes straight. The mover may be failing, or succeeding against an empty
+              source directory - cross-check the mover pod's own logs for "Directory is empty
+              skipping backup" before assuming this is a transient blip.
+{{- end }}

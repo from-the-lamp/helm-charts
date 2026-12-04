@@ -1,10 +1,12 @@
 {{- define "lamp-kelos-workspaces.setupScript" -}}
+{{- with .gitIdentity }}
 git config --global user.email "kelos@from-the-lamp.work"
 git config --global user.name "{{ . }}"
+{{- end }}
 mkdir -p ~/.codex
 cat > ~/.codex/config.toml <<'TOML'
 model_provider = "litellm"
-model = "gpt-5.6-terra"
+model = "{{ .model }}"
 approval_policy = "never"
 sandbox_mode = "workspace-write"
 

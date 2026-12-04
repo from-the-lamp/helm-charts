@@ -1,6 +1,6 @@
 # lamp-litellm
 
-![Version: 0.9.4](https://img.shields.io/badge/Version-0.9.4-informational?style=flat-square)
+![Version: 0.9.5](https://img.shields.io/badge/Version-0.9.5-informational?style=flat-square)
 
 ## Requirements
 
@@ -12,6 +12,7 @@
 
 | Key | Type | Default | Description |
 |-----|------|---------|-------------|
+| alerts.enabled | bool | `false` |  |
 | chatgptAccountMode | string | `"single"` |  |
 | chatgptAccounts[0].authFile | string | `"/var/lib/litellm/chatgpt-auth/chatgpt-auth.json"` |  |
 | chatgptAccounts[0].name | string | `"primary"` |  |
@@ -34,6 +35,7 @@
 | claudeModels[0] | string | `"claude-opus-5"` |  |
 | claudeModels[1] | string | `"claude-sonnet-5"` |  |
 | claudeModels[2] | string | `"claude-haiku-4-5-20251001"` |  |
+| dashboard.enabled | bool | `false` |  |
 | deepseekApiKey.remoteRef.key | string | `"litellm"` |  |
 | deepseekApiKey.remoteRef.property | string | `"deepseek_api_key"` |  |
 | deepseekApiKey.secretName | string | `"litellm-deepseek"` |  |

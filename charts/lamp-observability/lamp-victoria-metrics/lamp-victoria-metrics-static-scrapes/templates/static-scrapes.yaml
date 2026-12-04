@@ -1,0 +1,16 @@
+{{- range .Values.staticScrapes }}
+---
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMStaticScrape
+metadata:
+  name: {{ .name }}
+  namespace: {{ default $.Release.Namespace .namespace }}
+  {{- with .labels }}
+  labels:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+spec:
+  jobName: {{ .jobName }}
+  targetEndpoints:
+    {{- toYaml .targetEndpoints | nindent 4 }}
+{{- end }}

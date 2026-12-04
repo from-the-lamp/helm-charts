@@ -13,6 +13,22 @@ imagePullSecret:
 nameOverride: ""
 fullnameOverride: ""
 
+# Periodic sqlite VACUUM INTO snapshot of /opt/data, via `kubectl exec` into
+# the running hermes pod - a dedicated CronJob + RBAC, not a sidecar, so the
+# backup's own RBAC/schedule stays independent of the main workload.
+backup:
+  enabled: false
+  schedule: "5 */6 * * *"
+  # renovate: datasource=docker depName=alpine
+  image: alpine:3.22
+  kubectlVersion: v1.31.4
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      memory: 256Mi
+
 replicaCount: 1
 args:
   - gateway

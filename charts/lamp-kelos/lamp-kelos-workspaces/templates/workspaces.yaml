@@ -14,5 +14,5 @@ spec:
     - sh
     - -c
     - |
-      {{- include "lamp-kelos-workspaces.setupScript" .gitIdentity | nindent 6 }}
+      {{- include "lamp-kelos-workspaces.setupScript" (dict "gitIdentity" .gitIdentity "model" (default $.Values.defaultModel .model)) | nindent 6 }}
 {{- end }}

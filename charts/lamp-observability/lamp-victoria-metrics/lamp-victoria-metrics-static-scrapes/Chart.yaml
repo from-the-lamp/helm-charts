@@ -1,0 +1,4 @@
+apiVersion: v2
+name: lamp-victoria-metrics-static-scrapes
+version: 0.0.1
+description: Templated VMStaticScrape resources for scrape targets outside Kubernetes service discovery

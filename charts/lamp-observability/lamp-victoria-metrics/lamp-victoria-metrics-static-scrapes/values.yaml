@@ -1,0 +1,11 @@
+staticScrapes: []
+  # - name: example
+  #   namespace: victoria-metrics # default: release namespace
+  #   jobName: example
+  #   targetEndpoints:
+  #     - targets:
+  #         - "192.168.8.1:9100"
+  #       labels:
+  #         job: example
+  #       scheme: http
+  #       path: /metrics

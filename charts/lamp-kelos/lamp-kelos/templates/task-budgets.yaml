@@ -1,0 +1,16 @@
+{{- range .Values.taskBudgets }}
+---
+apiVersion: kelos.dev/v1alpha2
+kind: TaskBudget
+metadata:
+  name: {{ .name }}
+  namespace: {{ default $.Values.tasksNamespace.name .namespace }}
+spec:
+  taskSelector:
+    matchLabels:
+      kelos.dev/spawned-by: {{ default .name .spawnedBy }}
+  period:
+    type: {{ default "Daily" .period }}
+  maxInputTokens: {{ .maxInputTokens }}
+  maxOutputTokens: {{ .maxOutputTokens }}
+{{- end }}

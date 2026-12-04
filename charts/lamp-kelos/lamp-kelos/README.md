@@ -390,3 +390,543 @@ Kelos webhook servers can be exposed via the Kubernetes Gateway API instead of a
 ### Concurrency Behavior
 
 For webhook-driven TaskSpawners, see `examples/webhook-concurrency.md` for how `maxConcurrency` enforcement works (events accepted with HTTP 200 and skipped when at the limit), monitoring tips, and troubleshooting guidance.
+# Trivy scan - Helm Chart
+
+## Report Summary
+
+| Target | Type | Misconfigurations |
+| --- | --- | --- |
+| templates/cronjob.yaml | helm | 6 |
+| templates/deployment.yaml | helm | 10 |
+| templates/namespace.yaml | kubernetes | 0 |
+| templates/rbac.yaml | helm | 9 |
+| templates/serviceaccount.yaml | helm | 0 |
+| templates/validating-webhook.yaml | kubernetes | 0 |
+| templates/webhook.yaml | kubernetes | 0 |
+
+## templates/cronjob.yaml
+
+### KSV-0014 (HIGH): Root file system is not read-only
+
+Container 'telemetry' of CronJob 'kelos-telemetry' should set 'securityContext.readOnlyRootFilesystem' to true
+
+- Resolution: Change 'containers[].securityContext.readOnlyRootFilesystem' to 'true'.
+- See: https://avd.aquasec.com/misconfig/ksv-0014
+- Location: `templates/cronjob.yaml:26-41`
+
+```
+26:             - name: telemetry
+27:               image: ghcr.io/kelos-dev/kelos-controller:v0.66.0
+28:               args:
+29:                 - --telemetry-report
+30:               securityContext:
+31:                 allowPrivilegeEscalation: false
+32:                 capabilities:
+33:                   drop:
+34:                     - ALL
+35:
+```
+
+### KSV-0020 (LOW): Runs with UID <= 10000
+
+Container 'telemetry' of CronJob 'kelos-telemetry' should set 'securityContext.runAsUser' > 10000
+
+- Resolution: Set 'containers[].securityContext.runAsUser' to an integer > 10000.
+- See: https://avd.aquasec.com/misconfig/ksv-0020
+- Location: `templates/cronjob.yaml:26-41`
+
+```
+26:             - name: telemetry
+27:               image: ghcr.io/kelos-dev/kelos-controller:v0.66.0
+28:               args:
+29:                 - --telemetry-report
+30:               securityContext:
+31:                 allowPrivilegeEscalation: false
+32:                 capabilities:
+33:                   drop:
+34:                     - ALL
+35:
+```
+
+### KSV-0021 (LOW): Runs with GID <= 10000
+
+Container 'telemetry' of CronJob 'kelos-telemetry' should set 'securityContext.runAsGroup' > 10000
+
+- Resolution: Set 'containers[].securityContext.runAsGroup' to an integer > 10000.
+- See: https://avd.aquasec.com/misconfig/ksv-0021
+- Location: `templates/cronjob.yaml:26-41`
+
+```
+26:             - name: telemetry
+27:               image: ghcr.io/kelos-dev/kelos-controller:v0.66.0
+28:               args:
+29:                 - --telemetry-report
+30:               securityContext:
+31:                 allowPrivilegeEscalation: false
+32:                 capabilities:
+33:                   drop:
+34:                     - ALL
+35:
+```
+
+### KSV-0030 (LOW): Runtime/Default Seccomp profile not set
+
+Either Pod or Container should set 'securityContext.seccompProfile.type' to 'RuntimeDefault'
+
+- Resolution: Set 'spec.securityContext.seccompProfile.type', 'spec.containers[*].securityContext.seccompProfile' and 'spec.initContainers[*].securityContext.seccompProfile' to 'RuntimeDefault' or undefined.
+- See: https://avd.aquasec.com/misconfig/ksv-0030
+- Location: `templates/cronjob.yaml:26-41`
+
+```
+26:             - name: telemetry
+27:               image: ghcr.io/kelos-dev/kelos-controller:v0.66.0
+28:               args:
+29:                 - --telemetry-report
+30:               securityContext:
+31:                 allowPrivilegeEscalation: false
+32:                 capabilities:
+33:                   drop:
+34:                     - ALL
+35:
+```
+
+### KSV-0104 (MEDIUM): Seccomp policies disabled
+
+container "telemetry" of cronjob "kelos-telemetry" in "kelos-system" namespace should specify a seccomp profile
+
+- Resolution: Specify seccomp either by annotation or by seccomp profile type having allowed values as per pod security standards
+- See: https://avd.aquasec.com/misconfig/ksv-0104
+- Location: `templates/cronjob.yaml:26-41`
+
+```
+26:             - name: telemetry
+27:               image: ghcr.io/kelos-dev/kelos-controller:v0.66.0
+28:               args:
+29:                 - --telemetry-report
+30:               securityContext:
+31:                 allowPrivilegeEscalation: false
+32:                 capabilities:
+33:                   drop:
+34:                     - ALL
+35:
+```
+
+### KSV-0125 (MEDIUM): Restrict container images to trusted registries
+
+Container telemetry in cronjob kelos-telemetry (namespace: kelos-system) uses an image from an untrusted registry.
+
+- Resolution: Use images from trusted registries.
+- See: https://avd.aquasec.com/misconfig/ksv-0125
+- Location: `templates/cronjob.yaml:26-41`
+
+```
+26:             - name: telemetry
+27:               image: ghcr.io/kelos-dev/kelos-controller:v0.66.0
+28:               args:
+29:                 - --telemetry-report
+30:               securityContext:
+31:                 allowPrivilegeEscalation: false
+32:                 capabilities:
+33:                   drop:
+34:                     - ALL
+35:
+```
+
+
+## templates/deployment.yaml
+
+### KSV-0011 (LOW): CPU not limited
+
+Container 'manager' of Deployment 'kelos-controller-manager' should set 'resources.limits.cpu'
+
+- Resolution: Set a limit value under 'containers[].resources.limits.cpu'.
+- See: https://avd.aquasec.com/misconfig/ksv-0011
+- Location: `templates/deployment.yaml:32-77`
+
+```
+32:         - name: manager
+33:           image: ghcr.io/kelos-dev/kelos-controller:v0.66.0
+34:           args:
+35:             - --leader-elect
+36:             - --version=v0.66.0
+37:             - --claude-code-image=ghcr.io/kelos-dev/claude-code
+38:             - --codex-image=ghcr.io/kelos-dev/codex
+39:             - --gemini-image=ghcr.io/kelos-dev/gemini
+40:             - --opencode-image=ghcr.io/kelos-dev/opencode
+41:
+```
+
+### KSV-0014 (HIGH): Root file system is not read-only
+
+Container 'manager' of Deployment 'kelos-controller-manager' should set 'securityContext.readOnlyRootFilesystem' to true
+
+- Resolution: Change 'containers[].securityContext.readOnlyRootFilesystem' to 'true'.
+- See: https://avd.aquasec.com/misconfig/ksv-0014
+- Location: `templates/deployment.yaml:32-77`
+
+```
+32:         - name: manager
+33:           image: ghcr.io/kelos-dev/kelos-controller:v0.66.0
+34:           args:
+35:             - --leader-elect
+36:             - --version=v0.66.0
+37:             - --claude-code-image=ghcr.io/kelos-dev/claude-code
+38:             - --codex-image=ghcr.io/kelos-dev/codex
+39:             - --gemini-image=ghcr.io/kelos-dev/gemini
+40:             - --opencode-image=ghcr.io/kelos-dev/opencode
+41:
+```
+
+### KSV-0015 (LOW): CPU requests not specified
+
+Container 'manager' of Deployment 'kelos-controller-manager' should set 'resources.requests.cpu'
+
+- Resolution: Set 'containers[].resources.requests.cpu'.
+- See: https://avd.aquasec.com/misconfig/ksv-0015
+- Location: `templates/deployment.yaml:32-77`
+
+```
+32:         - name: manager
+33:           image: ghcr.io/kelos-dev/kelos-controller:v0.66.0
+34:           args:
+35:             - --leader-elect
+36:             - --version=v0.66.0
+37:             - --claude-code-image=ghcr.io/kelos-dev/claude-code
+38:             - --codex-image=ghcr.io/kelos-dev/codex
+39:             - --gemini-image=ghcr.io/kelos-dev/gemini
+40:             - --opencode-image=ghcr.io/kelos-dev/opencode
+41:
+```
+
+### KSV-0016 (LOW): Memory requests not specified
+
+Container 'manager' of Deployment 'kelos-controller-manager' should set 'resources.requests.memory'
+
+- Resolution: Set 'containers[].resources.requests.memory'.
+- See: https://avd.aquasec.com/misconfig/ksv-0016
+- Location: `templates/deployment.yaml:32-77`
+
+```
+32:         - name: manager
+33:           image: ghcr.io/kelos-dev/kelos-controller:v0.66.0
+34:           args:
+35:             - --leader-elect
+36:             - --version=v0.66.0
+37:             - --claude-code-image=ghcr.io/kelos-dev/claude-code
+38:             - --codex-image=ghcr.io/kelos-dev/codex
+39:             - --gemini-image=ghcr.io/kelos-dev/gemini
+40:             - --opencode-image=ghcr.io/kelos-dev/opencode
+41:
+```
+
+### KSV-0018 (LOW): Memory not limited
+
+Container 'manager' of Deployment 'kelos-controller-manager' should set 'resources.limits.memory'
+
+- Resolution: Set a limit value under 'containers[].resources.limits.memory'.
+- See: https://avd.aquasec.com/misconfig/ksv-0018
+- Location: `templates/deployment.yaml:32-77`
+
+```
+32:         - name: manager
+33:           image: ghcr.io/kelos-dev/kelos-controller:v0.66.0
+34:           args:
+35:             - --leader-elect
+36:             - --version=v0.66.0
+37:             - --claude-code-image=ghcr.io/kelos-dev/claude-code
+38:             - --codex-image=ghcr.io/kelos-dev/codex
+39:             - --gemini-image=ghcr.io/kelos-dev/gemini
+40:             - --opencode-image=ghcr.io/kelos-dev/opencode
+41:
+```
+
+### KSV-0020 (LOW): Runs with UID <= 10000
+
+Container 'manager' of Deployment 'kelos-controller-manager' should set 'securityContext.runAsUser' > 10000
+
+- Resolution: Set 'containers[].securityContext.runAsUser' to an integer > 10000.
+- See: https://avd.aquasec.com/misconfig/ksv-0020
+- Location: `templates/deployment.yaml:32-77`
+
+```
+32:         - name: manager
+33:           image: ghcr.io/kelos-dev/kelos-controller:v0.66.0
+34:           args:
+35:             - --leader-elect
+36:             - --version=v0.66.0
+37:             - --claude-code-image=ghcr.io/kelos-dev/claude-code
+38:             - --codex-image=ghcr.io/kelos-dev/codex
+39:             - --gemini-image=ghcr.io/kelos-dev/gemini
+40:             - --opencode-image=ghcr.io/kelos-dev/opencode
+41:
+```
+
+### KSV-0021 (LOW): Runs with GID <= 10000
+
+Container 'manager' of Deployment 'kelos-controller-manager' should set 'securityContext.runAsGroup' > 10000
+
+- Resolution: Set 'containers[].securityContext.runAsGroup' to an integer > 10000.
+- See: https://avd.aquasec.com/misconfig/ksv-0021
+- Location: `templates/deployment.yaml:32-77`
+
+```
+32:         - name: manager
+33:           image: ghcr.io/kelos-dev/kelos-controller:v0.66.0
+34:           args:
+35:             - --leader-elect
+36:             - --version=v0.66.0
+37:             - --claude-code-image=ghcr.io/kelos-dev/claude-code
+38:             - --codex-image=ghcr.io/kelos-dev/codex
+39:             - --gemini-image=ghcr.io/kelos-dev/gemini
+40:             - --opencode-image=ghcr.io/kelos-dev/opencode
+41:
+```
+
+### KSV-0030 (LOW): Runtime/Default Seccomp profile not set
+
+Either Pod or Container should set 'securityContext.seccompProfile.type' to 'RuntimeDefault'
+
+- Resolution: Set 'spec.securityContext.seccompProfile.type', 'spec.containers[*].securityContext.seccompProfile' and 'spec.initContainers[*].securityContext.seccompProfile' to 'RuntimeDefault' or undefined.
+- See: https://avd.aquasec.com/misconfig/ksv-0030
+- Location: `templates/deployment.yaml:32-77`
+
+```
+32:         - name: manager
+33:           image: ghcr.io/kelos-dev/kelos-controller:v0.66.0
+34:           args:
+35:             - --leader-elect
+36:             - --version=v0.66.0
+37:             - --claude-code-image=ghcr.io/kelos-dev/claude-code
+38:             - --codex-image=ghcr.io/kelos-dev/codex
+39:             - --gemini-image=ghcr.io/kelos-dev/gemini
+40:             - --opencode-image=ghcr.io/kelos-dev/opencode
+41:
+```
+
+### KSV-0104 (MEDIUM): Seccomp policies disabled
+
+container "manager" of deployment "kelos-controller-manager" in "kelos-system" namespace should specify a seccomp profile
+
+- Resolution: Specify seccomp either by annotation or by seccomp profile type having allowed values as per pod security standards
+- See: https://avd.aquasec.com/misconfig/ksv-0104
+- Location: `templates/deployment.yaml:32-77`
+
+```
+32:         - name: manager
+33:           image: ghcr.io/kelos-dev/kelos-controller:v0.66.0
+34:           args:
+35:             - --leader-elect
+36:             - --version=v0.66.0
+37:             - --claude-code-image=ghcr.io/kelos-dev/claude-code
+38:             - --codex-image=ghcr.io/kelos-dev/codex
+39:             - --gemini-image=ghcr.io/kelos-dev/gemini
+40:             - --opencode-image=ghcr.io/kelos-dev/opencode
+41:
+```
+
+### KSV-0125 (MEDIUM): Restrict container images to trusted registries
+
+Container manager in deployment kelos-controller-manager (namespace: kelos-system) uses an image from an untrusted registry.
+
+- Resolution: Use images from trusted registries.
+- See: https://avd.aquasec.com/misconfig/ksv-0125
+- Location: `templates/deployment.yaml:32-77`
+
+```
+32:         - name: manager
+33:           image: ghcr.io/kelos-dev/kelos-controller:v0.66.0
+34:           args:
+35:             - --leader-elect
+36:             - --version=v0.66.0
+37:             - --claude-code-image=ghcr.io/kelos-dev/claude-code
+38:             - --codex-image=ghcr.io/kelos-dev/codex
+39:             - --gemini-image=ghcr.io/kelos-dev/gemini
+40:             - --opencode-image=ghcr.io/kelos-dev/opencode
+41:
+```
+
+
+## templates/rbac.yaml
+
+### KSV-0041 (CRITICAL): Manage secrets
+
+ClusterRole 'kelos-controller-role' shouldn't have access to manage resource 'secrets'
+
+- Resolution: Manage secrets are not allowed. Remove resource 'secrets' from cluster role
+- See: https://avd.aquasec.com/misconfig/ksv-0041
+- Location: `templates/rbac.yaml:7-17`
+
+```
+7: - apiGroups:
+8:   - ""
+9:   resources:
+10:   - configmaps
+11:   - secrets
+12:   verbs:
+13:   - create
+14:   - get
+15:   - list
+16:
+```
+
+### KSV-0041 (CRITICAL): Manage secrets
+
+ClusterRole 'kelos-spawner-role' shouldn't have access to manage resource 'secrets'
+
+- Resolution: Manage secrets are not allowed. Remove resource 'secrets' from cluster role
+- See: https://avd.aquasec.com/misconfig/ksv-0041
+- Location: `templates/rbac.yaml:7-12`
+
+```
+7:   - apiGroups:
+8:       - ""
+9:     resources:
+10:       - secrets
+11:     verbs:
+12:       - get
+```
+
+### KSV-0048 (MEDIUM): Manage Kubernetes workloads and pods
+
+ClusterRole 'kelos-controller-role' should not have access to resources ["pods", "deployments", "jobs", "cronjobs", "statefulsets", "daemonsets", "replicasets", "replicationcontrollers"] for verbs ["create", "update", "patch", "delete", "deletecollection", "impersonate", "*"]
+
+- Resolution: Kubernetes workloads resources are only allowed for verbs 'list', 'watch', 'get'
+- See: https://avd.aquasec.com/misconfig/ksv-0048
+- Location: `templates/rbac.yaml:35-45`
+
+```
+35: - apiGroups:
+36:   - ""
+37:   resources:
+38:   - pods
+39:   verbs:
+40:   - delete
+41:   - get
+42:   - list
+43:   - patch
+44:
+```
+
+### KSV-0048 (MEDIUM): Manage Kubernetes workloads and pods
+
+ClusterRole 'kelos-controller-role' should not have access to resources ["pods", "deployments", "jobs", "cronjobs", "statefulsets", "daemonsets", "replicasets", "replicationcontrollers"] for verbs ["create", "update", "patch", "delete", "deletecollection", "impersonate", "*"]
+
+- Resolution: Kubernetes workloads resources are only allowed for verbs 'list', 'watch', 'get'
+- See: https://avd.aquasec.com/misconfig/ksv-0048
+- Location: `templates/rbac.yaml:75-87`
+
+```
+75: - apiGroups:
+76:   - apps
+77:   resources:
+78:   - deployments
+79:   - statefulsets
+80:   verbs:
+81:   - create
+82:   - delete
+83:   - get
+84:
+```
+
+### KSV-0048 (MEDIUM): Manage Kubernetes workloads and pods
+
+ClusterRole 'kelos-controller-role' should not have access to resources ["pods", "deployments", "jobs", "cronjobs", "statefulsets", "daemonsets", "replicasets", "replicationcontrollers"] for verbs ["create", "update", "patch", "delete", "deletecollection", "impersonate", "*"]
+
+- Resolution: Kubernetes workloads resources are only allowed for verbs 'list', 'watch', 'get'
+- See: https://avd.aquasec.com/misconfig/ksv-0048
+- Location: `templates/rbac.yaml:88-100`
+
+```
+88: - apiGroups:
+89:   - batch
+90:   resources:
+91:   - cronjobs
+92:   - jobs
+93:   verbs:
+94:   - create
+95:   - delete
+96:   - get
+97:
+```
+
+### KSV-0048 (MEDIUM): Manage Kubernetes workloads and pods
+
+ClusterRole 'kelos-worker-runner-role' should not have access to resources ["pods", "deployments", "jobs", "cronjobs", "statefulsets", "daemonsets", "replicasets", "replicationcontrollers"] for verbs ["create", "update", "patch", "delete", "deletecollection", "impersonate", "*"]
+
+- Resolution: Kubernetes workloads resources are only allowed for verbs 'list', 'watch', 'get'
+- See: https://avd.aquasec.com/misconfig/ksv-0048
+- Location: `templates/rbac.yaml:7-14`
+
+```
+7:   - apiGroups:
+8:       - ""
+9:     resources:
+10:       - pods
+11:     verbs:
+12:       - get
+13:       - update
+14:       - patch
+```
+
+### KSV-0049 (MEDIUM): Manage configmaps
+
+ClusterRole 'kelos-controller-role' should not have access to resource 'configmaps' for verbs ["create", "update", "patch", "delete", "deletecollection", "impersonate", "*"]
+
+- Resolution: Remove write permission verbs for resource 'configmaps'
+- See: https://avd.aquasec.com/misconfig/ksv-0049
+- Location: `templates/rbac.yaml:7-17`
+
+```
+7: - apiGroups:
+8:   - ""
+9:   resources:
+10:   - configmaps
+11:   - secrets
+12:   verbs:
+13:   - create
+14:   - get
+15:   - list
+16:
+```
+
+### KSV-0049 (MEDIUM): Manage configmaps
+
+Role 'kelos-leader-election-role' should not have access to resource 'configmaps' for verbs ["create", "update", "patch", "delete", "deletecollection", "impersonate", "*"]
+
+- Resolution: Remove write permission verbs for resource 'configmaps'
+- See: https://avd.aquasec.com/misconfig/ksv-0049
+- Location: `templates/rbac.yaml:8-19`
+
+```
+8:   - apiGroups:
+9:       - ""
+10:     resources:
+11:       - configmaps
+12:     verbs:
+13:       - get
+14:       - list
+15:       - watch
+16:       - create
+17:
+```
+
+### KSV-0056 (HIGH): Manage Kubernetes networking
+
+ClusterRole 'kelos-controller-role' should not have access to resources ["services", "endpoints", "endpointslices", "networkpolicies", "ingresses"] for verbs ["create", "update", "patch", "delete", "deletecollection", "impersonate", "*"]
+
+- Resolution: Networking resources are only allowed for verbs 'list', 'watch', 'get'
+- See: https://avd.aquasec.com/misconfig/ksv-0056
+- Location: `templates/rbac.yaml:63-74`
+
+```
+63: - apiGroups:
+64:   - ""
+65:   resources:
+66:   - services
+67:   verbs:
+68:   - create
+69:   - delete
+70:   - get
+71:   - list
+72:
+```

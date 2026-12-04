@@ -1,3 +1,14 @@
+namespace: kelos-tasks
+
+# codex config.toml model, used by every Workspace unless overridden per
+# entry below.
+defaultModel: claude-sonnet-5
+
+# Vault key used by kelosWorkspaceSecrets below unless overridden per
+# entry - every per-repo bot token lives under this one Vault secret by
+# default (property gitlab-bot-tokens.<repo>).
+defaultRemoteSecretKey: kelos
+
 # One entry per Kelos Workspace CR to render:
 #   name: Workspace (and Task pod git identity) name, unique in its namespace
 #   repo: git clone URL (bare https://github.com/... for GitHub, oauth2@ prefix
@@ -5,7 +16,10 @@
 #     for Bitbucket)
 #   secretRef: name of the Secret (produced by kelosWorkspaceSecrets below, or
 #     provisioned elsewhere) holding the GITHUB_TOKEN key
-#   gitIdentity: git user.name the agent commits as
+#   model: codex config.toml model - default: defaultModel
+#   gitIdentity: git user.name to configure the agent's commits as - omit
+#     for no git identity config at all (most Workspaces don't need one;
+#     whatever commits they make isn't attributed to a human-looking name)
 # sandbox_mode/network_access aren't per-entry fields - every Workspace gets
 # workspace-write + network_access=true (see _helpers.tpl), since git clone/
 # commit/push needs network and nothing here needs more than that.
@@ -19,7 +33,6 @@ kelosWorkspaces: []
 # elsewhere (e.g. a pre-existing hand-provisioned token) doesn't need an
 # entry here.
 #   name: ExternalSecret/Secret name
-#   property: Vault "toolhive" secret's property holding the token
+#   remoteSecretKey: Vault secret holding the token - default: defaultRemoteSecretKey
+#   property: that Vault secret's property holding the token
 kelosWorkspaceSecrets: []
-
-namespace: kelos-tasks

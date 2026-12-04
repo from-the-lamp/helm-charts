@@ -1,0 +1,35 @@
+{{- if .Values.monitoring.enabled }}
+# Two generations of docs disagree on where this listens, and the deployed
+# toolhive-operator v0.65.0 settled the question live: the actual
+# "toolhive" proxyrunner container (ghcr.io/stacklok/toolhive/proxyrunner,
+# one per MCPServer, separate pod from the raw stdio backend pod - both carry
+# toolhive: "true") declares only containerPort "http" (the transport port,
+# e.g. 8080) - nothing on 9464. A VMPodScrape targeting 9464 (named or via
+# targetPort) discovers zero targets or, worse, discovers something and gets
+# "connection refused" from every one (both confirmed live by reading the
+# rendered job out of vmagent's own /etc/vmagent/config_out/vmagent.yaml and
+# its scrape error log). /metrics lives on the transport port instead -
+# matches ToolHive's own doc note that metrics serve there by default
+# (metricsOnTransportPort, left at its default true). Raw stdio backend pods
+# (no declared ports at all) are naturally excluded by port name "http" not
+# existing on them - no separate exclusion needed.
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMPodScrape
+metadata:
+  name: toolhive
+spec:
+  namespaceSelector:
+    matchNames:
+      - {{ .Release.Namespace }}
+  selector:
+    matchLabels:
+      toolhive: "true"
+    matchExpressions:
+      - key: app
+        operator: NotIn
+        values:
+          - mcpremoteproxy
+  podMetricsEndpoints:
+    - port: http
+      path: /metrics
+{{- end }}

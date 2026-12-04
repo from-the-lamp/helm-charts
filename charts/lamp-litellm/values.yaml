@@ -7,6 +7,12 @@ externalSecrets:
 metrics:
   enabled: false
 
+alerts:
+  enabled: false
+
+dashboard:
+  enabled: false
+
 # All litellm secrets live as properties of a single Oracle Vault secret
 # (remoteRef.key below) - one JSON object with a field per property.
 masterKey:

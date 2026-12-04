@@ -1,0 +1,128 @@
+# FTL-166 incident follow-up: litellm's own Prometheus metrics (scraped by
+# victoria-metrics-k8s-stack's vmagent) already carry everything needed to
+# catch a model fallback chain collapsing to a non-429 error - no app-side
+# instrumentation needed. vmalert picks up any VMRule cluster-wide
+# (victoria-metrics VMAlertmanager has selectAllByDefault: true), so this
+# needs no separate routing config - it flows through the existing default
+# Alertmanager receiver, same as postgres/node-exporter's own VMRules.
+# vmalert's own double-curly-brace templating below (for the alert's labels
+# at firing time) is escaped with Helm's quoted-literal trick, since Helm
+# templates this whole file as Go text before YAML parsing - an unescaped
+# vmalert variable reference is parsed as Helm template syntax instead and
+# fails the chart's `helm template` step.
+{{- if .Values.alerts.enabled }}
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMRule
+metadata:
+  name: litellm-alerts
+spec:
+  groups:
+    - name: litellm
+      rules:
+        - alert: LiteLLMDeploymentFailureNonRateLimit
+          expr: |
+            sum by (cluster, namespace, litellm_model_name, model_group, api_base, exception_class, exception_status) (
+              increase(litellm_deployment_failure_responses_total{exception_status!="429"}[15m])
+            ) >= 3
+          for: 0m
+          keep_firing_for: 1h
+          labels:
+            severity: warning
+          annotations:
+            summary: "litellm deployment {{ "{{" }} $labels.litellm_model_name {{ "}}" }} failed with a non-rate-limit error"
+            description: >-
+              {{ "{{" }} $labels.litellm_model_name {{ "}}" }} (model_group {{ "{{" }} $labels.model_group {{ "}}" }}) returned
+              {{ "{{" }} $labels.exception_class {{ "}}" }}/{{ "{{" }} $labels.exception_status {{ "}}" }} via {{ "{{" }} $labels.api_base {{ "}}" }}.
+              A non-429 failure means the model itself rejected the request (bad request, auth,
+              context window, etc), not that it is rate-limited - the router will fall back to the
+              next configured model, which may be a worse one. See the "LiteLLM fallback health"
+              Grafana dashboard for the full chain.
+
+        - alert: LiteLLMContextWindowExceeded
+          expr: |
+            increase(litellm_deployment_failure_responses_total{exception_class=~".*ContextWindowExceeded.*"}[10m]) > 0
+          for: 0m
+          labels:
+            severity: critical
+          annotations:
+            summary: "litellm deployment {{ "{{" }} $labels.litellm_model_name {{ "}}" }} rejected a request for exceeding its context window"
+            description: >-
+              {{ "{{" }} $labels.litellm_model_name {{ "}}" }} rejected a request as too large for its own context
+              window. If this model is a configured fallback target (fallbackTail/modelFallbacks)
+              rather than one explicitly requested, it should not be in that chain at all - see
+              litellm/values.yaml's fallbackTail comment (FTL-166, removed gemma-4-26b-a4b-it for
+              exactly this reason on 2026-11-09).
+
+        - alert: LiteLLMDown
+          expr: |
+            up{job="litellm"} == 0 or absent(up{job="litellm"})
+          for: 5m
+          labels:
+            severity: critical
+          annotations:
+            summary: "litellm proxy is down"
+            description: >-
+              The litellm proxy has not been scrapeable for 5 minutes. Every consumer that routes
+              through it (Kelos agents, hermes, open-webui, holmesgpt, processor) has no LLM access
+              until it is back.
+
+        - alert: LiteLLMFallbacksExhausted
+          expr: |
+            (
+              sum by (cluster, namespace, requested_model) (increase(litellm_proxy_failed_requests_metric_total[15m])) >= 5
+            )
+            and
+            (
+              sum by (cluster, namespace, requested_model) (increase(litellm_proxy_failed_requests_metric_total[15m]))
+              /
+              sum by (cluster, namespace, requested_model) (increase(litellm_proxy_total_requests_metric_total[15m]))
+              > 0.25
+            )
+          for: 5m
+          keep_firing_for: 1h
+          labels:
+            severity: critical
+          annotations:
+            summary: "litellm callers are getting errors for {{ "{{" }} $labels.requested_model {{ "}}" }}"
+            description: >-
+              More than a quarter of the requests for {{ "{{" }} $labels.requested_model {{ "}}" }} over the last 15
+              minutes (at least 5) ended in an error returned to the caller, after the primary model
+              and every configured fallback. See the "LiteLLM fallback health" Grafana dashboard for
+              which consumer and which hop.
+
+        - alert: LiteLLMDeploymentOnlyFailing
+          expr: |
+            sum by (cluster, namespace, litellm_model_name) (increase(litellm_deployment_failure_responses_total{litellm_model_name!=""}[1h])) >= 5
+            unless on (cluster, namespace, litellm_model_name)
+            sum by (cluster, namespace, litellm_model_name) (increase(litellm_deployment_success_responses_total[1h])) > 0
+          for: 0m
+          keep_firing_for: 1h
+          labels:
+            severity: warning
+          annotations:
+            summary: "litellm deployment {{ "{{" }} $labels.litellm_model_name {{ "}}" }} has only failed for the last hour"
+            description: >-
+              {{ "{{" }} $labels.litellm_model_name {{ "}}" }} returned at least 5 errors and not a single success in
+              the last hour, so every request for it is being served by a fallback. The usual cause
+              is exhausted provider credit or an expired subscription limit, which no amount of
+              retrying fixes - top up or re-authenticate the provider.
+
+        - alert: LiteLLMKeyBurstSpend
+          expr: |
+            sum by (cluster, namespace, api_key_alias) (increase(litellm_spend_metric_total[15m])) > 20
+          for: 0m
+          keep_firing_for: 1h
+          labels:
+            severity: critical
+          annotations:
+            summary: "litellm key {{ "{{" }} $labels.api_key_alias {{ "}}" }} burned over $20 in 15 minutes"
+            description: >-
+              {{ "{{" }} $labels.api_key_alias {{ "}}" }} spent more than $20 in a single 15-minute window - well
+              above even the largest Kelos per-flow budget's hourly average ($200/day). This is the fast,
+              near-real-time backstop the 2026-11-14 runaway (6.74M input tokens in 12m45s, caused by a
+              JSON-escaping bug that silently emptied HolmesGPT's pre-investigation context) would have
+              tripped within its first 15 minutes, instead of waiting on a daily TaskBudget or monthly
+              key max_budget to eventually notice. The $20/15m threshold is an initial guess scaled off
+              that incident, not measured data - revisit against the "LiteLLM - spend & budgets" Grafana
+              dashboard once real per-key burst patterns are visible.
+{{- end }}

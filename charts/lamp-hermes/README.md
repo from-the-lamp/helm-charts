@@ -1,6 +1,6 @@
 # lamp-hermes
 
-![Version: 0.0.7](https://img.shields.io/badge/Version-0.0.7-informational?style=flat-square)
+![Version: 0.0.8](https://img.shields.io/badge/Version-0.0.8-informational?style=flat-square)
 
 ## Values
 
@@ -9,6 +9,13 @@
 | affinity | object | `{}` |  |
 | args[0] | string | `"gateway"` |  |
 | args[1] | string | `"run"` |  |
+| backup.enabled | bool | `false` |  |
+| backup.image | string | `"alpine:3.22"` |  |
+| backup.kubectlVersion | string | `"v1.31.4"` |  |
+| backup.resources.limits.memory | string | `"256Mi"` |  |
+| backup.resources.requests.cpu | string | `"50m"` |  |
+| backup.resources.requests.memory | string | `"128Mi"` |  |
+| backup.schedule | string | `"5 */6 * * *"` |  |
 | config.data.agent.max_turns | int | `60` |  |
 | config.data.agent.reasoning_effort | string | `"medium"` |  |
 | config.data.agent.verbose | bool | `false` |  |
@@ -1070,7 +1077,7 @@ statefulset lamp-hermes in default namespace should set metadata.namespace to a 
 4: metadata:
 5:   name: lamp-hermes
 6:   labels:
-7:     helm.sh/chart: lamp-hermes-0.0.7
+7:     helm.sh/chart: lamp-hermes-0.0.8
 8:     app.kubernetes.io/name: lamp-hermes
 9:     app.kubernetes.io/instance: lamp-hermes
 10:     app.kubernetes.io/managed-by: Helm

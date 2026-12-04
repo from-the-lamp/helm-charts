@@ -1,3 +1,6 @@
+alerts:
+  enabled: false
+
 volsync:
   resources:
     requests:

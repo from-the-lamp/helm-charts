@@ -1,0 +1,111 @@
+# FTL-166 incident follow-up: focused dashboard for the one failure class
+# that bit the Kelos claude-code worker (a model's fallback chain collapsing
+# to a non-rate-limit error). The generic community dashboard
+# (lamp-grafana's dashboards/platform/litellm.yaml, BerriAI's own JSON) stays
+# for overall litellm health - this one is deliberately narrow, not a
+# replacement. No datasource is set on any panel so it uses the cluster's
+# default (VictoriaMetrics, isDefault: true) rather than hardcoding a uid.
+# Grafana's own double-curly-brace legendFormat syntax below is escaped with
+# Helm's quoted-literal trick, since Helm templates this whole file as Go
+# text before YAML/JSON parsing - an unescaped Grafana variable reference
+# is parsed as a call to an undefined Helm function and fails the chart's
+# `helm template` step.
+{{- if .Values.dashboard.enabled }}
+apiVersion: grafana.integreatly.org/v1beta1
+kind: GrafanaDashboard
+metadata:
+  name: litellm-fallback-health
+spec:
+  folderRef: ai
+  instanceSelector:
+    matchLabels:
+      dashboards: "grafana"
+  json: |
+    {
+      "title": "LiteLLM - fallback health",
+      "uid": "litellm-fallback-health",
+      "tags": ["litellm", "ftl-166"],
+      "timezone": "browser",
+      "editable": true,
+      "time": { "from": "now-6h", "to": "now" },
+      "refresh": "1m",
+      "panels": [
+        {
+          "id": 1,
+          "title": "Deployment failures by model / exception (non-429)",
+          "type": "timeseries",
+          "gridPos": { "h": 8, "w": 24, "x": 0, "y": 0 },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "sum by (litellm_model_name, model_group, exception_class, exception_status) (rate(litellm_deployment_failure_responses_total{exception_status!=\"429\"}[5m]))",
+              "legendFormat": "{{ "{{" }}litellm_model_name{{ "}}" }} - {{ "{{" }}exception_class{{ "}}" }} ({{ "{{" }}exception_status{{ "}}" }})"
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "title": "Successful fallbacks: requested model -> fallback model",
+          "type": "timeseries",
+          "gridPos": { "h": 8, "w": 24, "x": 0, "y": 8 },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "sum by (requested_model, fallback_model) (rate(litellm_deployment_successful_fallbacks_total[5m]))",
+              "legendFormat": "{{ "{{" }}requested_model{{ "}}" }} -> {{ "{{" }}fallback_model{{ "}}" }}"
+            }
+          ]
+        },
+        {
+          "id": 3,
+          "title": "Request volume by model group",
+          "type": "timeseries",
+          "gridPos": { "h": 8, "w": 12, "x": 0, "y": 16 },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "sum by (model_group) (rate(litellm_deployment_total_requests_total[5m]))",
+              "legendFormat": "{{ "{{" }}model_group{{ "}}" }}"
+            }
+          ]
+        },
+        {
+          "id": 4,
+          "title": "Context-window-exceeded failures (24h)",
+          "type": "stat",
+          "gridPos": { "h": 8, "w": 12, "x": 12, "y": 16 },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "sum(increase(litellm_deployment_failure_responses_total{exception_class=~\".*ContextWindowExceeded.*\"}[24h]))"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  { "color": "green", "value": null },
+                  { "color": "red", "value": 1 }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "id": 5,
+          "title": "Non-429 failures - current totals",
+          "type": "table",
+          "gridPos": { "h": 8, "w": 24, "x": 0, "y": 24 },
+          "targets": [
+            {
+              "refId": "A",
+              "instant": true,
+              "format": "table",
+              "expr": "litellm_deployment_failure_responses_total{exception_status!=\"429\"}"
+            }
+          ]
+        }
+      ]
+    }
+{{- end }}
