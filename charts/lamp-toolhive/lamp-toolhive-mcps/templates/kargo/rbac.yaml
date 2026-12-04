@@ -1,12 +1,16 @@
 {{- if .Values.mcp.kargo.enabled }}
+{{- $clusterRoles := dict }}
 {{- range $item := .Values.mcp.kargo.mcps }}
-{{- range $ns := $item.projectNamespaces }}
+{{- if $item.serviceAccount }}
+{{- $_ := set $clusterRoles $item.serviceAccount true }}
+{{- end }}
+{{- end }}
+{{- range $cr, $_ := $clusterRoles }}
 ---
 apiVersion: rbac.authorization.k8s.io/v1
-kind: Role
+kind: ClusterRole
 metadata:
-  name: {{ $item.serviceAccount }}
-  namespace: {{ $ns }}
+  name: {{ $cr }}
 rules:
   - apiGroups: ["kargo.akuity.io"]
     resources: ["promotions"]
@@ -17,6 +21,9 @@ rules:
   - apiGroups: ["kargo.akuity.io"]
     resources: ["stages"]
     verbs: ["get", "list", "watch", "promote"]
+{{- end }}
+{{- range $item := .Values.mcp.kargo.mcps }}
+{{- range $ns := $item.projectNamespaces }}
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: RoleBinding
@@ -25,7 +32,7 @@ metadata:
   namespace: {{ $ns }}
 roleRef:
   apiGroup: rbac.authorization.k8s.io
-  kind: Role
+  kind: ClusterRole
   name: {{ $item.serviceAccount }}
 subjects:
   - kind: ServiceAccount
