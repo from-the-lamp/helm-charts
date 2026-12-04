@@ -6,7 +6,7 @@
 
 | Repository | Name | Version |
 |------------|------|---------|
-| https://helm.altinity.com | altinity-clickhouse-operator | 0.26.3 |
+| https://helm.altinity.com | altinity-clickhouse-operator | 0.27.4 |
 
 ## Values
 

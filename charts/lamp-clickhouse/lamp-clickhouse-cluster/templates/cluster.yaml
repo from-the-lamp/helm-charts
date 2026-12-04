@@ -49,7 +49,11 @@ spec:
     users:
       {{- range .Values.cluster.users }}
       {{- $name := .name }}
-      {{ $name }}/k8s_secret_password: clickhouse-users/{{ include "vsoft-clickhouse-cluster.user.secretKey" $name }}
+      {{ $name }}/password:
+        valueFrom:
+          secretKeyRef:
+            name: clickhouse-users
+            key: {{ include "vsoft-clickhouse-cluster.user.secretKey" $name }}
       {{ $name }}/networks/ip:
         - {{ .access }}
       {{- with .profile }}
