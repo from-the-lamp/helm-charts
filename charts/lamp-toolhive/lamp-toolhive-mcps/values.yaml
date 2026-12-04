@@ -161,6 +161,23 @@ mcp:
       #     key: argocd
       #     property: mcp-token
 
+  # Wraps the official `kargo` CLI (no OSS Kargo MCP server exists -
+  # akuity/kargo#6212 was closed as not planned, and Akuity's own MCP Access
+  # is a managed Akuity Platform feature, not available to this self-hosted
+  # instance). Custom image (infra/docker-images' images/lamp-kargo-mcp).
+  # promote_freight/approve_freight both go through kargo-api-server by
+  # token, never kubectl - approving a Freight's verification specifically
+  # cannot be done via kubectl at all (status-subresource write).
+  kargo:
+    enabled: false
+    image: ""
+    mcps: []
+      # - name: kargo-homelab
+      #   url: https://kargo.from-the-lamp.work
+      #   token:                       # project-scoped `kargo create token --role ...`, not kargo-admin
+      #     key: kargo
+      #     property: mcp-token
+
   # Bridges to Kelos's own console-server REST+WebSocket API
   # (ghcr.io/kelos-dev/kelos-console-server) instead of raw k8s pods/exec -
   # list/get/resume Sessions, run a shell command in a Ready Session's agent

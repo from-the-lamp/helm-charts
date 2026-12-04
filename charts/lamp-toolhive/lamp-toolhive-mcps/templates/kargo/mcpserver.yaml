@@ -1,0 +1,39 @@
+{{- if .Values.mcp.kargo.enabled }}
+{{- range $item := .Values.mcp.kargo.mcps }}
+---
+apiVersion: toolhive.stacklok.dev/v1beta1
+kind: MCPServer
+metadata:
+  name: mcp-{{ $item.name }}
+spec:
+  image: {{ $.Values.mcp.kargo.image }}
+  transport: stdio
+  groupRef:
+    name: {{ $item.groupRef | default $.Values.mcp.defaults.groupRef }}
+  permissionProfile:
+    type: builtin
+    name: {{ $.Values.mcp.defaults.permissionProfile }}
+  {{- include "lamp-toolhive-mcps.telemetryConfigRef" $ | nindent 2 }}
+  audit:
+    enabled: true
+  podTemplateSpec:
+    metadata:
+      annotations:
+        {{- include "lamp-toolhive-mcps.podAnnotations" . | nindent 8 }}
+    spec:
+      containers:
+        - name: mcp
+          env:
+            - name: KARGO_API_ADDRESS
+              value: {{ $item.url }}
+            - name: KARGO_API_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: {{ $item.name }}-mcp-secret
+                  key: token
+  {{- with $item.env }}
+  env:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+{{- end }}
+{{- end }}

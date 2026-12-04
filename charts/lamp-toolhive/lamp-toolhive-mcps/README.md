@@ -1,6 +1,6 @@
 # lamp-toolhive-mcps
 
-![Version: 0.0.71](https://img.shields.io/badge/Version-0.0.71-informational?style=flat-square)
+![Version: 0.0.72](https://img.shields.io/badge/Version-0.0.72-informational?style=flat-square)
 
 ## Values
 
@@ -71,10 +71,10 @@
 | mcp.gcloud.image | string | `"europe-central2-docker.pkg.dev/common-infra-4585/docker-images/gcloud-mcp:0.1.0"` |  |
 | mcp.gcloud.mcps | list | `[]` |  |
 | mcp.github.enabled | bool | `true` |  |
-| mcp.github.image | string | `"ghcr.io/github/github-mcp-server:v2.2.0"` |  |
+| mcp.github.image | string | `"ghcr.io/github/github-mcp-server:v2.3.0"` |  |
 | mcp.github.mcps | list | `[]` |  |
 | mcp.gitlab.enabled | bool | `true` |  |
-| mcp.gitlab.image | string | `"zereight050/gitlab-mcp:2.3.30"` |  |
+| mcp.gitlab.image | string | `"zereight050/gitlab-mcp:3.1.0"` |  |
 | mcp.gitlab.mcps[0].apiUrl | string | `"https://gitlab.com/api/v4"` |  |
 | mcp.gitlab.mcps[0].env[0].name | string | `"GITLAB_TOOLSETS"` |  |
 | mcp.gitlab.mcps[0].env[0].value | string | `"core,merge_requests,pipelines,ci,repositories"` |  |
@@ -111,11 +111,14 @@
 | mcp.immich.mcps[0].token.key | string | `"toolhive"` |  |
 | mcp.immich.mcps[0].token.property | string | `"immich_api_key"` |  |
 | mcp.jira.enabled | bool | `false` |  |
-| mcp.jira.image | string | `"ghcr.io/sooperset/mcp-atlassian:0.24.4"` |  |
+| mcp.jira.image | string | `"ghcr.io/sooperset/mcp-atlassian:0.24.8"` |  |
 | mcp.jira.mcps | list | `[]` |  |
 | mcp.kafka.enabled | bool | `false` |  |
 | mcp.kafka.image | string | `"ghcr.io/tuannvm/kafka-mcp-server:2.0.2"` |  |
 | mcp.kafka.mcps | list | `[]` |  |
+| mcp.kargo.enabled | bool | `false` |  |
+| mcp.kargo.image | string | `""` |  |
+| mcp.kargo.mcps | list | `[]` |  |
 | mcp.kelosConsole.enabled | bool | `false` |  |
 | mcp.kelosConsole.image | string | `""` |  |
 | mcp.kelosConsole.mcps | list | `[]` |  |
@@ -178,7 +181,7 @@
 | mcp.s3.mcps[0].secretKeyProperty | string | `"s3_secret_access_key"` |  |
 | mcp.s3.mcps[0].vaultKey | string | `"toolhive"` |  |
 | mcp.sentry.enabled | bool | `true` |  |
-| mcp.sentry.image | string | `"ghcr.io/stacklok/dockyard/npx/sentry-mcp-server:0.42.0"` |  |
+| mcp.sentry.image | string | `"ghcr.io/stacklok/dockyard/npx/sentry-mcp-server:0.50.0"` |  |
 | mcp.sentry.mcps | list | `[]` |  |
 | mcp.sheets.enabled | bool | `true` |  |
 | mcp.sheets.image | string | `"registry.gitlab.com/from-the-lamp/infra/docker-images/lamp-google-sheets:latest"` |  |
