@@ -1,4 +1,4 @@
-FROM alpine:3.24.4
+FROM alpine:3.25.0
 
 RUN apk add --no-cache curl git jq bash
 RUN curl -fsSL https://mise.run | sh
