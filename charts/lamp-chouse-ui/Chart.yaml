@@ -5,5 +5,5 @@ description: Thin wrapper around the upstream CHouse UI chart
 
 dependencies:
   - name: chouse-ui
-    version: 2.1.4
+    version: 2.1.5
     repository: oci://ghcr.io/daun-gatal/charts

@@ -9,7 +9,7 @@ cloudflare:
 image:
   repository: cloudflare/cloudflared
   pullPolicy: IfNotPresent
-  tag: 2026.11.2
+  tag: 2026.12.0
 imagePullSecrets: []
 nameOverride: ""
 fullnameOverride: cloudflared

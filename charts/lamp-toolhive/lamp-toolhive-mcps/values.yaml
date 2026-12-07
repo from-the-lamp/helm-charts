@@ -15,7 +15,7 @@ mcp:
 
   grafana:
     enabled: false
-    image: grafana/mcp-grafana:2.3.0
+    image: grafana/mcp-grafana:2.5.0
     mcps: []
 
   github:
@@ -25,7 +25,7 @@ mcp:
 
   gitlab:
     enabled: true
-    image: zereight050/gitlab-mcp:3.1.0
+    image: zereight050/gitlab-mcp:3.1.2
     mcps:
       - name: gitlab
         apiUrl: https://gitlab.com/api/v4
@@ -128,17 +128,17 @@ mcp:
 
   clickhouse:
     enabled: false
-    image: us-central1-docker.pkg.dev/database-toolbox/toolbox/toolbox:1.18.0
+    image: us-central1-docker.pkg.dev/database-toolbox/toolbox/toolbox:1.19.0
     mcps: []
 
   postgres:
     enabled: false
-    image: us-central1-docker.pkg.dev/database-toolbox/toolbox/toolbox:1.18.0
+    image: us-central1-docker.pkg.dev/database-toolbox/toolbox/toolbox:1.19.0
     mcps: []
 
   redis:
     enabled: false
-    image: us-central1-docker.pkg.dev/database-toolbox/toolbox/toolbox:1.18.0
+    image: us-central1-docker.pkg.dev/database-toolbox/toolbox/toolbox:1.19.0
     mcps: []
 
   kafka:
@@ -390,7 +390,7 @@ mcp:
 
   sentry:
     enabled: true
-    image: ghcr.io/stacklok/dockyard/npx/sentry-mcp-server:0.50.0
+    image: ghcr.io/stacklok/dockyard/npx/sentry-mcp-server:0.51.0
     mcps: []
 
   linkedin:
