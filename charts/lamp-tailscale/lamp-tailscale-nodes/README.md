@@ -1,6 +1,6 @@
 # lamp-tailscale-nodes
 
-![Version: 0.0.8](https://img.shields.io/badge/Version-0.0.8-informational?style=flat-square)
+![Version: 0.0.9](https://img.shields.io/badge/Version-0.0.9-informational?style=flat-square)
 
 ## Values
 
@@ -9,6 +9,13 @@
 | connectors[0].advertiseRoutes[0] | string | `"10.43.0.0/16"` |  |
 | connectors[0].hostname | string | `"k3s-infra-subnet-router"` |  |
 | connectors[0].name | string | `"k3s-infra-subnet-router"` |  |
+| egressSidecar.enabled | bool | `false` |  |
+| egressSidecar.extraEnv | list | `[]` |  |
+| egressSidecar.label.key | string | `"egress.tailscale"` |  |
+| egressSidecar.label.value | string | `"true"` |  |
+| egressSidecar.namespaces | list | `[]` |  |
+| egressSidecar.resources | object | `{}` |  |
+| egressSidecar.tags | list | `[]` |  |
 | externalSecrets.creationPolicy | string | `"Orphan"` |  |
 | externalSecrets.kind | string | `"ClusterSecretStore"` |  |
 | externalSecrets.name | string | `"vault"` |  |
@@ -23,7 +30,7 @@
 | hostNodes[0].sysctls."net.core.wmem_max" | string | `"7500000"` |  |
 | hostNodes[0].tags[0] | string | `"tag:exit"` |  |
 | image.name | string | `"tailscale/tailscale"` |  |
-| image.tag | string | `"v1.104.7"` |  |
+| image.tag | string | `"v1.106.4"` |  |
 | remoteSecretKeys.tailscale | string | `"tailscale"` |  |
 # Trivy scan - Helm Chart
 
@@ -49,7 +56,7 @@ Container 'sysctls' of Deployment 'tailscale-exit' should set 'securityContext.a
 
 ```
 24:         - name: sysctls
-25:           image: "tailscale/tailscale:v1.104.7"
+25:           image: "tailscale/tailscale:v1.106.4"
 26:           securityContext:
 27:             privileged: true
 28:           command:
@@ -68,7 +75,7 @@ Container 'tailscale' of Deployment 'tailscale-exit' should set 'securityContext
 
 ```
 35:         - name: tailscale
-36:           image: "tailscale/tailscale:v1.104.7"
+36:           image: "tailscale/tailscale:v1.106.4"
 37:           securityContext:
 38:             privileged: true
 39:           env:
@@ -89,7 +96,7 @@ Container 'sysctls' of Deployment 'tailscale-exit' should add 'ALL' to 'security
 
 ```
 24:         - name: sysctls
-25:           image: "tailscale/tailscale:v1.104.7"
+25:           image: "tailscale/tailscale:v1.106.4"
 26:           securityContext:
 27:             privileged: true
 28:           command:
@@ -108,7 +115,7 @@ Container 'tailscale' of Deployment 'tailscale-exit' should add 'ALL' to 'securi
 
 ```
 35:         - name: tailscale
-36:           image: "tailscale/tailscale:v1.104.7"
+36:           image: "tailscale/tailscale:v1.106.4"
 37:           securityContext:
 38:             privileged: true
 39:           env:
@@ -129,7 +136,7 @@ Container 'sysctls' of 'deployment' 'tailscale-exit' in 'default' namespace shou
 
 ```
 24:         - name: sysctls
-25:           image: "tailscale/tailscale:v1.104.7"
+25:           image: "tailscale/tailscale:v1.106.4"
 26:           securityContext:
 27:             privileged: true
 28:           command:
@@ -148,7 +155,7 @@ Container 'tailscale' of 'deployment' 'tailscale-exit' in 'default' namespace sh
 
 ```
 35:         - name: tailscale
-36:           image: "tailscale/tailscale:v1.104.7"
+36:           image: "tailscale/tailscale:v1.106.4"
 37:           securityContext:
 38:             privileged: true
 39:           env:
@@ -190,7 +197,7 @@ Container 'sysctls' of Deployment 'tailscale-exit' should set 'resources.limits.
 
 ```
 24:         - name: sysctls
-25:           image: "tailscale/tailscale:v1.104.7"
+25:           image: "tailscale/tailscale:v1.106.4"
 26:           securityContext:
 27:             privileged: true
 28:           command:
@@ -209,7 +216,7 @@ Container 'tailscale' of Deployment 'tailscale-exit' should set 'resources.limit
 
 ```
 35:         - name: tailscale
-36:           image: "tailscale/tailscale:v1.104.7"
+36:           image: "tailscale/tailscale:v1.106.4"
 37:           securityContext:
 38:             privileged: true
 39:           env:
@@ -230,7 +237,7 @@ Container 'sysctls' of Deployment 'tailscale-exit' should set 'securityContext.r
 
 ```
 24:         - name: sysctls
-25:           image: "tailscale/tailscale:v1.104.7"
+25:           image: "tailscale/tailscale:v1.106.4"
 26:           securityContext:
 27:             privileged: true
 28:           command:
@@ -249,7 +256,7 @@ Container 'tailscale' of Deployment 'tailscale-exit' should set 'securityContext
 
 ```
 35:         - name: tailscale
-36:           image: "tailscale/tailscale:v1.104.7"
+36:           image: "tailscale/tailscale:v1.106.4"
 37:           securityContext:
 38:             privileged: true
 39:           env:
@@ -270,7 +277,7 @@ Container 'sysctls' of Deployment 'tailscale-exit' should set 'securityContext.r
 
 ```
 24:         - name: sysctls
-25:           image: "tailscale/tailscale:v1.104.7"
+25:           image: "tailscale/tailscale:v1.106.4"
 26:           securityContext:
 27:             privileged: true
 28:           command:
@@ -289,7 +296,7 @@ Container 'tailscale' of Deployment 'tailscale-exit' should set 'securityContext
 
 ```
 35:         - name: tailscale
-36:           image: "tailscale/tailscale:v1.104.7"
+36:           image: "tailscale/tailscale:v1.106.4"
 37:           securityContext:
 38:             privileged: true
 39:           env:
@@ -310,7 +317,7 @@ Container 'sysctls' of Deployment 'tailscale-exit' should set 'resources.request
 
 ```
 24:         - name: sysctls
-25:           image: "tailscale/tailscale:v1.104.7"
+25:           image: "tailscale/tailscale:v1.106.4"
 26:           securityContext:
 27:             privileged: true
 28:           command:
@@ -329,7 +336,7 @@ Container 'sysctls' of Deployment 'tailscale-exit' should set 'resources.request
 
 ```
 24:         - name: sysctls
-25:           image: "tailscale/tailscale:v1.104.7"
+25:           image: "tailscale/tailscale:v1.106.4"
 26:           securityContext:
 27:             privileged: true
 28:           command:
@@ -348,7 +355,7 @@ Container 'sysctls' of Deployment 'tailscale-exit' should set 'securityContext.p
 
 ```
 24:         - name: sysctls
-25:           image: "tailscale/tailscale:v1.104.7"
+25:           image: "tailscale/tailscale:v1.106.4"
 26:           securityContext:
 27:             privileged: true
 28:           command:
@@ -367,7 +374,7 @@ Container 'tailscale' of Deployment 'tailscale-exit' should set 'securityContext
 
 ```
 35:         - name: tailscale
-36:           image: "tailscale/tailscale:v1.104.7"
+36:           image: "tailscale/tailscale:v1.106.4"
 37:           securityContext:
 38:             privileged: true
 39:           env:
@@ -388,7 +395,7 @@ Container 'sysctls' of Deployment 'tailscale-exit' should set 'resources.limits.
 
 ```
 24:         - name: sysctls
-25:           image: "tailscale/tailscale:v1.104.7"
+25:           image: "tailscale/tailscale:v1.106.4"
 26:           securityContext:
 27:             privileged: true
 28:           command:
@@ -407,7 +414,7 @@ Container 'tailscale' of Deployment 'tailscale-exit' should set 'resources.limit
 
 ```
 35:         - name: tailscale
-36:           image: "tailscale/tailscale:v1.104.7"
+36:           image: "tailscale/tailscale:v1.106.4"
 37:           securityContext:
 38:             privileged: true
 39:           env:
@@ -428,7 +435,7 @@ Container 'sysctls' of Deployment 'tailscale-exit' should set 'securityContext.r
 
 ```
 24:         - name: sysctls
-25:           image: "tailscale/tailscale:v1.104.7"
+25:           image: "tailscale/tailscale:v1.106.4"
 26:           securityContext:
 27:             privileged: true
 28:           command:
@@ -447,7 +454,7 @@ Container 'tailscale' of Deployment 'tailscale-exit' should set 'securityContext
 
 ```
 35:         - name: tailscale
-36:           image: "tailscale/tailscale:v1.104.7"
+36:           image: "tailscale/tailscale:v1.106.4"
 37:           securityContext:
 38:             privileged: true
 39:           env:
@@ -468,7 +475,7 @@ Container 'sysctls' of Deployment 'tailscale-exit' should set 'securityContext.r
 
 ```
 24:         - name: sysctls
-25:           image: "tailscale/tailscale:v1.104.7"
+25:           image: "tailscale/tailscale:v1.106.4"
 26:           securityContext:
 27:             privileged: true
 28:           command:
@@ -487,7 +494,7 @@ Container 'tailscale' of Deployment 'tailscale-exit' should set 'securityContext
 
 ```
 35:         - name: tailscale
-36:           image: "tailscale/tailscale:v1.104.7"
+36:           image: "tailscale/tailscale:v1.106.4"
 37:           securityContext:
 38:             privileged: true
 39:           env:
@@ -508,7 +515,7 @@ Either Pod or Container should set 'securityContext.seccompProfile.type' to 'Run
 
 ```
 24:         - name: sysctls
-25:           image: "tailscale/tailscale:v1.104.7"
+25:           image: "tailscale/tailscale:v1.106.4"
 26:           securityContext:
 27:             privileged: true
 28:           command:
@@ -527,7 +534,7 @@ Either Pod or Container should set 'securityContext.seccompProfile.type' to 'Run
 
 ```
 35:         - name: tailscale
-36:           image: "tailscale/tailscale:v1.104.7"
+36:           image: "tailscale/tailscale:v1.106.4"
 37:           securityContext:
 38:             privileged: true
 39:           env:
@@ -548,7 +555,7 @@ container "sysctls" of deployment "tailscale-exit" in "default" namespace should
 
 ```
 24:         - name: sysctls
-25:           image: "tailscale/tailscale:v1.104.7"
+25:           image: "tailscale/tailscale:v1.106.4"
 26:           securityContext:
 27:             privileged: true
 28:           command:
@@ -567,7 +574,7 @@ container "tailscale" of deployment "tailscale-exit" in "default" namespace shou
 
 ```
 35:         - name: tailscale
-36:           image: "tailscale/tailscale:v1.104.7"
+36:           image: "tailscale/tailscale:v1.106.4"
 37:           securityContext:
 38:             privileged: true
 39:           env:
@@ -588,7 +595,7 @@ container should drop all
 
 ```
 24:         - name: sysctls
-25:           image: "tailscale/tailscale:v1.104.7"
+25:           image: "tailscale/tailscale:v1.106.4"
 26:           securityContext:
 27:             privileged: true
 28:           command:
@@ -607,7 +614,7 @@ container should drop all
 
 ```
 35:         - name: tailscale
-36:           image: "tailscale/tailscale:v1.104.7"
+36:           image: "tailscale/tailscale:v1.106.4"
 37:           securityContext:
 38:             privileged: true
 39:           env:
@@ -648,7 +655,7 @@ deployment tailscale-exit in default namespace is using the default security con
 22:         kubernetes.io/hostname: infra-worker-03
 23:       initContainers:
 24:         - name: sysctls
-25:           image: "tailscale/tailscale:v1.104.7"
+25:           image: "tailscale/tailscale:v1.106.4"
 26:
 ```
 
@@ -662,7 +669,7 @@ Container sysctls in deployment tailscale-exit (namespace: default) uses an imag
 
 ```
 24:         - name: sysctls
-25:           image: "tailscale/tailscale:v1.104.7"
+25:           image: "tailscale/tailscale:v1.106.4"
 26:           securityContext:
 27:             privileged: true
 28:           command:
@@ -681,7 +688,7 @@ Container tailscale in deployment tailscale-exit (namespace: default) uses an im
 
 ```
 35:         - name: tailscale
-36:           image: "tailscale/tailscale:v1.104.7"
+36:           image: "tailscale/tailscale:v1.106.4"
 37:           securityContext:
 38:             privileged: true
 39:           env:

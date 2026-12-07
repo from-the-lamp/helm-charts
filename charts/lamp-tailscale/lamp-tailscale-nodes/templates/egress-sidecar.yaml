@@ -1,0 +1,73 @@
+{{- with .Values.egressSidecar }}
+{{- if .enabled }}
+{{- $name := .name | default "tailscale-egress-sidecar" }}
+{{- $args := list }}
+{{- with .tags }}{{ $args = append $args (printf "--advertise-tags=%s" (join "," .)) }}{{ end }}
+{{- $args = append $args "--accept-routes" }}
+{{- $ctx := dict "root" $ "cfg" . "name" $name "args" $args }}
+{{- range .namespaces }}
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: {{ $name }}-auth
+  namespace: {{ . }}
+spec:
+  refreshInterval: "{{ $.Values.externalSecrets.refreshInterval }}"
+  secretStoreRef:
+    kind: "{{ $.Values.externalSecrets.kind }}"
+    name: "{{ $.Values.externalSecrets.name }}"
+  target:
+    name: {{ $name }}-auth
+    creationPolicy: "{{ $.Values.externalSecrets.creationPolicy }}"
+    template:
+      data:
+        TS_AUTHKEY: "{{`{{ .`}}{{ $.Values.egressSidecar.oauthSecretProperty | default "oauth_client_secret" }}{{` }}`}}?ephemeral=true&preauthorized=true"
+  dataFrom:
+    - extract:
+        key: "{{ $.Values.remoteSecretKeys.tailscale }}"
+{{- end }}
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: MutatingAdmissionPolicy
+metadata:
+  name: {{ $name }}
+spec:
+  failurePolicy: Fail
+  reinvocationPolicy: Never
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: ["v1"]
+        operations: ["CREATE"]
+        resources: ["pods"]
+  mutations:
+    - patchType: JSONPatch
+      jsonPatch:
+        expression: |
+          has(object.spec.initContainers)
+            ? [JSONPatch{op: "add", path: "/spec/initContainers/-", value:
+                {{- include "lamp-tailscale-nodes.egressSidecarContainer" $ctx | nindent 16 }}
+              }]
+            : [JSONPatch{op: "add", path: "/spec/initContainers", value: [
+                {{- include "lamp-tailscale-nodes.egressSidecarContainer" $ctx | nindent 16 }}
+              ]}]
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: MutatingAdmissionPolicyBinding
+metadata:
+  name: {{ $name }}
+spec:
+  policyName: {{ $name }}
+  matchResources:
+    namespaceSelector:
+      matchExpressions:
+        - key: kubernetes.io/metadata.name
+          operator: In
+          values:
+            {{- toYaml .namespaces | nindent 12 }}
+    objectSelector:
+      matchLabels:
+        {{ .label.key }}: {{ .label.value | quote }}
+{{- end }}
+{{- end }}

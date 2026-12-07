@@ -21,6 +21,10 @@ spec:
     metadata:
       annotations:
         {{- include "lamp-toolhive-mcps.podAnnotations" . | nindent 8 }}
+      {{- with $item.podLabels }}
+      labels:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
   {{- with $item.toolConfig }}
   toolConfigRef:
     name: {{ $item.name }}-tool-config

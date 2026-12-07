@@ -37,3 +37,13 @@ hostNodes:
     # tolerations: []
     # advertiseRoutes:
     #   - 10.0.1.0/24
+
+egressSidecar:
+  enabled: false
+  label:
+    key: egress.tailscale
+    value: "true"
+  namespaces: []
+  tags: []
+  extraEnv: []
+  resources: {}

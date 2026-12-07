@@ -1,6 +1,6 @@
 # lamp-toolhive-mcps
 
-![Version: 0.0.77](https://img.shields.io/badge/Version-0.0.77-informational?style=flat-square)
+![Version: 0.0.78](https://img.shields.io/badge/Version-0.0.78-informational?style=flat-square)
 
 ## Values
 
@@ -44,7 +44,7 @@
 | mcp.bitbucket.image | string | `"registry.gitlab.com/from-the-lamp/infra/docker-images/lamp-bitbucket-mcp:latest"` |  |
 | mcp.bitbucket.mcps | list | `[]` |  |
 | mcp.clickhouse.enabled | bool | `false` |  |
-| mcp.clickhouse.image | string | `"us-central1-docker.pkg.dev/database-toolbox/toolbox/toolbox:1.18.0"` |  |
+| mcp.clickhouse.image | string | `"us-central1-docker.pkg.dev/database-toolbox/toolbox/toolbox:1.19.0"` |  |
 | mcp.clickhouse.mcps | list | `[]` |  |
 | mcp.coingecko.enabled | bool | `true` |  |
 | mcp.coingecko.image | string | `"registry.gitlab.com/from-the-lamp/infra/docker-images/lamp-coingecko-mcp:1.0.2"` |  |
@@ -74,7 +74,7 @@
 | mcp.github.image | string | `"ghcr.io/github/github-mcp-server:v2.3.0"` |  |
 | mcp.github.mcps | list | `[]` |  |
 | mcp.gitlab.enabled | bool | `true` |  |
-| mcp.gitlab.image | string | `"zereight050/gitlab-mcp:3.1.0"` |  |
+| mcp.gitlab.image | string | `"zereight050/gitlab-mcp:3.1.2"` |  |
 | mcp.gitlab.mcps[0].apiUrl | string | `"https://gitlab.com/api/v4"` |  |
 | mcp.gitlab.mcps[0].env[0].name | string | `"GITLAB_TOOLSETS"` |  |
 | mcp.gitlab.mcps[0].env[0].value | string | `"core,merge_requests,pipelines,ci,repositories"` |  |
@@ -98,7 +98,7 @@
 | mcp.googlemaps.mcps[0].token.property | string | `"googlemaps_grounding_lite_api_key"` |  |
 | mcp.googlemaps.remoteUrl | string | `"https://mapstools.googleapis.com/mcp"` |  |
 | mcp.grafana.enabled | bool | `false` |  |
-| mcp.grafana.image | string | `"grafana/mcp-grafana:2.3.0"` |  |
+| mcp.grafana.image | string | `"grafana/mcp-grafana:2.5.0"` |  |
 | mcp.grafana.mcps | list | `[]` |  |
 | mcp.imageGen.enabled | bool | `false` |  |
 | mcp.imageGen.image | string | `""` |  |
@@ -164,10 +164,10 @@
 | mcp.playwright.mcpPort | int | `8931` |  |
 | mcp.playwright.mcps | list | `[]` |  |
 | mcp.postgres.enabled | bool | `false` |  |
-| mcp.postgres.image | string | `"us-central1-docker.pkg.dev/database-toolbox/toolbox/toolbox:1.18.0"` |  |
+| mcp.postgres.image | string | `"us-central1-docker.pkg.dev/database-toolbox/toolbox/toolbox:1.19.0"` |  |
 | mcp.postgres.mcps | list | `[]` |  |
 | mcp.redis.enabled | bool | `false` |  |
-| mcp.redis.image | string | `"us-central1-docker.pkg.dev/database-toolbox/toolbox/toolbox:1.18.0"` |  |
+| mcp.redis.image | string | `"us-central1-docker.pkg.dev/database-toolbox/toolbox/toolbox:1.19.0"` |  |
 | mcp.redis.mcps | list | `[]` |  |
 | mcp.remote.enabled | bool | `false` |  |
 | mcp.remote.mcps | list | `[]` |  |
@@ -181,7 +181,7 @@
 | mcp.s3.mcps[0].secretKeyProperty | string | `"s3_secret_access_key"` |  |
 | mcp.s3.mcps[0].vaultKey | string | `"toolhive"` |  |
 | mcp.sentry.enabled | bool | `true` |  |
-| mcp.sentry.image | string | `"ghcr.io/stacklok/dockyard/npx/sentry-mcp-server:0.50.0"` |  |
+| mcp.sentry.image | string | `"ghcr.io/stacklok/dockyard/npx/sentry-mcp-server:0.51.0"` |  |
 | mcp.sentry.mcps | list | `[]` |  |
 | mcp.sheets.enabled | bool | `true` |  |
 | mcp.sheets.image | string | `"registry.gitlab.com/from-the-lamp/infra/docker-images/lamp-google-sheets:latest"` |  |
