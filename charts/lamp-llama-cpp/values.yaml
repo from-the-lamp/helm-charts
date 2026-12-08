@@ -148,5 +148,9 @@ vpa:
 # default-priority (0) pod on the node, protecting kube-apiserver/vault/
 # etc. without any new controller. Empty disables the PriorityClass.
 priorityClassName: llama-cpp-low-priority
+# PriorityClass is cluster-scoped: when this chart is deployed twice under
+# the same priorityClassName (e.g. embeddings + reranker releases), only one
+# of them should render it - set false on every release but one.
+createPriorityClass: true
 
 terminationGracePeriodSeconds: 30

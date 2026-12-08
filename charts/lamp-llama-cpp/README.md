@@ -1,6 +1,6 @@
 # lamp-llama-cpp
 
-![Version: 0.1.5](https://img.shields.io/badge/Version-0.1.5-informational?style=flat-square) ![AppVersion: server-vulkan](https://img.shields.io/badge/AppVersion-server--vulkan-informational?style=flat-square)
+![Version: 0.1.6](https://img.shields.io/badge/Version-0.1.6-informational?style=flat-square) ![AppVersion: server-vulkan](https://img.shields.io/badge/AppVersion-server--vulkan-informational?style=flat-square)
 
 llama.cpp OpenAI-compatible inference server (Vulkan GPU backend)
 
@@ -9,6 +9,7 @@ llama.cpp OpenAI-compatible inference server (Vulkan GPU backend)
 | Key | Type | Default | Description |
 |-----|------|---------|-------------|
 | affinity | object | `{}` |  |
+| createPriorityClass | bool | `true` |  |
 | fullnameOverride | string | `""` |  |
 | gpu.enabled | bool | `true` |  |
 | gpu.renderDevicePath | string | `"/dev/dri"` |  |
@@ -624,7 +625,7 @@ statefulset lamp-llama-cpp in default namespace should set metadata.namespace to
 4: metadata:
 5:   name: lamp-llama-cpp
 6:   labels:
-7:     helm.sh/chart: lamp-llama-cpp-0.1.5
+7:     helm.sh/chart: lamp-llama-cpp-0.1.6
 8:     app.kubernetes.io/name: lamp-llama-cpp
 9:     app.kubernetes.io/instance: lamp-llama-cpp
 10:     app.kubernetes.io/version: "server-vulkan"
