@@ -11,4 +11,7 @@ spec:
     {{- toYaml . | nindent 4 }}
   {{- end }}
   replicas: {{ .replicas | default 1 }}
+  {{- with .proxyClass }}
+  proxyClass: {{ . }}
+  {{- end }}
 {{- end }}
