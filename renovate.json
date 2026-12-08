@@ -11,6 +11,7 @@
   "schedule": ["every weekend"],
   "timezone": "Europe/Bucharest",
   "recreateWhen": "always",
+  "minimumReleaseAge": "7 days",
   "packageRules": [
     {
       "description": "Patch and minor bumps merge themselves once GitLab's pipeline is green; major bumps stay a normal MR for manual review.",
