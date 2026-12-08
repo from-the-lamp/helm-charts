@@ -1,6 +1,6 @@
 # lamp-toolhive-mcps
 
-![Version: 0.0.78](https://img.shields.io/badge/Version-0.0.78-informational?style=flat-square)
+![Version: 0.0.79](https://img.shields.io/badge/Version-0.0.79-informational?style=flat-square)
 
 ## Values
 
@@ -205,6 +205,9 @@
 | mcp.ssh.mcps[1].name | string | `"ssh-oracle-prod-1"` |  |
 | mcp.ssh.mcps[1].sshConfig | string | `"Host ssh-oracle-prod-1\n  HostName CHANGEME\n  User ubuntu\n  IdentityFile ~/.ssh/id_ed25519\n  StrictHostKeyChecking accept-new\n"` |  |
 | mcp.ssh.mcps[1].vaultKey | string | `"toolhive"` |  |
+| mcp.talos.enabled | bool | `false` |  |
+| mcp.talos.image | string | `"registry.gitlab.com/from-the-lamp/infra/docker-images/lamp-talos-mcp:latest"` |  |
+| mcp.talos.mcps | list | `[]` |  |
 | mcp.thegraph.enabled | bool | `true` |  |
 | mcp.thegraph.image | string | `"registry.gitlab.com/from-the-lamp/infra/docker-images/lamp-thegraph-mcp:latest"` |  |
 | mcp.thegraph.mcps[0].name | string | `"thegraph"` |  |
