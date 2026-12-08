@@ -6,11 +6,10 @@ metadata:
     {{- include "llama-cpp.labels" . | nindent 4 }}
 spec:
   serviceName: {{ include "llama-cpp.fullname" . }}
-  # Must stay 1: the model PVC is ReadWriteOnce and the init container's
-  # download-then-verify is not safe for two pods to race against the
-  # same file at once. A single-node cluster has nowhere else to put a
-  # second replica anyway.
-  replicas: 1
+  # Safe to scale: the model PVC comes from volumeClaimTemplates below, so
+  # each replica gets its own PVC and its own copy of the model - no two
+  # pods ever race over the same file.
+  replicas: {{ .Values.replicaCount }}
   selector:
     matchLabels:
       {{- include "llama-cpp.selectorLabels" . | nindent 6 }}
