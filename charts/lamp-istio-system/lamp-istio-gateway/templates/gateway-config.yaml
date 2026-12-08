@@ -5,6 +5,9 @@ metadata:
 data:
   deployment: |-
     spec:
+      {{- with .Values.replicas }}
+      replicas: {{ . }}
+      {{- end }}
       template:
         spec:
           {{- with .Values.affinity }}
@@ -13,6 +16,10 @@ data:
           {{- end }}
           {{- with .Values.tolerations }}
           tolerations:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          {{- with .Values.topologySpreadConstraints }}
+          topologySpreadConstraints:
             {{- toYaml . | nindent 12 }}
           {{- end }}
   service: |-

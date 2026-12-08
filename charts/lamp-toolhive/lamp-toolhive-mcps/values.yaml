@@ -292,6 +292,11 @@ mcp:
           - name: id_ed25519
             property: ssh_key_oracle_prod_1
 
+  talos:
+    enabled: false
+    image: registry.gitlab.com/from-the-lamp/infra/docker-images/lamp-talos-mcp:latest
+    mcps: []
+
   etherscan:
     enabled: true
     image: registry.gitlab.com/from-the-lamp/infra/docker-images/lamp-etherscan-mcp:latest

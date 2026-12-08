@@ -1,0 +1,64 @@
+{{- if .Values.mcp.talos.enabled }}
+{{- range $item := .Values.mcp.talos.mcps }}
+{{- if ne $item.enabled false }}
+---
+apiVersion: toolhive.stacklok.dev/v1beta1
+kind: MCPServer
+metadata:
+  name: mcp-{{ $item.name }}
+spec:
+  image: {{ $.Values.mcp.talos.image }}
+  transport: stdio
+  groupRef:
+    name: {{ $item.groupRef | default $.Values.mcp.defaults.groupRef }}
+  permissionProfile:
+    type: builtin
+    name: {{ $.Values.mcp.defaults.permissionProfile }}
+  {{- include "lamp-toolhive-mcps.telemetryConfigRef" $ | nindent 2 }}
+  audit:
+    enabled: true
+  {{- with $item.toolConfig }}
+  toolConfigRef:
+    name: {{ $item.name }}-tool-config
+  {{- end }}
+  {{- with $item.env }}
+  env:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+  podTemplateSpec:
+    metadata:
+      annotations:
+        {{- include "lamp-toolhive-mcps.podAnnotations" . | nindent 8 }}
+    spec:
+      containers:
+        - name: mcp
+          volumeMounts:
+            - name: talosconfig
+              mountPath: /home/mcp/.talos
+              readOnly: true
+      volumes:
+        - name: talosconfig
+          secret:
+            secretName: {{ $item.name }}-mcp-secret
+            items:
+              - key: config
+                path: config
+  {{- with $item.toolConfig }}
+---
+apiVersion: toolhive.stacklok.dev/v1beta1
+kind: MCPToolConfig
+metadata:
+  name: {{ $item.name }}-tool-config
+spec:
+  {{- with .toolsFilter }}
+  toolsFilter:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+  {{- with .toolsOverride }}
+  toolsOverride:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+  {{- end }}
+{{- end }}
+{{- end }}
+{{- end }}
