@@ -181,6 +181,15 @@ oneuptime:
 
   probes:
     one:
+      # Found during a real node-outage test: probe-one ran as a single
+      # replica pinned to one node - a stateless prober, so just scaling
+      # it out removes that single point of failure, same reasoning as
+      # app/nginx above.
+      replicaCount: 2
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: DoNotSchedule
       # Chart default {} - live pods_top shows probe-one at ~220Mi RSS.
       resources:
         requests:
@@ -198,9 +207,18 @@ oneuptime:
   valkey:
     auth:
       password: "52756b121de34e5f052b36168ecf58d5000209d73d5571d4"
-    # Chart default {} - live pods_top shows this at a few MiB; capped
-    # modestly rather than left fully unbounded.
     master:
+      # Found during a real node-outage test: a single-replica valkey on
+      # local-path storage is node-pinned - same issue and same fix as
+      # toolhive's Bitnami Redis this session (local-path PVs can't
+      # reschedule off a dead node; Longhorn volumes replicate so the pod
+      # can move). Not adding Sentinel/replication here either, for the
+      # same reason that was skipped there: this is OneUptime's own
+      # ephemeral cache/queue state, not worth the added complexity.
+      persistence:
+        storageClass: longhorn
+      # Chart default {} - live pods_top shows this at a few MiB; capped
+      # modestly rather than left fully unbounded.
       resources:
         requests:
           cpu: 10m
