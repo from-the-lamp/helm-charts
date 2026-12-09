@@ -1,6 +1,6 @@
 # lamp-oneuptime
 
-![Version: 0.7.6](https://img.shields.io/badge/Version-0.7.6-informational?style=flat-square)
+![Version: 0.7.7](https://img.shields.io/badge/Version-0.7.7-informational?style=flat-square)
 
 ## Requirements
 
@@ -123,7 +123,6 @@
 | oneuptime.slackApp.existingSecret.signingSecretKey | string | `"signingSecret"` |  |
 | oneuptime.telemetry.disableIngestion | bool | `true` |  |
 | oneuptime.valkey.auth.password | string | `"52756b121de34e5f052b36168ecf58d5000209d73d5571d4"` |  |
-| oneuptime.valkey.master.persistence.storageClass | string | `"longhorn"` |  |
 | oneuptime.valkey.master.resources.limits.memory | string | `"128Mi"` |  |
 | oneuptime.valkey.master.resources.requests.cpu | string | `"10m"` |  |
 | oneuptime.valkey.master.resources.requests.memory | string | `"32Mi"` |  |
