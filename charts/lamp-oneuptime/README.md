@@ -1,12 +1,12 @@
 # lamp-oneuptime
 
-![Version: 0.7.4](https://img.shields.io/badge/Version-0.7.4-informational?style=flat-square)
+![Version: 0.7.5](https://img.shields.io/badge/Version-0.7.5-informational?style=flat-square)
 
 ## Requirements
 
 | Repository | Name | Version |
 |------------|------|---------|
-| https://helm-chart.oneuptime.com | oneuptime | 15.0.0 |
+| https://helm-chart.oneuptime.com | oneuptime | 18.3.0 |
 
 ## Values
 
@@ -50,9 +50,13 @@
 | globalOidcBootstrap.scopes | string | `"openid email profile"` |  |
 | oneuptime.app.extraEnv[0].name | string | `"INCOMING_REQUEST_INGEST_COALESCE_ENABLED"` |  |
 | oneuptime.app.extraEnv[0].value | string | `"false"` |  |
+| oneuptime.app.replicaCount | int | `2` |  |
 | oneuptime.app.resources.limits.memory | string | `"1792Mi"` |  |
 | oneuptime.app.resources.requests.cpu | string | `"200m"` |  |
 | oneuptime.app.resources.requests.memory | string | `"896Mi"` |  |
+| oneuptime.app.topologySpreadConstraints[0].maxSkew | int | `1` |  |
+| oneuptime.app.topologySpreadConstraints[0].topologyKey | string | `"kubernetes.io/hostname"` |  |
+| oneuptime.app.topologySpreadConstraints[0].whenUnsatisfiable | string | `"DoNotSchedule"` |  |
 | oneuptime.clickhouse.enabled | bool | `false` |  |
 | oneuptime.email.existingSecret.name | string | `"oneuptime-email"` |  |
 | oneuptime.email.fromEmail | string | `"artyom.zverev@proton.me"` |  |
@@ -88,10 +92,14 @@
 | oneuptime.migrate.resources.limits.memory | string | `"512Mi"` |  |
 | oneuptime.migrate.resources.requests.cpu | string | `"50m"` |  |
 | oneuptime.migrate.resources.requests.memory | string | `"256Mi"` |  |
+| oneuptime.nginx.replicaCount | int | `2` |  |
 | oneuptime.nginx.resources.limits.memory | string | `"768Mi"` |  |
 | oneuptime.nginx.resources.requests.cpu | string | `"10m"` |  |
 | oneuptime.nginx.resources.requests.memory | string | `"448Mi"` |  |
 | oneuptime.nginx.service.type | string | `"ClusterIP"` |  |
+| oneuptime.nginx.topologySpreadConstraints[0].maxSkew | int | `1` |  |
+| oneuptime.nginx.topologySpreadConstraints[0].topologyKey | string | `"kubernetes.io/hostname"` |  |
+| oneuptime.nginx.topologySpreadConstraints[0].whenUnsatisfiable | string | `"DoNotSchedule"` |  |
 | oneuptime.oneuptimeSecret | string | `"aae773dc92ab56adaed5572c19f7da561da0391320f14227"` |  |
 | oneuptime.postgresql.enabled | bool | `false` |  |
 | oneuptime.probeContainerSecurityContext.capabilities.add[0] | string | `"CHOWN"` |  |

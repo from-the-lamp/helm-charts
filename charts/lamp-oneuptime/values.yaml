@@ -134,6 +134,11 @@ oneuptime:
       passwordKey: password
 
   nginx:
+    replicaCount: 2
+    topologySpreadConstraints:
+      - maxSkew: 1
+        topologyKey: kubernetes.io/hostname
+        whenUnsatisfiable: DoNotSchedule
     service:
       type: ClusterIP
     # Chart default {} - live pods_top shows nginx at ~405Mi RSS, higher
@@ -155,6 +160,11 @@ oneuptime:
   # off every request is evaluated on its own. app.extraEnv is the upstream
   # chart's own passthrough (templates/app.yaml).
   app:
+    replicaCount: 2
+    topologySpreadConstraints:
+      - maxSkew: 1
+        topologyKey: kubernetes.io/hostname
+        whenUnsatisfiable: DoNotSchedule
     extraEnv:
       - name: INCOMING_REQUEST_INGEST_COALESCE_ENABLED
         value: "false"
