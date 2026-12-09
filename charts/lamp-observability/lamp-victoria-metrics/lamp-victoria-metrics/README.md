@@ -1,13 +1,13 @@
 # lamp-victoria-metrics
 
-![Version: 3.5.0](https://img.shields.io/badge/Version-3.5.0-informational?style=flat-square)
+![Version: 3.6.0](https://img.shields.io/badge/Version-3.6.0-informational?style=flat-square)
 
 ## Requirements
 
 | Repository | Name | Version |
 |------------|------|---------|
 | https://prometheus-community.github.io/helm-charts | prometheus-operator-crds | 33.0.2 |
-| https://victoriametrics.github.io/helm-charts/ | victoria-metrics-k8s-stack | 0.98.1 |
+| https://victoriametrics.github.io/helm-charts/ | victoria-metrics-k8s-stack | 0.99.1 |
 
 ## Values
 

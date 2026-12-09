@@ -71,6 +71,9 @@ stringData:
         - alertname=InfoInhibitor
         target_matchers:
         - severity=info
+      {{- with .Values.alertManagerConfig.extraInhibitRules }}
+      {{- toYaml . | nindent 6 }}
+      {{- end }}
     receivers:
       - name: blackhole
       {{- if .Values.alertManagerConfig.cronitor.enabled }}
