@@ -1,0 +1,31 @@
+externalSecrets:
+  kind: ClusterSecretStore
+  name: vault
+  refreshInterval: 1h
+  creationPolicy: Orphan
+  vaultKey: platform/livekit
+
+livekit-server:
+  replicaCount: 1
+
+  livekit:
+    key_file: keys.yaml
+    rtc:
+      tcp_port: 7881
+      port_range_start: 50000
+      port_range_end: 50100
+      use_external_ip: false
+
+  storeKeysInSecret:
+    enabled: true
+    existingSecret: lamp-livekit-keys
+
+  loadBalancer:
+    type: disable
+
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      memory: 512Mi

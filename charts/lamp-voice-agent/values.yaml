@@ -1,0 +1,58 @@
+image:
+  name: registry.gitlab.com/from-the-lamp/infra/docker-images/lamp-voice-agent
+  tag: latest
+  pullPolicy: Always
+
+imagePullSecrets:
+  - name: voice-agent-image-pull
+
+imagePullSecret:
+  secretName: voice-agent-image-pull
+  registry: registry.gitlab.com/from-the-lamp
+  username: token
+  remoteKey: gitlab
+  remoteProperty: image-pull-secret
+
+nameOverride: ""
+fullnameOverride: ""
+
+replicaCount: 1
+
+serviceAccount:
+  create: true
+  annotations: {}
+  name: ""
+
+podAnnotations: {}
+podSecurityContext: {}
+securityContext: {}
+
+voiceAgent:
+  livekitUrl: "ws://lamp-livekit.voice.svc.cluster.local:7880"
+  litellmBaseUrl: "http://litellm.product.svc.cluster.local:4000/v1"
+  litellmModel: claude-sonnet-5
+  mcpServerUrl: ""
+
+externalSecrets:
+  kind: ClusterSecretStore
+  name: vault
+  refreshInterval: 1h
+  creationPolicy: Orphan
+  livekitKey: platform/livekit
+  agentKey: platform/voice-agent
+
+resources:
+  requests:
+    cpu: 200m
+    memory: 512Mi
+  limits:
+    memory: 1024Mi
+
+nodeSelector: {}
+tolerations: []
+affinity: {}
+
+livenessProbe:
+  enabled: false
+readinessProbe:
+  enabled: false

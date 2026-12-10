@@ -1,6 +1,6 @@
 # lamp-toolhive-mcps
 
-![Version: 0.0.81](https://img.shields.io/badge/Version-0.0.81-informational?style=flat-square)
+![Version: 0.0.82](https://img.shields.io/badge/Version-0.0.82-informational?style=flat-square)
 
 ## Values
 
@@ -207,6 +207,9 @@
 | mcp.talos.enabled | bool | `false` |  |
 | mcp.talos.image | string | `"registry.gitlab.com/from-the-lamp/infra/docker-images/lamp-talos-mcp:latest"` |  |
 | mcp.talos.mcps | list | `[]` |  |
+| mcp.terraformDocs.enabled | bool | `false` |  |
+| mcp.terraformDocs.image | string | `"hashicorp/terraform-mcp-server:1.4.1"` |  |
+| mcp.terraformDocs.mcps | list | `[]` |  |
 | mcp.thegraph.enabled | bool | `true` |  |
 | mcp.thegraph.image | string | `"registry.gitlab.com/from-the-lamp/infra/docker-images/lamp-thegraph-mcp:latest"` |  |
 | mcp.thegraph.mcps[0].name | string | `"thegraph"` |  |

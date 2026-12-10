@@ -1,0 +1,4 @@
+apiVersion: v2
+name: lamp-voice-agent
+description: LiveKit Agents voice worker - joins a LiveKit room and bridges speech to a scoped mcp-from-the-lamp MCP endpoint
+version: 0.1.0

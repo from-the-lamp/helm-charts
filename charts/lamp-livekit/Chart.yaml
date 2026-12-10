@@ -1,0 +1,9 @@
+apiVersion: v2
+name: lamp-livekit
+description: LiveKit WebRTC SFU - real-time media transport for the voice-agent bridge to mcp-from-the-lamp
+version: 0.1.0
+
+dependencies:
+  - name: livekit-server
+    version: 1.11.0
+    repository: https://helm.livekit.io

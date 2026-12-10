@@ -362,6 +362,15 @@ mcp:
           key: toolhive
           property: thegraph_api_key
 
+  # No TFE_TOKEN is set anywhere below, so the upstream server exposes only
+  # its `registry` toolset (public Terraform/OpenTofu provider and module
+  # docs) and never registers `registry-private`/`terraform` - no secret to
+  # provision, and no reach into any HCP Terraform org even if one existed.
+  terraformDocs:
+    enabled: false
+    image: hashicorp/terraform-mcp-server:1.4.1
+    mcps: []
+
   aave:
     enabled: true
     remoteUrl: https://mcp.aave.com
