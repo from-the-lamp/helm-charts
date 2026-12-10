@@ -26,3 +26,17 @@ telemetryConfigRef:
   name: {{ .Values.telemetry.configName }}
 {{- end -}}
 {{- end -}}
+
+{{- define "lamp-toolhive-mcps.proxySpread" -}}
+resourceOverrides:
+  proxyDeployment:
+    affinity:
+      podAntiAffinity:
+        preferredDuringSchedulingIgnoredDuringExecution:
+          - weight: 100
+            podAffinityTerm:
+              topologyKey: kubernetes.io/hostname
+              labelSelector:
+                matchLabels:
+                  app: {{ . }}
+{{- end -}}

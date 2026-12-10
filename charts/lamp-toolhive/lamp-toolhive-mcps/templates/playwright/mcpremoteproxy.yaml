@@ -11,6 +11,7 @@ spec:
   allowPrivateEndpoint: true
   groupRef:
     name: {{ $item.groupRef | default $.Values.mcp.defaults.groupRef }}
+  {{- include "lamp-toolhive-mcps.proxySpread" "mcpremoteproxy" | nindent 2 }}
   proxyPort: 8080
 {{- end }}
 {{- end }}

@@ -10,6 +10,7 @@ spec:
   transport: {{ $item.transport | default "streamable-http" }}
   groupRef:
     name: {{ $item.groupRef | default $.Values.mcp.defaults.groupRef }}
+  {{- include "lamp-toolhive-mcps.proxySpread" "mcpremoteproxy" | nindent 2 }}
   audit:
     enabled: true
   {{- with $item.toolConfig }}

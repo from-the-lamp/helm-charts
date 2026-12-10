@@ -16,6 +16,7 @@ spec:
     type: builtin
     name: {{ $.Values.mcp.defaults.permissionProfile }}
   {{- include "lamp-toolhive-mcps.telemetryConfigRef" $ | nindent 2 }}
+  {{- include "lamp-toolhive-mcps.proxySpread" "mcpserver" | nindent 2 }}
   audit:
     enabled: true
   {{- with $item.toolConfig }}
