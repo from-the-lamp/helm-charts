@@ -8,7 +8,7 @@ LiveKit WebRTC SFU - real-time media transport for the voice-agent bridge to mcp
 
 | Repository | Name | Version |
 |------------|------|---------|
-| https://helm.livekit.io | livekit-server | 1.11.0 |
+| https://helm.livekit.io | livekit-server | 1.9.0 |
 
 ## Values
 
