@@ -28,9 +28,15 @@ podSecurityContext: {}
 securityContext: {}
 
 voiceAgent:
-  livekitUrl: "ws://lamp-livekit.voice.svc.cluster.local:7880"
-  litellmBaseUrl: "http://litellm.product.svc.cluster.local:4000/v1"
-  litellmModel: claude-sonnet-5
+  livekitUrl: "ws://livekit.livekit.svc.cluster.local:80"
+  litellmBaseUrl: "http://litellm.litellm.svc.cluster.local:4000/v1"
+  litellmModel: gemma-4-26b-a4b-it
+  litellmFallbackModel: openai/gpt-oss-120b
+  speechBaseUrl: "http://speaches.speaches.svc.cluster.local:8000/v1"
+  sttModel: Systran/faster-whisper-small
+  sttLanguage: ru
+  ttsModel: speaches-ai/piper-ru_RU-irina-medium
+  ttsVoice: irina
   mcpServerUrl: ""
 
 externalSecrets:

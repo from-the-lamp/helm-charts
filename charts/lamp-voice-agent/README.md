@@ -1,8 +1,8 @@
 # lamp-voice-agent
 
-![Version: 0.1.1](https://img.shields.io/badge/Version-0.1.1-informational?style=flat-square)
+![Version: 0.2.0](https://img.shields.io/badge/Version-0.2.0-informational?style=flat-square)
 
-LiveKit Agents voice worker - joins a LiveKit room and bridges speech to a scoped mcp-from-the-lamp MCP endpoint
+LiveKit Agents voice worker - joins a LiveKit room, uses an OpenAI-compatible speech server for STT/TTS and LiteLLM for the LLM, and bridges speech to a scoped mcp-from-the-lamp MCP endpoint
 
 ## Values
 
@@ -41,10 +41,16 @@ LiveKit Agents voice worker - joins a LiveKit room and bridges speech to a scope
 | serviceAccount.create | bool | `true` |  |
 | serviceAccount.name | string | `""` |  |
 | tolerations | list | `[]` |  |
-| voiceAgent.litellmBaseUrl | string | `"http://litellm.product.svc.cluster.local:4000/v1"` |  |
-| voiceAgent.litellmModel | string | `"claude-sonnet-5"` |  |
-| voiceAgent.livekitUrl | string | `"ws://lamp-livekit.voice.svc.cluster.local:7880"` |  |
+| voiceAgent.litellmBaseUrl | string | `"http://litellm.litellm.svc.cluster.local:4000/v1"` |  |
+| voiceAgent.litellmFallbackModel | string | `"openai/gpt-oss-120b"` |  |
+| voiceAgent.litellmModel | string | `"gemma-4-26b-a4b-it"` |  |
+| voiceAgent.livekitUrl | string | `"ws://livekit.livekit.svc.cluster.local:80"` |  |
 | voiceAgent.mcpServerUrl | string | `""` |  |
+| voiceAgent.speechBaseUrl | string | `"http://speaches.speaches.svc.cluster.local:8000/v1"` |  |
+| voiceAgent.sttLanguage | string | `"ru"` |  |
+| voiceAgent.sttModel | string | `"Systran/faster-whisper-small"` |  |
+| voiceAgent.ttsModel | string | `"speaches-ai/piper-ru_RU-irina-medium"` |  |
+| voiceAgent.ttsVoice | string | `"irina"` |  |
 # Trivy scan - Helm Chart
 
 ## Report Summary
@@ -64,7 +70,7 @@ Container 'voice-agent' of Deployment 'lamp-voice-agent' should set 'securityCon
 
 - Resolution: Set 'set containers[].securityContext.allowPrivilegeEscalation' to 'false'.
 - See: https://avd.aquasec.com/misconfig/ksv-0001
-- Location: `templates/deployment.yaml:32-54`
+- Location: `templates/deployment.yaml:32-66`
 
 ```
 32:         - name: voice-agent
@@ -75,7 +81,7 @@ Container 'voice-agent' of Deployment 'lamp-voice-agent' should set 'securityCon
 37:                 name: lamp-voice-agent-env
 38:           env:
 39:             - name: LIVEKIT_URL
-40:               value: "ws://lamp-livekit.voice.svc.cluster.local:7880"
+40:               value: "ws://livekit.livekit.svc.cluster.local:80"
 41:
 ```
 
@@ -85,7 +91,7 @@ Container 'voice-agent' of Deployment 'lamp-voice-agent' should add 'ALL' to 'se
 
 - Resolution: Add 'ALL' to containers[].securityContext.capabilities.drop.
 - See: https://avd.aquasec.com/misconfig/ksv-0003
-- Location: `templates/deployment.yaml:32-54`
+- Location: `templates/deployment.yaml:32-66`
 
 ```
 32:         - name: voice-agent
@@ -96,7 +102,7 @@ Container 'voice-agent' of Deployment 'lamp-voice-agent' should add 'ALL' to 'se
 37:                 name: lamp-voice-agent-env
 38:           env:
 39:             - name: LIVEKIT_URL
-40:               value: "ws://lamp-livekit.voice.svc.cluster.local:7880"
+40:               value: "ws://livekit.livekit.svc.cluster.local:80"
 41:
 ```
 
@@ -106,7 +112,7 @@ Container 'voice-agent' of 'deployment' 'lamp-voice-agent' in 'default' namespac
 
 - Resolution: Specify at least one unneeded capability in 'containers[].securityContext.capabilities.drop'
 - See: https://avd.aquasec.com/misconfig/ksv-0004
-- Location: `templates/deployment.yaml:32-54`
+- Location: `templates/deployment.yaml:32-66`
 
 ```
 32:         - name: voice-agent
@@ -117,7 +123,7 @@ Container 'voice-agent' of 'deployment' 'lamp-voice-agent' in 'default' namespac
 37:                 name: lamp-voice-agent-env
 38:           env:
 39:             - name: LIVEKIT_URL
-40:               value: "ws://lamp-livekit.voice.svc.cluster.local:7880"
+40:               value: "ws://livekit.livekit.svc.cluster.local:80"
 41:
 ```
 
@@ -127,7 +133,7 @@ Container 'voice-agent' of Deployment 'lamp-voice-agent' should set 'resources.l
 
 - Resolution: Set a limit value under 'containers[].resources.limits.cpu'.
 - See: https://avd.aquasec.com/misconfig/ksv-0011
-- Location: `templates/deployment.yaml:32-54`
+- Location: `templates/deployment.yaml:32-66`
 
 ```
 32:         - name: voice-agent
@@ -138,7 +144,7 @@ Container 'voice-agent' of Deployment 'lamp-voice-agent' should set 'resources.l
 37:                 name: lamp-voice-agent-env
 38:           env:
 39:             - name: LIVEKIT_URL
-40:               value: "ws://lamp-livekit.voice.svc.cluster.local:7880"
+40:               value: "ws://livekit.livekit.svc.cluster.local:80"
 41:
 ```
 
@@ -148,7 +154,7 @@ Container 'voice-agent' of Deployment 'lamp-voice-agent' should set 'securityCon
 
 - Resolution: Set 'containers[].securityContext.runAsNonRoot' to true.
 - See: https://avd.aquasec.com/misconfig/ksv-0012
-- Location: `templates/deployment.yaml:32-54`
+- Location: `templates/deployment.yaml:32-66`
 
 ```
 32:         - name: voice-agent
@@ -159,7 +165,7 @@ Container 'voice-agent' of Deployment 'lamp-voice-agent' should set 'securityCon
 37:                 name: lamp-voice-agent-env
 38:           env:
 39:             - name: LIVEKIT_URL
-40:               value: "ws://lamp-livekit.voice.svc.cluster.local:7880"
+40:               value: "ws://livekit.livekit.svc.cluster.local:80"
 41:
 ```
 
@@ -169,7 +175,7 @@ Container 'voice-agent' of Deployment 'lamp-voice-agent' should specify an image
 
 - Resolution: Use a specific container image tag that is not 'latest'.
 - See: https://avd.aquasec.com/misconfig/ksv-0013
-- Location: `templates/deployment.yaml:32-54`
+- Location: `templates/deployment.yaml:32-66`
 
 ```
 32:         - name: voice-agent
@@ -180,7 +186,7 @@ Container 'voice-agent' of Deployment 'lamp-voice-agent' should specify an image
 37:                 name: lamp-voice-agent-env
 38:           env:
 39:             - name: LIVEKIT_URL
-40:               value: "ws://lamp-livekit.voice.svc.cluster.local:7880"
+40:               value: "ws://livekit.livekit.svc.cluster.local:80"
 41:
 ```
 
@@ -190,7 +196,7 @@ Container 'voice-agent' of Deployment 'lamp-voice-agent' should set 'securityCon
 
 - Resolution: Change 'containers[].securityContext.readOnlyRootFilesystem' to 'true'.
 - See: https://avd.aquasec.com/misconfig/ksv-0014
-- Location: `templates/deployment.yaml:32-54`
+- Location: `templates/deployment.yaml:32-66`
 
 ```
 32:         - name: voice-agent
@@ -201,7 +207,7 @@ Container 'voice-agent' of Deployment 'lamp-voice-agent' should set 'securityCon
 37:                 name: lamp-voice-agent-env
 38:           env:
 39:             - name: LIVEKIT_URL
-40:               value: "ws://lamp-livekit.voice.svc.cluster.local:7880"
+40:               value: "ws://livekit.livekit.svc.cluster.local:80"
 41:
 ```
 
@@ -211,7 +217,7 @@ Container 'voice-agent' of Deployment 'lamp-voice-agent' should set 'securityCon
 
 - Resolution: Set 'containers[].securityContext.runAsUser' to an integer > 10000.
 - See: https://avd.aquasec.com/misconfig/ksv-0020
-- Location: `templates/deployment.yaml:32-54`
+- Location: `templates/deployment.yaml:32-66`
 
 ```
 32:         - name: voice-agent
@@ -222,7 +228,7 @@ Container 'voice-agent' of Deployment 'lamp-voice-agent' should set 'securityCon
 37:                 name: lamp-voice-agent-env
 38:           env:
 39:             - name: LIVEKIT_URL
-40:               value: "ws://lamp-livekit.voice.svc.cluster.local:7880"
+40:               value: "ws://livekit.livekit.svc.cluster.local:80"
 41:
 ```
 
@@ -232,7 +238,7 @@ Container 'voice-agent' of Deployment 'lamp-voice-agent' should set 'securityCon
 
 - Resolution: Set 'containers[].securityContext.runAsGroup' to an integer > 10000.
 - See: https://avd.aquasec.com/misconfig/ksv-0021
-- Location: `templates/deployment.yaml:32-54`
+- Location: `templates/deployment.yaml:32-66`
 
 ```
 32:         - name: voice-agent
@@ -243,7 +249,7 @@ Container 'voice-agent' of Deployment 'lamp-voice-agent' should set 'securityCon
 37:                 name: lamp-voice-agent-env
 38:           env:
 39:             - name: LIVEKIT_URL
-40:               value: "ws://lamp-livekit.voice.svc.cluster.local:7880"
+40:               value: "ws://livekit.livekit.svc.cluster.local:80"
 41:
 ```
 
@@ -253,7 +259,7 @@ Either Pod or Container should set 'securityContext.seccompProfile.type' to 'Run
 
 - Resolution: Set 'spec.securityContext.seccompProfile.type', 'spec.containers[*].securityContext.seccompProfile' and 'spec.initContainers[*].securityContext.seccompProfile' to 'RuntimeDefault' or undefined.
 - See: https://avd.aquasec.com/misconfig/ksv-0030
-- Location: `templates/deployment.yaml:32-54`
+- Location: `templates/deployment.yaml:32-66`
 
 ```
 32:         - name: voice-agent
@@ -264,7 +270,7 @@ Either Pod or Container should set 'securityContext.seccompProfile.type' to 'Run
 37:                 name: lamp-voice-agent-env
 38:           env:
 39:             - name: LIVEKIT_URL
-40:               value: "ws://lamp-livekit.voice.svc.cluster.local:7880"
+40:               value: "ws://livekit.livekit.svc.cluster.local:80"
 41:
 ```
 
@@ -274,7 +280,7 @@ container "voice-agent" of deployment "lamp-voice-agent" in "default" namespace 
 
 - Resolution: Specify seccomp either by annotation or by seccomp profile type having allowed values as per pod security standards
 - See: https://avd.aquasec.com/misconfig/ksv-0104
-- Location: `templates/deployment.yaml:32-54`
+- Location: `templates/deployment.yaml:32-66`
 
 ```
 32:         - name: voice-agent
@@ -285,7 +291,7 @@ container "voice-agent" of deployment "lamp-voice-agent" in "default" namespace 
 37:                 name: lamp-voice-agent-env
 38:           env:
 39:             - name: LIVEKIT_URL
-40:               value: "ws://lamp-livekit.voice.svc.cluster.local:7880"
+40:               value: "ws://livekit.livekit.svc.cluster.local:80"
 41:
 ```
 
@@ -295,7 +301,7 @@ container should drop all
 
 - Resolution: Set 'spec.containers[*].securityContext.capabilities.drop' to 'ALL' and only add 'NET_BIND_SERVICE' to 'spec.containers[*].securityContext.capabilities.add'.
 - See: https://avd.aquasec.com/misconfig/ksv-0106
-- Location: `templates/deployment.yaml:32-54`
+- Location: `templates/deployment.yaml:32-66`
 
 ```
 32:         - name: voice-agent
@@ -306,7 +312,7 @@ container should drop all
 37:                 name: lamp-voice-agent-env
 38:           env:
 39:             - name: LIVEKIT_URL
-40:               value: "ws://lamp-livekit.voice.svc.cluster.local:7880"
+40:               value: "ws://livekit.livekit.svc.cluster.local:80"
 41:
 ```
 
@@ -322,7 +328,7 @@ deployment lamp-voice-agent in default namespace should set metadata.namespace t
 4: metadata:
 5:   name: lamp-voice-agent
 6:   labels:
-7:     helm.sh/chart: lamp-voice-agent-0.1.1
+7:     helm.sh/chart: lamp-voice-agent-0.2.0
 8:     app.kubernetes.io/name: lamp-voice-agent
 9:     app.kubernetes.io/instance: lamp-voice-agent
 10:     app.kubernetes.io/managed-by: Helm
@@ -336,7 +342,7 @@ container lamp-voice-agent in default namespace is using the default security co
 
 - Resolution: To enhance security, it is strongly recommended not to rely on the default security context. Instead, it is advisable to explicitly define the required security parameters (such as runAsNonRoot, capabilities, readOnlyRootFilesystem, etc.) within the security context.
 - See: https://avd.aquasec.com/misconfig/ksv-0118
-- Location: `templates/deployment.yaml:32-54`
+- Location: `templates/deployment.yaml:32-66`
 
 ```
 32:         - name: voice-agent
@@ -347,7 +353,7 @@ container lamp-voice-agent in default namespace is using the default security co
 37:                 name: lamp-voice-agent-env
 38:           env:
 39:             - name: LIVEKIT_URL
-40:               value: "ws://lamp-livekit.voice.svc.cluster.local:7880"
+40:               value: "ws://livekit.livekit.svc.cluster.local:80"
 41:
 ```
 
@@ -357,7 +363,7 @@ deployment lamp-voice-agent in default namespace is using the default security c
 
 - Resolution: To enhance security, it is strongly recommended not to rely on the default security context. Instead, it is advisable to explicitly define the required security parameters (such as runAsNonRoot, capabilities, readOnlyRootFilesystem, etc.) within the security context.
 - See: https://avd.aquasec.com/misconfig/ksv-0118
-- Location: `templates/deployment.yaml:25-54`
+- Location: `templates/deployment.yaml:25-66`
 
 ```
 25:     spec:
@@ -378,7 +384,7 @@ Container voice-agent in deployment lamp-voice-agent (namespace: default) uses a
 
 - Resolution: Use images from trusted registries.
 - See: https://avd.aquasec.com/misconfig/ksv-0125
-- Location: `templates/deployment.yaml:32-54`
+- Location: `templates/deployment.yaml:32-66`
 
 ```
 32:         - name: voice-agent
@@ -389,6 +395,6 @@ Container voice-agent in deployment lamp-voice-agent (namespace: default) uses a
 37:                 name: lamp-voice-agent-env
 38:           env:
 39:             - name: LIVEKIT_URL
-40:               value: "ws://lamp-livekit.voice.svc.cluster.local:7880"
+40:               value: "ws://livekit.livekit.svc.cluster.local:80"
 41:
 ```

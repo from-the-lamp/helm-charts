@@ -1,0 +1,7 @@
+apiVersion: v2
+name: lamp-speaches
+description: Speaches OpenAI-compatible speech server - local speech-to-text (faster-whisper) and text-to-speech (Piper) for the voice agent, no external API
+version: 0.1.0
+
+annotations:
+  notes: "Private, in-cluster-only instance - no HTTPRoute, no API key. Models are downloaded from Hugging Face on first start into the PVC."

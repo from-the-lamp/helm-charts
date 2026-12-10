@@ -41,6 +41,18 @@ spec:
               value: {{ .Values.voiceAgent.litellmBaseUrl | quote }}
             - name: LITELLM_MODEL
               value: {{ .Values.voiceAgent.litellmModel | quote }}
+            - name: LITELLM_FALLBACK_MODEL
+              value: {{ .Values.voiceAgent.litellmFallbackModel | quote }}
+            - name: SPEECH_BASE_URL
+              value: {{ .Values.voiceAgent.speechBaseUrl | quote }}
+            - name: STT_MODEL
+              value: {{ .Values.voiceAgent.sttModel | quote }}
+            - name: STT_LANGUAGE
+              value: {{ .Values.voiceAgent.sttLanguage | quote }}
+            - name: TTS_MODEL
+              value: {{ .Values.voiceAgent.ttsModel | quote }}
+            - name: TTS_VOICE
+              value: {{ .Values.voiceAgent.ttsVoice | quote }}
             - name: MCP_SERVER_URL
               value: {{ .Values.voiceAgent.mcpServerUrl | quote }}
           {{- if .Values.livenessProbe.enabled }}
