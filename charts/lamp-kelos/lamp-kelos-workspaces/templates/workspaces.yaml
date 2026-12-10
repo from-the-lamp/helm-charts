@@ -9,7 +9,7 @@ spec:
   repo: {{ .repo }}
   ref: main
   secretRef:
-    name: {{ .secretRef }}
+    name: {{ .secretRef.name }}
   setupCommand:
     - sh
     - -c

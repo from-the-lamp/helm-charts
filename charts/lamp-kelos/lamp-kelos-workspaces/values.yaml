@@ -14,8 +14,9 @@ defaultRemoteSecretKey: kelos
 #   repo: git clone URL (bare https://github.com/... for GitHub, oauth2@ prefix
 #     for GitLab, the account-username@ prefix Bitbucket's own clone URL uses
 #     for Bitbucket)
-#   secretRef: name of the Secret (produced by kelosWorkspaceSecrets below, or
-#     provisioned elsewhere) holding the GITHUB_TOKEN key
+#   secretRef: {name: ...} - name of the Secret (produced by
+#     kelosWorkspaceSecrets below, or provisioned elsewhere) holding the
+#     GITHUB_TOKEN key
 #   model: codex config.toml model - default: defaultModel
 #   gitIdentity: git user.name to configure the agent's commits as - omit
 #     for no git identity config at all (most Workspaces don't need one;
