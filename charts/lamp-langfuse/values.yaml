@@ -68,6 +68,9 @@ langfuse:
     features:
       telemetryEnabled: false
       signUpDisabled: true
+    additionalEnv:
+      - name: AUTH_DISABLE_USERNAME_PASSWORD
+        value: "true"
     additionalEnvFrom:
       - secretRef:
           name: langfuse-oauth-secret

@@ -1,6 +1,6 @@
 # lamp-langfuse
 
-![Version: 0.1.0](https://img.shields.io/badge/Version-0.1.0-informational?style=flat-square)
+![Version: 0.2.0](https://img.shields.io/badge/Version-0.2.0-informational?style=flat-square)
 
 ## Requirements
 
@@ -47,6 +47,8 @@
 | langfuse.langfuse.additionalEnvFrom[2].secretRef.optional | bool | `true` |  |
 | langfuse.langfuse.additionalEnvFrom[3].configMapRef.name | string | `"langfuse-init-config"` |  |
 | langfuse.langfuse.additionalEnvFrom[3].configMapRef.optional | bool | `true` |  |
+| langfuse.langfuse.additionalEnv[0].name | string | `"AUTH_DISABLE_USERNAME_PASSWORD"` |  |
+| langfuse.langfuse.additionalEnv[0].value | string | `"true"` |  |
 | langfuse.langfuse.encryptionKey.secretKeyRef.key | string | `"encryption-key"` |  |
 | langfuse.langfuse.encryptionKey.secretKeyRef.name | string | `"langfuse-app-secret"` |  |
 | langfuse.langfuse.extraInitContainers[0].command[0] | string | `"sh"` |  |
