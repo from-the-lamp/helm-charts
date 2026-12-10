@@ -1,0 +1,182 @@
+externalSecrets:
+  kind: ClusterSecretStore
+  name: vault
+  refreshInterval: 1h
+  creationPolicy: Orphan
+
+appSecret:
+  remoteSecretKey: langfuse
+  saltProperty: salt
+  encryptionKeyProperty: encryption-key
+  nextauthSecretProperty: nextauth-secret
+
+postgres:
+  remoteSecretKey: postgres
+  passwordProperty: users.langfuse.password
+
+clickhouse:
+  remoteSecretKey: clickhouse
+  passwordProperty: users.langfuse.password
+
+redis:
+  remoteSecretKey: langfuse
+  passwordProperty: redis-password
+
+storage:
+  remoteSecretKey: s3
+  accessKeyProperty: ""
+  secretKeyProperty: ""
+
+oauth:
+  enabled: false
+  remoteSecretKey: langfuse
+  clientIdProperty: oauth.client-id
+  clientSecretProperty: oauth.client-secret
+  allowAccountLinking: true
+
+init:
+  enabled: false
+  orgId: ""
+  orgName: ""
+  projectId: ""
+  projectName: ""
+  remoteSecretKey: langfuse
+  userEmailProperty: init.user-email
+  userPasswordProperty: init.user-password
+  projectPublicKeyProperty: init.project-public-key
+  projectSecretKeyProperty: init.project-secret-key
+
+langfuse:
+  langfuse:
+    image:
+      tag: "4.97.0"
+    logging:
+      format: json
+    salt:
+      secretKeyRef:
+        name: langfuse-app-secret
+        key: salt
+    encryptionKey:
+      secretKeyRef:
+        name: langfuse-app-secret
+        key: encryption-key
+    nextauth:
+      secret:
+        secretKeyRef:
+          name: langfuse-app-secret
+          key: nextauth-secret
+    features:
+      telemetryEnabled: false
+      signUpDisabled: true
+    additionalEnvFrom:
+      - secretRef:
+          name: langfuse-oauth-secret
+          optional: true
+      - configMapRef:
+          name: langfuse-oauth-config
+          optional: true
+      - secretRef:
+          name: langfuse-init-secret
+          optional: true
+      - configMapRef:
+          name: langfuse-init-config
+          optional: true
+    extraInitContainers:
+      - name: clickhouse-create-database
+        # renovate: datasource=docker depName=curlimages/curl
+        image: curlimages/curl:8.23.0
+        command:
+          - sh
+          - -ec
+          - |
+            echo "Creating ClickHouse database ${CLICKHOUSE_DB} on cluster ${CLICKHOUSE_CLUSTER_NAME}: Langfuse migrations connect to it and do not create it"
+            curl -fsS "${CLICKHOUSE_URL}/" --user "${CLICKHOUSE_USER}:${CLICKHOUSE_PASSWORD}" --data-binary "CREATE DATABASE IF NOT EXISTS ${CLICKHOUSE_DB} ON CLUSTER ${CLICKHOUSE_CLUSTER_NAME}"
+        env:
+          - name: CLICKHOUSE_URL
+            value: http://clickhouse-cluster.clickhouse.svc.cluster.local:8123
+          - name: CLICKHOUSE_DB
+            value: langfuse
+          - name: CLICKHOUSE_CLUSTER_NAME
+            value: default
+          - name: CLICKHOUSE_USER
+            value: langfuse
+          - name: CLICKHOUSE_PASSWORD
+            valueFrom:
+              secretKeyRef:
+                name: langfuse-clickhouse-secret
+                key: password
+        resources:
+          requests:
+            cpu: 10m
+            memory: 16Mi
+          limits:
+            memory: 64Mi
+    web:
+      resources:
+        requests:
+          cpu: 200m
+          memory: 1Gi
+        limits:
+          memory: 2Gi
+    worker:
+      resources:
+        requests:
+          cpu: 200m
+          memory: 1Gi
+        limits:
+          memory: 2Gi
+
+  postgresql:
+    deploy: false
+    host: postgres-rw.postgres.svc.cluster.local
+    auth:
+      username: langfuse
+      database: langfuse
+      existingSecret: langfuse-postgres-secret
+      secretKeys:
+        userPasswordKey: password
+
+  clickhouse:
+    deploy: false
+    host: clickhouse-cluster.clickhouse.svc.cluster.local
+    database: langfuse
+    auth:
+      username: langfuse
+      existingSecret: langfuse-clickhouse-secret
+      existingSecretKey: password
+    cluster:
+      enabled: true
+
+  redis:
+    deploy: true
+    auth:
+      existingSecret: langfuse-redis-auth
+      existingSecretPasswordKey: default
+      usersExistingSecret: langfuse-redis-auth
+    resources:
+      requests:
+        cpu: 50m
+        memory: 128Mi
+      limits:
+        memory: 512Mi
+
+  s3:
+    deploy: false
+    bucket: ""
+    region: ""
+    endpoint: ""
+    forcePathStyle: true
+    accessKeyId:
+      secretKeyRef:
+        name: langfuse-storage-secret
+        key: access-key-id
+    secretAccessKey:
+      secretKeyRef:
+        name: langfuse-storage-secret
+        key: secret-access-key
+    eventUpload:
+      prefix: events/
+    batchExport:
+      prefix: exports/
+    mediaUpload:
+      prefix: media/

@@ -1,0 +1,30 @@
+{{- if .Values.oauth.enabled }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: langfuse-oauth-config
+data:
+  AUTH_GITLAB_ALLOW_ACCOUNT_LINKING: {{ .Values.oauth.allowAccountLinking | quote }}
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: langfuse-oauth-secret
+spec:
+  refreshInterval: "{{ .Values.externalSecrets.refreshInterval }}"
+  secretStoreRef:
+    kind: "{{ .Values.externalSecrets.kind }}"
+    name: "{{ .Values.externalSecrets.name }}"
+  target:
+    name: langfuse-oauth-secret
+    creationPolicy: "{{ .Values.externalSecrets.creationPolicy }}"
+  data:
+    - secretKey: AUTH_GITLAB_CLIENT_ID
+      remoteRef:
+        key: {{ .Values.oauth.remoteSecretKey }}
+        property: {{ .Values.oauth.clientIdProperty }}
+    - secretKey: AUTH_GITLAB_CLIENT_SECRET
+      remoteRef:
+        key: {{ .Values.oauth.remoteSecretKey }}
+        property: {{ .Values.oauth.clientSecretProperty }}
+{{- end }}

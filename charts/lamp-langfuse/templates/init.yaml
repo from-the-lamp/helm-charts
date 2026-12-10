@@ -1,0 +1,41 @@
+{{- if .Values.init.enabled }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: langfuse-init-config
+data:
+  LANGFUSE_INIT_ORG_ID: {{ required "init.orgId is required when init.enabled" .Values.init.orgId | quote }}
+  LANGFUSE_INIT_ORG_NAME: {{ .Values.init.orgName | default .Values.init.orgId | quote }}
+  LANGFUSE_INIT_PROJECT_ID: {{ required "init.projectId is required when init.enabled" .Values.init.projectId | quote }}
+  LANGFUSE_INIT_PROJECT_NAME: {{ .Values.init.projectName | default .Values.init.projectId | quote }}
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: langfuse-init-secret
+spec:
+  refreshInterval: "{{ .Values.externalSecrets.refreshInterval }}"
+  secretStoreRef:
+    kind: "{{ .Values.externalSecrets.kind }}"
+    name: "{{ .Values.externalSecrets.name }}"
+  target:
+    name: langfuse-init-secret
+    creationPolicy: "{{ .Values.externalSecrets.creationPolicy }}"
+  data:
+    - secretKey: LANGFUSE_INIT_USER_EMAIL
+      remoteRef:
+        key: {{ .Values.init.remoteSecretKey }}
+        property: {{ .Values.init.userEmailProperty }}
+    - secretKey: LANGFUSE_INIT_USER_PASSWORD
+      remoteRef:
+        key: {{ .Values.init.remoteSecretKey }}
+        property: {{ .Values.init.userPasswordProperty }}
+    - secretKey: LANGFUSE_INIT_PROJECT_PUBLIC_KEY
+      remoteRef:
+        key: {{ .Values.init.remoteSecretKey }}
+        property: {{ .Values.init.projectPublicKeyProperty }}
+    - secretKey: LANGFUSE_INIT_PROJECT_SECRET_KEY
+      remoteRef:
+        key: {{ .Values.init.remoteSecretKey }}
+        property: {{ .Values.init.projectSecretKeyProperty }}
+{{- end }}

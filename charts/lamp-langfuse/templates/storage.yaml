@@ -1,0 +1,21 @@
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: langfuse-storage-secret
+spec:
+  refreshInterval: "{{ .Values.externalSecrets.refreshInterval }}"
+  secretStoreRef:
+    kind: "{{ .Values.externalSecrets.kind }}"
+    name: "{{ .Values.externalSecrets.name }}"
+  target:
+    name: langfuse-storage-secret
+    creationPolicy: "{{ .Values.externalSecrets.creationPolicy }}"
+  data:
+    - secretKey: access-key-id
+      remoteRef:
+        key: {{ .Values.storage.remoteSecretKey }}
+        property: {{ .Values.storage.accessKeyProperty }}
+    - secretKey: secret-access-key
+      remoteRef:
+        key: {{ .Values.storage.remoteSecretKey }}
+        property: {{ .Values.storage.secretKeyProperty }}
