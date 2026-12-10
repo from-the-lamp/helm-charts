@@ -10,14 +10,9 @@ metadata:
     {{- toYaml . | nindent 4 }}
   {{- end }}
 spec:
-  endpointSelector:
-    {{- toYaml (default (dict) .endpointSelector) | nindent 4 }}
-  {{- if hasKey . "ingress" }}
-  ingress:
-    {{- toYaml .ingress | nindent 4 }}
+  {{- $spec := omit . "name" "namespace" "labels" }}
+  {{- if not (hasKey $spec "endpointSelector") }}
+  {{- $_ := set $spec "endpointSelector" (dict) }}
   {{- end }}
-  {{- if hasKey . "egress" }}
-  egress:
-    {{- toYaml .egress | nindent 4 }}
-  {{- end }}
+  {{- toYaml $spec | nindent 2 }}
 {{- end }}

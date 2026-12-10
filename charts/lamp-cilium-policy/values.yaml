@@ -1,13 +1,17 @@
 networkPolicies: []
 # cilium.io/v2 CiliumNetworkPolicy has no policyTypes field (that's plain
-# k8s NetworkPolicy) - direction is enforced by including that direction's
-# key at all. An explicit empty list denies all traffic in that direction;
-# omitting the key leaves that direction unenforced by this object.
+# k8s NetworkPolicy) - direction is enforced by having at least one rule in
+# that direction's list. `ingress: []` (truly empty) gets dropped by
+# omitempty before Cilium's validator sees it ("rule must have at least one
+# of Ingress, IngressDeny, Egress, EgressDeny"). Use one empty rule object
+# instead - it enforces the direction but matches nothing, i.e. deny-all.
 # - name: toolhive-default-deny
 #   namespace: toolhive # default: release namespace
 #   endpointSelector: {}
-#   ingress: []
-#   egress: []
+#   ingress:
+#     - {}
+#   egress:
+#     - {}
 # - name: toolhive-egress-incluster
 #   endpointSelector: {}
 #   egress:
