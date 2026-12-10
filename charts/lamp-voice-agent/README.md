@@ -1,6 +1,6 @@
 # lamp-voice-agent
 
-![Version: 0.1.0](https://img.shields.io/badge/Version-0.1.0-informational?style=flat-square)
+![Version: 0.1.1](https://img.shields.io/badge/Version-0.1.1-informational?style=flat-square)
 
 LiveKit Agents voice worker - joins a LiveKit room and bridges speech to a scoped mcp-from-the-lamp MCP endpoint
 
@@ -12,6 +12,7 @@ LiveKit Agents voice worker - joins a LiveKit room and bridges speech to a scope
 | externalSecrets.agentKey | string | `"platform/voice-agent"` |  |
 | externalSecrets.creationPolicy | string | `"Orphan"` |  |
 | externalSecrets.kind | string | `"ClusterSecretStore"` |  |
+| externalSecrets.litellmKey | string | `"platform/litellm"` |  |
 | externalSecrets.livekitKey | string | `"platform/livekit"` |  |
 | externalSecrets.name | string | `"vault"` |  |
 | externalSecrets.refreshInterval | string | `"1h"` |  |
@@ -321,7 +322,7 @@ deployment lamp-voice-agent in default namespace should set metadata.namespace t
 4: metadata:
 5:   name: lamp-voice-agent
 6:   labels:
-7:     helm.sh/chart: lamp-voice-agent-0.1.0
+7:     helm.sh/chart: lamp-voice-agent-0.1.1
 8:     app.kubernetes.io/name: lamp-voice-agent
 9:     app.kubernetes.io/instance: lamp-voice-agent
 10:     app.kubernetes.io/managed-by: Helm

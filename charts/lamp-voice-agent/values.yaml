@@ -39,6 +39,7 @@ externalSecrets:
   refreshInterval: 1h
   creationPolicy: Orphan
   livekitKey: platform/livekit
+  litellmKey: platform/litellm
   agentKey: platform/voice-agent
 
 resources:
