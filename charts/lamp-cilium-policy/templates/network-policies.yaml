@@ -12,16 +12,12 @@ metadata:
 spec:
   endpointSelector:
     {{- toYaml (default (dict) .endpointSelector) | nindent 4 }}
-  {{- with .policyTypes }}
-  policyTypes:
-    {{- toYaml . | nindent 4 }}
-  {{- end }}
-  {{- with .ingress }}
+  {{- if hasKey . "ingress" }}
   ingress:
-    {{- toYaml . | nindent 4 }}
+    {{- toYaml .ingress | nindent 4 }}
   {{- end }}
-  {{- with .egress }}
+  {{- if hasKey . "egress" }}
   egress:
-    {{- toYaml . | nindent 4 }}
+    {{- toYaml .egress | nindent 4 }}
   {{- end }}
 {{- end }}

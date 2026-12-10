@@ -1,12 +1,15 @@
 networkPolicies: []
+# cilium.io/v2 CiliumNetworkPolicy has no policyTypes field (that's plain
+# k8s NetworkPolicy) - direction is enforced by including that direction's
+# key at all. An explicit empty list denies all traffic in that direction;
+# omitting the key leaves that direction unenforced by this object.
 # - name: toolhive-default-deny
 #   namespace: toolhive # default: release namespace
 #   endpointSelector: {}
-#   policyTypes: [Ingress, Egress]
-#   ingress:
-#     - fromEndpoints:
-#         - matchLabels:
-#             k8s:io.kubernetes.pod.namespace: istio-system
+#   ingress: []
+#   egress: []
+# - name: toolhive-egress-incluster
+#   endpointSelector: {}
 #   egress:
 #     - toServices:
 #         - k8sService:
