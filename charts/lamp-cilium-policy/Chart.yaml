@@ -1,0 +1,4 @@
+apiVersion: v2
+name: lamp-cilium-policy
+version: 0.1.0
+description: Templated cilium.io/v2 CiliumNetworkPolicy resources
