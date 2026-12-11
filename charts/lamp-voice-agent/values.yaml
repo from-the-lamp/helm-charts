@@ -39,6 +39,7 @@ voiceAgent:
   ttsVoice: irina
   ttsBaseUrl: ""
   ttsSampleRate: 22050
+  ttsSpeed: 1.0
   ttsReplacements: {}
   mcpServerUrl: ""
 

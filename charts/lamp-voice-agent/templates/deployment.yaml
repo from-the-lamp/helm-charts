@@ -57,6 +57,8 @@ spec:
               value: {{ .Values.voiceAgent.ttsBaseUrl | quote }}
             - name: TTS_SAMPLE_RATE
               value: {{ .Values.voiceAgent.ttsSampleRate | quote }}
+            - name: TTS_SPEED
+              value: {{ .Values.voiceAgent.ttsSpeed | quote }}
             {{- if .Values.voiceAgent.ttsReplacements }}
             - name: TTS_REPLACEMENTS_FILE
               value: /etc/voice-agent/tts-replacements.json
