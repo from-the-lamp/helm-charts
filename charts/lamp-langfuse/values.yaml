@@ -71,8 +71,6 @@ langfuse:
     additionalEnv:
       - name: AUTH_DISABLE_USERNAME_PASSWORD
         value: "true"
-      - name: LANGFUSE_MCP_ALLOWED_HOSTS
-        value: "langfuse-web.langfuse.svc.cluster.local:3000"
     additionalEnvFrom:
       - secretRef:
           name: langfuse-oauth-secret
