@@ -1,6 +1,7 @@
 apiVersion: v2
 name: lamp-langfuse
-version: 0.2.0
+version: 0.2.1
+
 dependencies:
   - name: langfuse
     version: 2.4.0
