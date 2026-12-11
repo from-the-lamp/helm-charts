@@ -59,6 +59,10 @@ spec:
               value: {{ .Values.voiceAgent.ttsSampleRate | quote }}
             - name: TTS_SPEED
               value: {{ .Values.voiceAgent.ttsSpeed | quote }}
+            - name: PREEMPTIVE_GENERATION
+              value: {{ .Values.voiceAgent.preemptiveGeneration | quote }}
+            - name: WAKE_WORD_INTERRUPT
+              value: {{ .Values.voiceAgent.wakeWordInterrupt | quote }}
             {{- if .Values.voiceAgent.ttsReplacements }}
             - name: TTS_REPLACEMENTS_FILE
               value: /etc/voice-agent/tts-replacements.json

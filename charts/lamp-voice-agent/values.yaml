@@ -41,6 +41,8 @@ voiceAgent:
   ttsSampleRate: 22050
   ttsSpeed: 1.0
   ttsReplacements: {}
+  preemptiveGeneration: false
+  wakeWordInterrupt: true
   systemPrompt: ""
   greetingInstructions: ""
   mcpServerUrl: ""
