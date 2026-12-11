@@ -63,8 +63,20 @@ spec:
             - name: TTS_REPLACEMENTS_FILE
               value: /etc/voice-agent/tts-replacements.json
             {{- end }}
+            {{- with .Values.voiceAgent.systemPrompt }}
+            - name: SYSTEM_PROMPT
+              value: {{ . | quote }}
+            {{- end }}
+            {{- with .Values.voiceAgent.greetingInstructions }}
+            - name: GREETING_INSTRUCTIONS
+              value: {{ . | quote }}
+            {{- end }}
             - name: MCP_SERVER_URL
               value: {{ .Values.voiceAgent.mcpServerUrl | quote }}
+            - name: MCP_TOKEN_URL
+              value: {{ .Values.voiceAgent.mcpTokenUrl | quote }}
+            - name: MCP_CLIENT_ID
+              value: {{ .Values.voiceAgent.mcpClientId | quote }}
           {{- if .Values.livenessProbe.enabled }}
           livenessProbe:
             {{- omit .Values.livenessProbe "enabled" | toYaml | nindent 12 }}

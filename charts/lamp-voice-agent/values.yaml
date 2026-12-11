@@ -41,7 +41,11 @@ voiceAgent:
   ttsSampleRate: 22050
   ttsSpeed: 1.0
   ttsReplacements: {}
+  systemPrompt: ""
+  greetingInstructions: ""
   mcpServerUrl: ""
+  mcpTokenUrl: ""
+  mcpClientId: ""
 
 externalSecrets:
   kind: ClusterSecretStore
@@ -50,7 +54,8 @@ externalSecrets:
   creationPolicy: Orphan
   livekitKey: platform/livekit
   litellmKey: platform/litellm
-  agentKey: platform/voice-agent
+  mcpClientSecretKey: platform/toolhive
+  mcpClientSecretProperty: voice-agent.client-secret
 
 resources:
   requests:

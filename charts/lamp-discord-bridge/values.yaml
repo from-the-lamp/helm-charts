@@ -1,0 +1,53 @@
+image:
+  name: registry.gitlab.com/from-the-lamp/infra/docker-images/lamp-discord-bridge
+  tag: latest
+  pullPolicy: Always
+
+imagePullSecrets:
+  - name: discord-bridge-image-pull
+
+imagePullSecret:
+  secretName: discord-bridge-image-pull
+  registry: registry.gitlab.com/from-the-lamp
+  username: token
+  remoteKey: gitlab
+  remoteProperty: image-pull-secret
+
+nameOverride: ""
+fullnameOverride: ""
+
+serviceAccount:
+  create: true
+  annotations: {}
+  name: ""
+
+podAnnotations: {}
+podSecurityContext: {}
+securityContext: {}
+
+discordBridge:
+  livekitUrl: "ws://livekit.livekit.svc.cluster.local:80"
+  livekitRoom: discord
+  identity: discord-bridge
+  wakeWords: ""
+
+externalSecrets:
+  kind: ClusterSecretStore
+  name: vault
+  refreshInterval: 1h
+  creationPolicy: Orphan
+  livekitKey: platform/livekit
+  discordKey: platform/discord-bridge
+  discordTokenProperty: bot_token
+  discordGuildIdProperty: guild_id
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 128Mi
+  limits:
+    memory: 512Mi
+
+nodeSelector: {}
+tolerations: []
+affinity: {}

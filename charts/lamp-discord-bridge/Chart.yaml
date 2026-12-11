@@ -1,0 +1,7 @@
+apiVersion: v2
+name: lamp-discord-bridge
+description: Discord voice to LiveKit bridge - a bot that joins a Discord voice channel on /join, publishes the channel audio into a LiveKit room as one participant and plays the LiveKit agent's audio back
+version: 0.1.0
+
+annotations:
+  notes: "Outbound connections only (Discord gateway and voice UDP, LiveKit) - no Service, no HTTPRoute. One replica with the Recreate strategy: a second pod on the same bot token would answer every slash command twice."
