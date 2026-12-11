@@ -180,6 +180,9 @@ data:
       {{- if .Values.otel.enabled }}
       {{- $callbacks = append $callbacks "otel" }}
       {{- end }}
+      {{- if .Values.langfuse.enabled }}
+      {{- $callbacks = append $callbacks "langfuse_otel" }}
+      {{- end }}
       {{- if $callbacks }}
       callbacks: {{ $callbacks | toJson }}
       {{- end }}

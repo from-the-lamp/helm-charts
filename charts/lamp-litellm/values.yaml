@@ -204,6 +204,21 @@ postgres:
 otel:
   enabled: true
 
+# LLM-call tracing/sessions into self-hosted Langfuse (apps/the-lamp/platform/
+# langfuse), via litellm's native langfuse_otel callback - distinct from the
+# otel callback above: that one exports generic request spans to Tempo,
+# this one exports LLM-specific traces (prompts, completions, cost, sessions)
+# to Langfuse's own UI. Keys are properties of the platform/langfuse Vault
+# secret (init.project-public-key/init.project-secret-key), not platform/litellm.
+langfuse:
+  enabled: true
+  secretName: litellm-langfuse
+  host: https://langfuse.from-the-lamp.work
+  remoteRef:
+    key: langfuse
+    publicKeyProperty: init.project-public-key
+    secretKeyProperty: init.project-secret-key
+
 proxyConfigMap:
   name: litellm-proxy-config
   key: config.yaml
@@ -223,6 +238,7 @@ litellm-helm:
     - litellm-postgres-secret
     - litellm-salt
     - litellm-openrouter
+    - litellm-langfuse
 
   image:
     repository: registry.gitlab.com/from-the-lamp/infra/docker-images/lamp-litellm
@@ -269,6 +285,9 @@ litellm-helm:
     # above) - harmless to always set otherwise, same as the chatgpt vars
     # above being set regardless of whether chatgptModels is non-empty.
     OTEL_EXPORTER_OTLP_ENDPOINT: http://tempo-distributor.tempo.svc.cluster.local:4318
+    # Only read when litellm_settings.callbacks includes "langfuse_otel"
+    # (langfuse.enabled above) - harmless to always set otherwise.
+    LANGFUSE_HOST: https://langfuse.from-the-lamp.work
     LITELLM_MODE: PRODUCTION
     LITELLM_LOG: WARNING
     JSON_LOGS: "true"

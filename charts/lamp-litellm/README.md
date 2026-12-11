@@ -1,6 +1,6 @@
 # lamp-litellm
 
-![Version: 0.9.5](https://img.shields.io/badge/Version-0.9.5-informational?style=flat-square)
+![Version: 0.9.6](https://img.shields.io/badge/Version-0.9.6-informational?style=flat-square)
 
 ## Requirements
 
@@ -59,12 +59,19 @@
 | imagePullSecret.remoteProperty | string | `"image-pull-secret"` |  |
 | imagePullSecret.secretName | string | `"litellm-image-pull"` |  |
 | imagePullSecret.username | string | `"token"` |  |
+| langfuse.enabled | bool | `true` |  |
+| langfuse.host | string | `"https://langfuse.from-the-lamp.work"` |  |
+| langfuse.remoteRef.key | string | `"langfuse"` |  |
+| langfuse.remoteRef.publicKeyProperty | string | `"init.project-public-key"` |  |
+| langfuse.remoteRef.secretKeyProperty | string | `"init.project-secret-key"` |  |
+| langfuse.secretName | string | `"litellm-langfuse"` |  |
 | litellm-helm.db.deployStandalone | bool | `false` |  |
 | litellm-helm.db.useExisting | bool | `false` |  |
 | litellm-helm.deploymentAnnotations."reloader.stakater.com/auto" | string | `"true"` |  |
 | litellm-helm.envVars.CHATGPT_AUTH_FILE | string | `"chatgpt-auth.json"` |  |
 | litellm-helm.envVars.CHATGPT_TOKEN_DIR | string | `"/var/lib/litellm/chatgpt-auth"` |  |
 | litellm-helm.envVars.JSON_LOGS | string | `"true"` |  |
+| litellm-helm.envVars.LANGFUSE_HOST | string | `"https://langfuse.from-the-lamp.work"` |  |
 | litellm-helm.envVars.LITELLM_LOG | string | `"WARNING"` |  |
 | litellm-helm.envVars.LITELLM_MODE | string | `"PRODUCTION"` |  |
 | litellm-helm.envVars.OTEL_EXPORTER_OTLP_ENDPOINT | string | `"http://tempo-distributor.tempo.svc.cluster.local:4318"` |  |
@@ -76,6 +83,7 @@
 | litellm-helm.environmentSecrets[5] | string | `"litellm-postgres-secret"` |  |
 | litellm-helm.environmentSecrets[6] | string | `"litellm-salt"` |  |
 | litellm-helm.environmentSecrets[7] | string | `"litellm-openrouter"` |  |
+| litellm-helm.environmentSecrets[8] | string | `"litellm-langfuse"` |  |
 | litellm-helm.extraInitContainers[0].command[0] | string | `"python3"` |  |
 | litellm-helm.extraInitContainers[0].command[1] | string | `"/scripts/migrate-chatgpt-auth.py"` |  |
 | litellm-helm.extraInitContainers[0].image | string | `"ghcr.io/berriai/litellm@sha256:83ead050a8e93842f3468a6cad3c43a0abb267915cdc84a0db8354cfd42dfd7c"` |  |
@@ -86,7 +94,7 @@
 | litellm-helm.extraInitContainers[0].volumeMounts[1].name | string | `"chatgpt-migrate-script"` |  |
 | litellm-helm.image.pullPolicy | string | `"Always"` |  |
 | litellm-helm.image.repository | string | `"registry.gitlab.com/from-the-lamp/infra/docker-images/lamp-litellm"` |  |
-| litellm-helm.image.tag | string | `"1.0.16"` |  |
+| litellm-helm.image.tag | string | `"1.0.17"` |  |
 | litellm-helm.imagePullSecrets[0].name | string | `"litellm-image-pull"` |  |
 | litellm-helm.livenessProbe.timeoutSeconds | int | `5` |  |
 | litellm-helm.masterkeySecretKey | string | `"masterkey"` |  |
