@@ -1,0 +1,10 @@
+{{- if .Values.voiceAgent.ttsReplacements }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "voice-agent.fullname" . }}-tts-replacements
+  labels:
+    {{- include "voice-agent.labels" . | nindent 4 }}
+data:
+  tts-replacements.json: {{ .Values.voiceAgent.ttsReplacements | toJson | quote }}
+{{- end }}

@@ -37,6 +37,9 @@ voiceAgent:
   sttLanguage: ru
   ttsModel: speaches-ai/piper-ru_RU-irina-medium
   ttsVoice: irina
+  ttsBaseUrl: ""
+  ttsSampleRate: 22050
+  ttsReplacements: {}
   mcpServerUrl: ""
 
 externalSecrets:

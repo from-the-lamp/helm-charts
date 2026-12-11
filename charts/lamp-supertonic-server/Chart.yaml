@@ -1,0 +1,7 @@
+apiVersion: v2
+name: lamp-supertonic-server
+description: Supertonic 3 text-to-speech behind an OpenAI-compatible /v1/audio/speech endpoint - local CPU inference for the voice agent, weights baked into the image, no external API
+version: 0.1.0
+
+annotations:
+  notes: "Private, in-cluster-only instance - no HTTPRoute, no API key. Serves raw PCM as s16le mono 44100 Hz; the consumer's sample rate must match because the LiveKit OpenAI plugin does not resample raw PCM."

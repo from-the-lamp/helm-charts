@@ -53,6 +53,14 @@ spec:
               value: {{ .Values.voiceAgent.ttsModel | quote }}
             - name: TTS_VOICE
               value: {{ .Values.voiceAgent.ttsVoice | quote }}
+            - name: TTS_BASE_URL
+              value: {{ .Values.voiceAgent.ttsBaseUrl | quote }}
+            - name: TTS_SAMPLE_RATE
+              value: {{ .Values.voiceAgent.ttsSampleRate | quote }}
+            {{- if .Values.voiceAgent.ttsReplacements }}
+            - name: TTS_REPLACEMENTS_FILE
+              value: /etc/voice-agent/tts-replacements.json
+            {{- end }}
             - name: MCP_SERVER_URL
               value: {{ .Values.voiceAgent.mcpServerUrl | quote }}
           {{- if .Values.livenessProbe.enabled }}
@@ -67,6 +75,18 @@ spec:
             {{- toYaml .Values.resources | nindent 12 }}
           securityContext:
             {{- toYaml .Values.securityContext | nindent 12 }}
+          {{- if .Values.voiceAgent.ttsReplacements }}
+          volumeMounts:
+            - name: tts-replacements
+              mountPath: /etc/voice-agent
+              readOnly: true
+          {{- end }}
+      {{- if .Values.voiceAgent.ttsReplacements }}
+      volumes:
+        - name: tts-replacements
+          configMap:
+            name: {{ include "voice-agent.fullname" . }}-tts-replacements
+      {{- end }}
       {{- with .Values.nodeSelector }}
       nodeSelector:
         {{- toYaml . | nindent 8 }}

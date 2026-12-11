@@ -1,0 +1,75 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "lamp-supertonic-server.fullname" . }}
+  labels:
+    {{- include "lamp-supertonic-server.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      {{- include "lamp-supertonic-server.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "lamp-supertonic-server.selectorLabels" . | nindent 8 }}
+    spec:
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.podSecurityContext }}
+      securityContext:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      containers:
+        - name: {{ .Chart.Name }}
+          image: "{{ .Values.image.name }}{{ if hasPrefix "sha256:" .Values.image.tag }}@{{ else }}:{{ end }}{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          env:
+            - name: SUPERTONIC_DEFAULT_VOICE
+              value: {{ .Values.supertonic.defaultVoice | quote }}
+            - name: SUPERTONIC_DEFAULT_LANG
+              value: {{ .Values.supertonic.defaultLang | quote }}
+            - name: SUPERTONIC_DEFAULT_SPEED
+              value: {{ .Values.supertonic.defaultSpeed | quote }}
+            - name: SUPERTONIC_DEFAULT_TOTAL_STEPS
+              value: {{ .Values.supertonic.defaultTotalSteps | quote }}
+            - name: SUPERTONIC_INTRA_OP_THREADS
+              value: {{ .Values.supertonic.intraOpThreads | quote }}
+            - name: SUPERTONIC_MAX_CONCURRENT_SYNTH
+              value: {{ .Values.supertonic.maxConcurrentSynth | quote }}
+            - name: SUPERTONIC_LOG_LEVEL
+              value: {{ .Values.supertonic.logLevel | quote }}
+          ports:
+            - name: http
+              containerPort: 8000
+              protocol: TCP
+          {{- with .Values.startupProbe }}
+          startupProbe:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+          {{- with .Values.resources }}
+          resources:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+      {{- with .Values.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}

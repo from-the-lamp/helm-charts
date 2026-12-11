@@ -1,0 +1,17 @@
+{{- if .Values.metrics.serviceMonitor.enabled }}
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: {{ include "lamp-supertonic-server.fullname" . }}
+  labels:
+    {{- include "lamp-supertonic-server.labels" . | nindent 4 }}
+spec:
+  selector:
+    matchLabels:
+      {{- include "lamp-supertonic-server.selectorLabels" . | nindent 6 }}
+  endpoints:
+    - port: http
+      path: /metrics
+      scheme: http
+      interval: {{ .Values.metrics.serviceMonitor.interval }}
+{{- end }}

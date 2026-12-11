@@ -1,0 +1,66 @@
+replicaCount: 1
+
+image:
+  name: registry.gitlab.com/from-the-lamp/infra/docker-images/lamp-supertonic-server
+  tag: "0.1.0"
+  pullPolicy: IfNotPresent
+
+imagePullSecrets:
+  - name: supertonic-server-image-pull
+
+imagePullSecret:
+  secretName: supertonic-server-image-pull
+  registry: registry.gitlab.com/from-the-lamp
+  username: token
+  remoteKey: gitlab
+  remoteProperty: image-pull-secret
+
+externalSecrets:
+  kind: ClusterSecretStore
+  name: vault
+  refreshInterval: 1h
+  creationPolicy: Orphan
+
+nameOverride: ""
+fullnameOverride: ""
+
+service:
+  type: ClusterIP
+  port: 8000
+
+supertonic:
+  defaultVoice: M3
+  defaultLang: ru
+  defaultSpeed: 1.05
+  defaultTotalSteps: 8
+  intraOpThreads: 4
+  maxConcurrentSynth: 1
+  logLevel: info
+
+metrics:
+  serviceMonitor:
+    enabled: false
+    interval: 30s
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 10001
+  runAsGroup: 10001
+
+startupProbe:
+  httpGet:
+    path: /healthz
+    port: http
+  periodSeconds: 5
+  failureThreshold: 24
+
+resources:
+  requests:
+    cpu: "2"
+    memory: 1Gi
+  limits:
+    memory: 2Gi
+
+nodeSelector: {}
+tolerations: []
+affinity: {}
