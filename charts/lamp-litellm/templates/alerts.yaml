@@ -81,7 +81,7 @@ spec:
           for: 5m
           keep_firing_for: 1h
           labels:
-            severity: critical
+            severity: warning
           annotations:
             summary: "litellm callers are getting errors for {{ "{{" }} $labels.requested_model {{ "}}" }}"
             description: >-
