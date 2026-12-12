@@ -43,6 +43,22 @@ spec:
               value: {{ .Values.voiceAgent.litellmModel | quote }}
             - name: LITELLM_FALLBACK_MODEL
               value: {{ .Values.voiceAgent.litellmFallbackModel | quote }}
+            - name: LLM_REASONING_EFFORT
+              value: {{ .Values.voiceAgent.llmReasoningEffort | quote }}
+            - name: LLM_MAX_COMPLETION_TOKENS
+              value: {{ .Values.voiceAgent.llmMaxCompletionTokens | quote }}
+            - name: LLM_TEMPERATURE
+              value: {{ .Values.voiceAgent.llmTemperature | quote }}
+            - name: LLM_TOP_P
+              value: {{ .Values.voiceAgent.llmTopP | quote }}
+            - name: HISTORY_MAX_ITEMS
+              value: {{ .Values.voiceAgent.historyMaxItems | quote }}
+            - name: AMBIENT_CONTEXT_TURNS
+              value: {{ .Values.voiceAgent.ambientContextTurns | quote }}
+            - name: AVOID_RECENT_OPENERS
+              value: {{ .Values.voiceAgent.avoidRecentOpeners | quote }}
+            - name: RESPONSE_MODES
+              value: {{ .Values.voiceAgent.responseModes | toJson | quote }}
             - name: SPEECH_BASE_URL
               value: {{ .Values.voiceAgent.speechBaseUrl | quote }}
             - name: STT_MODEL

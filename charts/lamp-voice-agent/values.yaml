@@ -32,6 +32,14 @@ voiceAgent:
   litellmBaseUrl: "http://litellm.litellm.svc.cluster.local:4000/v1"
   litellmModel: gemma-4-26b-a4b-it
   litellmFallbackModel: openai/gpt-oss-120b
+  llmReasoningEffort: ""
+  llmMaxCompletionTokens: 0
+  llmTemperature: ""
+  llmTopP: ""
+  historyMaxItems: 0
+  ambientContextTurns: 0
+  avoidRecentOpeners: 0
+  responseModes: []
   speechBaseUrl: "http://speaches.speaches.svc.cluster.local:8000/v1"
   sttModel: Systran/faster-whisper-small
   sttLanguage: ru
