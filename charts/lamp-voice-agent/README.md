@@ -1,6 +1,6 @@
 # lamp-voice-agent
 
-![Version: 0.4.2](https://img.shields.io/badge/Version-0.4.2-informational?style=flat-square)
+![Version: 0.4.3](https://img.shields.io/badge/Version-0.4.3-informational?style=flat-square)
 
 LiveKit Agents voice worker - joins a LiveKit room, uses an OpenAI-compatible speech server for STT/TTS and LiteLLM for the LLM, and gives the LLM the tools of a scoped Toolhive vMCP endpoint
 
@@ -68,6 +68,8 @@ LiveKit Agents voice worker - joins a LiveKit room, uses an OpenAI-compatible sp
 | voiceAgent.ttsReplacements | object | `{}` |  |
 | voiceAgent.ttsSampleRate | int | `22050` |  |
 | voiceAgent.ttsSpeed | float | `1` |  |
+| voiceAgent.ttsStressDb | string | `""` |  |
+| voiceAgent.ttsStressOverrides | object | `{}` |  |
 | voiceAgent.ttsVoice | string | `"irina"` |  |
 | voiceAgent.wakeWordInterrupt | bool | `true` |  |
 # Trivy scan - Helm Chart
@@ -347,7 +349,7 @@ deployment lamp-voice-agent in default namespace should set metadata.namespace t
 4: metadata:
 5:   name: lamp-voice-agent
 6:   labels:
-7:     helm.sh/chart: lamp-voice-agent-0.4.2
+7:     helm.sh/chart: lamp-voice-agent-0.4.3
 8:     app.kubernetes.io/name: lamp-voice-agent
 9:     app.kubernetes.io/instance: lamp-voice-agent
 10:     app.kubernetes.io/managed-by: Helm

@@ -49,6 +49,8 @@ voiceAgent:
   ttsSampleRate: 22050
   ttsSpeed: 1.0
   ttsReplacements: {}
+  ttsStressDb: ""
+  ttsStressOverrides: {}
   preemptiveGeneration: false
   wakeWordInterrupt: true
   systemPrompt: ""

@@ -83,6 +83,14 @@ spec:
             - name: TTS_REPLACEMENTS_FILE
               value: /etc/voice-agent/tts-replacements.json
             {{- end }}
+            {{- with .Values.voiceAgent.ttsStressDb }}
+            - name: TTS_STRESS_DB
+              value: {{ . | quote }}
+            {{- end }}
+            {{- if .Values.voiceAgent.ttsStressOverrides }}
+            - name: TTS_STRESS_OVERRIDES_FILE
+              value: /etc/voice-agent/tts-stress-overrides.json
+            {{- end }}
             {{- with .Values.voiceAgent.systemPrompt }}
             - name: SYSTEM_PROMPT
               value: {{ . | quote }}
@@ -109,13 +117,13 @@ spec:
             {{- toYaml .Values.resources | nindent 12 }}
           securityContext:
             {{- toYaml .Values.securityContext | nindent 12 }}
-          {{- if .Values.voiceAgent.ttsReplacements }}
+          {{- if or .Values.voiceAgent.ttsReplacements .Values.voiceAgent.ttsStressOverrides }}
           volumeMounts:
             - name: tts-replacements
               mountPath: /etc/voice-agent
               readOnly: true
           {{- end }}
-      {{- if .Values.voiceAgent.ttsReplacements }}
+      {{- if or .Values.voiceAgent.ttsReplacements .Values.voiceAgent.ttsStressOverrides }}
       volumes:
         - name: tts-replacements
           configMap:

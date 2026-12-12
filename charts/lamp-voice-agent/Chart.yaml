@@ -1,4 +1,4 @@
 apiVersion: v2
 name: lamp-voice-agent
 description: LiveKit Agents voice worker - joins a LiveKit room, uses an OpenAI-compatible speech server for STT/TTS and LiteLLM for the LLM, and gives the LLM the tools of a scoped Toolhive vMCP endpoint
-version: 0.4.2
+version: 0.4.3

@@ -1,4 +1,4 @@
-{{- if .Values.voiceAgent.ttsReplacements }}
+{{- if or .Values.voiceAgent.ttsReplacements .Values.voiceAgent.ttsStressOverrides }}
 apiVersion: v1
 kind: ConfigMap
 metadata:
@@ -6,5 +6,10 @@ metadata:
   labels:
     {{- include "voice-agent.labels" . | nindent 4 }}
 data:
-  tts-replacements.json: {{ .Values.voiceAgent.ttsReplacements | toJson | quote }}
+  {{- with .Values.voiceAgent.ttsReplacements }}
+  tts-replacements.json: {{ . | toJson | quote }}
+  {{- end }}
+  {{- with .Values.voiceAgent.ttsStressOverrides }}
+  tts-stress-overrides.json: {{ . | toJson | quote }}
+  {{- end }}
 {{- end }}
