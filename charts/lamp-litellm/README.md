@@ -1,6 +1,6 @@
 # lamp-litellm
 
-![Version: 0.9.6](https://img.shields.io/badge/Version-0.9.6-informational?style=flat-square)
+![Version: 0.9.7](https://img.shields.io/badge/Version-0.9.7-informational?style=flat-square)
 
 ## Requirements
 
