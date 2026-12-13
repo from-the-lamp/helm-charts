@@ -1,6 +1,6 @@
 # lamp-toolhive-mcps
 
-![Version: 0.0.84](https://img.shields.io/badge/Version-0.0.84-informational?style=flat-square)
+![Version: 0.0.85](https://img.shields.io/badge/Version-0.0.85-informational?style=flat-square)
 
 ## Values
 
@@ -19,7 +19,7 @@
 | mcp.alchemy.mcps[0].token.key | string | `"toolhive"` |  |
 | mcp.alchemy.mcps[0].token.property | string | `"alchemy_api_key"` |  |
 | mcp.alphavantage.enabled | bool | `true` |  |
-| mcp.alphavantage.image | string | `"registry.gitlab.com/from-the-lamp/infra/docker-images/lamp-alphavantage-mcp:1.0.5"` |  |
+| mcp.alphavantage.image | string | `"registry.gitlab.com/from-the-lamp/infra/docker-images/lamp-alphavantage-mcp:1.0.6"` |  |
 | mcp.alphavantage.mcps[0].name | string | `"alphavantage"` |  |
 | mcp.alphavantage.mcps[0].token.key | string | `"toolhive"` |  |
 | mcp.alphavantage.mcps[0].token.property | string | `"alphavantage_api_key"` |  |
