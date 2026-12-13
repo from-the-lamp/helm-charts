@@ -337,7 +337,7 @@ mcp:
 
   alphavantage:
     enabled: true
-    image: registry.gitlab.com/from-the-lamp/infra/docker-images/lamp-alphavantage-mcp:1.0.3
+    image: registry.gitlab.com/from-the-lamp/infra/docker-images/lamp-alphavantage-mcp:1.0.5
     mcps:
       - name: alphavantage
         token:
