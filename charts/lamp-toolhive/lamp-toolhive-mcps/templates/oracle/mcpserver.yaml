@@ -27,6 +27,10 @@ spec:
     spec:
       containers:
         - name: mcp
+          {{- with $item.resources }}
+          resources:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
           volumeMounts:
             - name: ociconfig
               mountPath: /home/mcp/.oci
@@ -35,9 +39,5 @@ spec:
         - name: ociconfig
           secret:
             secretName: {{ $item.name }}-mcp-secret
-  {{- with $item.resources }}
-  resources:
-    {{- toYaml . | nindent 4 }}
-  {{- end }}
 {{- end }}
 {{- end }}
