@@ -1,48 +1,23 @@
-{{- if .Values.mcp.kargo.enabled }}
-{{- range $item := .Values.mcp.kargo.mcps }}
----
-apiVersion: toolhive.stacklok.dev/v1beta1
-kind: MCPServer
-metadata:
-  name: mcp-{{ $item.name }}
+{{- define "lamp-toolhive-mcps.kargo" -}}
 spec:
-  image: {{ $.Values.mcp.kargo.image }}
-  transport: stdio
-  groupRef:
-    name: {{ $item.groupRef | default $.Values.mcp.defaults.groupRef }}
-  permissionProfile:
-    type: builtin
-    name: {{ $.Values.mcp.defaults.permissionProfile }}
-  {{- include "lamp-toolhive-mcps.telemetryConfigRef" $ | nindent 2 }}
-  {{- include "lamp-toolhive-mcps.proxySpread" "mcpserver" | nindent 2 }}
-  audit:
-    enabled: true
-  podTemplateSpec:
-    metadata:
-      annotations:
-        {{- include "lamp-toolhive-mcps.podAnnotations" . | nindent 8 }}
-    spec:
-      volumes:
-        - name: kargo-token
-          projected:
-            sources:
-              - serviceAccountToken:
-                  expirationSeconds: {{ $item.tokenDuration | default 3600 }}
-                  path: token
-      containers:
-        - name: mcp
-          env:
-            - name: KARGO_API_ADDRESS
-              value: {{ $item.url }}
-            - name: KARGO_API_TOKEN_FILE
-              value: /var/run/secrets/kargo-token/token
-          volumeMounts:
-            - name: kargo-token
-              mountPath: /var/run/secrets/kargo-token
-              readOnly: true
-  {{- with $item.env }}
+  image: {{ .type.image }}
+pod:
+  volumes:
+    - name: kargo-token
+      projected:
+        sources:
+          - serviceAccountToken:
+              expirationSeconds: {{ .item.tokenDuration | default 3600 }}
+              path: token
+container:
   env:
-    {{- toYaml . | nindent 4 }}
-  {{- end }}
-{{- end }}
-{{- end }}
+    - name: KARGO_API_ADDRESS
+      value: {{ .item.url }}
+    - name: KARGO_API_TOKEN_FILE
+      value: /var/run/secrets/kargo-token/token
+  volumeMounts:
+    - name: kargo-token
+      mountPath: /var/run/secrets/kargo-token
+      readOnly: true
+{{- end -}}
+{{ include "lamp-toolhive-mcps.servers" (dict "root" $ "type" "kargo") }}

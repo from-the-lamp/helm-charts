@@ -1,76 +1,31 @@
-{{- if .Values.mcp.redis.enabled }}
-{{- range $item := .Values.mcp.redis.mcps }}
----
-apiVersion: toolhive.stacklok.dev/v1beta1
-kind: MCPServer
-metadata:
-  name: mcp-{{ $item.name }}
+{{- define "lamp-toolhive-mcps.redis" -}}
 spec:
-  image: {{ $.Values.mcp.redis.image }}
-  transport: stdio
+  image: {{ .type.image }}
   args:
     - --stdio
     - --tools-file
     - /etc/toolhive/toolbox/tools.yaml
-  groupRef:
-    name: {{ $item.groupRef | default $.Values.mcp.defaults.groupRef }}
-  permissionProfile:
-    type: builtin
-    name: {{ $.Values.mcp.defaults.permissionProfile }}
-  {{- include "lamp-toolhive-mcps.telemetryConfigRef" $ | nindent 2 }}
-  {{- include "lamp-toolhive-mcps.proxySpread" "mcpserver" | nindent 2 }}
-  audit:
-    enabled: true
-  {{- with $item.toolConfig }}
-  toolConfigRef:
-    name: {{ $item.name }}-tool-config
-  {{- end }}
-  podTemplateSpec:
-    metadata:
-      annotations:
-        {{- include "lamp-toolhive-mcps.podAnnotations" . | nindent 8 }}
-    spec:
-      containers:
-        - name: mcp
-          env:
-            {{- range $e := $item.envs }}
-            - name: {{ $e.env | upper }}_PASSWORD
-              {{- if hasKey $e "password" }}
-              value: {{ $e.password | quote }}
-              {{- else }}
-              valueFrom:
-                secretKeyRef:
-                  name: {{ $item.name }}-mcp-secret
-                  key: {{ $e.env }}_password
-              {{- end }}
-            {{- end }}
-          volumeMounts:
-            - name: tools-config
-              mountPath: /etc/toolhive/toolbox
-              readOnly: true
-      volumes:
-        - name: tools-config
-          configMap:
-            name: {{ $item.name }}-tools
-  {{- with $item.env }}
+container:
   env:
-    {{- toYaml . | nindent 4 }}
-  {{- end }}
-  {{- with $item.toolConfig }}
----
-apiVersion: toolhive.stacklok.dev/v1beta1
-kind: MCPToolConfig
-metadata:
-  name: {{ $item.name }}-tool-config
-spec:
-  {{- with .toolsFilter }}
-  toolsFilter:
-    {{- toYaml . | nindent 4 }}
-  {{- end }}
-  {{- with .toolsOverride }}
-  toolsOverride:
-    {{- toYaml . | nindent 4 }}
-  {{- end }}
-  {{- end }}
-{{- end }}
-{{- end }}
+    {{- range $e := .item.envs }}
+    - name: {{ $e.env | upper }}_PASSWORD
+      {{- if hasKey $e "password" }}
+      value: {{ $e.password | quote }}
+      {{- else }}
+      valueFrom:
+        secretKeyRef:
+          name: {{ $.item.name }}-mcp-secret
+          key: {{ $e.env }}_password
+      {{- end }}
+    {{- end }}
+  volumeMounts:
+    - name: tools-config
+      mountPath: /etc/toolhive/toolbox
+      readOnly: true
+pod:
+  volumes:
+    - name: tools-config
+      configMap:
+        name: {{ .item.name }}-tools
+{{- end -}}
+{{ include "lamp-toolhive-mcps.servers" (dict "root" $ "type" "redis") }}

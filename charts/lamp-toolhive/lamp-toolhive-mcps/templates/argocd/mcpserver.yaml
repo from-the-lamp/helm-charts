@@ -1,85 +1,40 @@
-{{- if .Values.mcp.argocd.enabled }}
-{{- range $item := .Values.mcp.argocd.mcps }}
----
-apiVersion: toolhive.stacklok.dev/v1beta1
-kind: MCPServer
-metadata:
-  name: mcp-{{ $item.name }}
+{{- define "lamp-toolhive-mcps.argocd" -}}
 spec:
-  image: {{ $.Values.mcp.argocd.image }}
-  transport: stdio
+  image: {{ .type.image }}
   args:
     - stdio
-  groupRef:
-    name: {{ $item.groupRef | default $.Values.mcp.defaults.groupRef }}
-  permissionProfile:
-    type: builtin
-    name: {{ $.Values.mcp.defaults.permissionProfile }}
-  {{- include "lamp-toolhive-mcps.telemetryConfigRef" $ | nindent 2 }}
-  {{- include "lamp-toolhive-mcps.proxySpread" "mcpserver" | nindent 2 }}
-  audit:
-    enabled: true
-  {{- with $item.toolConfig }}
-  toolConfigRef:
-    name: {{ $item.name }}-tool-config
-  {{- end }}
-  podTemplateSpec:
-    metadata:
-      annotations:
-        {{- include "lamp-toolhive-mcps.podAnnotations" . | nindent 8 }}
-    spec:
-      {{- if $item.serviceAccount }}
-      serviceAccountName: {{ $item.serviceAccount }}
-      volumes:
-        - name: argocd-token
-          projected:
-            sources:
-              - serviceAccountToken:
-                  audience: {{ $.Values.mcp.argocd.tokenRefresher.audience | default "argocd" }}
-                  expirationSeconds: {{ $.Values.mcp.argocd.tokenRefresher.duration | default 3600 }}
-                  path: token
-      {{- end }}
-      containers:
-        - name: mcp
-          env:
-            - name: ARGOCD_BASE_URL
-              value: {{ $item.url }}
-            {{- if $item.token }}
-            - name: ARGOCD_API_TOKEN
-              valueFrom:
-                secretKeyRef:
-                  name: {{ $item.name }}-mcp-secret
-                  key: token
-            {{- end }}
-            {{- if $item.readOnly }}
-            - name: MCP_READ_ONLY
-              value: "true"
-            {{- end }}
-          {{- if $item.serviceAccount }}
-          volumeMounts:
-            - name: argocd-token
-              mountPath: /var/run/secrets/argocd-token
-              readOnly: true
-          {{- end }}
-  {{- with $item.env }}
+{{- with .item.serviceAccount }}
+pod:
+  serviceAccountName: {{ . }}
+  volumes:
+    - name: argocd-token
+      projected:
+        sources:
+          - serviceAccountToken:
+              audience: {{ $.type.tokenRefresher.audience | default "argocd" }}
+              expirationSeconds: {{ $.type.tokenRefresher.duration | default 3600 }}
+              path: token
+{{- end }}
+container:
   env:
-    {{- toYaml . | nindent 4 }}
+    - name: ARGOCD_BASE_URL
+      value: {{ .item.url }}
+    {{- if .item.token }}
+    - name: ARGOCD_API_TOKEN
+      valueFrom:
+        secretKeyRef:
+          name: {{ .item.name }}-mcp-secret
+          key: token
+    {{- end }}
+    {{- if .item.readOnly }}
+    - name: MCP_READ_ONLY
+      value: "true"
+    {{- end }}
+  {{- with .item.serviceAccount }}
+  volumeMounts:
+    - name: argocd-token
+      mountPath: /var/run/secrets/argocd-token
+      readOnly: true
   {{- end }}
-  {{- with $item.toolConfig }}
----
-apiVersion: toolhive.stacklok.dev/v1beta1
-kind: MCPToolConfig
-metadata:
-  name: {{ $item.name }}-tool-config
-spec:
-  {{- with .toolsFilter }}
-  toolsFilter:
-    {{- toYaml . | nindent 4 }}
-  {{- end }}
-  {{- with .toolsOverride }}
-  toolsOverride:
-    {{- toYaml . | nindent 4 }}
-  {{- end }}
-  {{- end }}
-{{- end }}
-{{- end }}
+{{- end -}}
+{{ include "lamp-toolhive-mcps.servers" (dict "root" $ "type" "argocd") }}

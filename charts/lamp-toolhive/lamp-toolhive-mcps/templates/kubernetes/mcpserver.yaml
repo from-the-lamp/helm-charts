@@ -13,113 +13,68 @@ data:
     cluster_provider_strategy = "kubeconfig"
     port = "{{ $.Values.mcp.kubernetes.mcpPort }}"
 {{- end }}
----
-apiVersion: toolhive.stacklok.dev/v1beta1
-kind: MCPServer
-metadata:
-  name: mcp-{{ $item.name }}
+{{- end }}
+{{- end }}
+{{- end }}
+
+{{ define "lamp-toolhive-mcps.kubernetes" -}}
 spec:
-  image: {{ $.Values.mcp.kubernetes.image }}
+  image: {{ .type.image }}
   transport: streamable-http
-  mcpPort: {{ $.Values.mcp.kubernetes.mcpPort }}
+  mcpPort: {{ .type.mcpPort }}
   proxyPort: 8080
-  groupRef:
-    name: {{ $item.groupRef | default $.Values.mcp.defaults.groupRef }}
-  permissionProfile:
-    type: builtin
-    name: {{ $.Values.mcp.defaults.permissionProfile }}
-  {{- include "lamp-toolhive-mcps.telemetryConfigRef" $ | nindent 2 }}
-  {{- include "lamp-toolhive-mcps.proxySpread" "mcpserver" | nindent 2 }}
-  audit:
-    enabled: true
-  {{- with $item.toolConfig }}
-  toolConfigRef:
-    name: {{ $item.name }}-tool-config
-  {{- end }}
-  {{- if $item.kubeconfig }}
+  {{- if .item.kubeconfig }}
   args:
     - --config
     - /etc/toolhive/mcp-config/config.toml
-  podTemplateSpec:
-    metadata:
-      annotations:
-        {{- include "lamp-toolhive-mcps.podAnnotations" . | nindent 8 }}
-    spec:
-      containers:
-        - name: mcp
-          volumeMounts:
-            - name: kubeconfig
-              mountPath: /etc/toolhive/kubeconfig
-              readOnly: true
-            - name: mcp-config
-              mountPath: /etc/toolhive/mcp-config
-              readOnly: true
-      volumes:
-        - name: kubeconfig
-          secret:
-            secretName: {{ $item.kubeconfig.secretName | default (printf "%s-mcp-secret" $item.name) }}
-            items:
-              - key: {{ $item.kubeconfig.secretKey | default "kubeconfig" }}
-                path: config
-        - name: mcp-config
-          configMap:
-            name: {{ $item.name }}-mcp-config
-  {{- else if $item.connectGateway }}
+  {{- else if .item.connectGateway }}
   args:
     - --config
     - /etc/toolhive/mcp-config/config.toml
-  serviceAccount: {{ $item.connectGateway.serviceAccount }}
-  podTemplateSpec:
-    metadata:
-      annotations:
-        {{- include "lamp-toolhive-mcps.podAnnotations" . | nindent 8 }}
-    spec:
-      nodeSelector:
-        iam.gke.io/gke-metadata-server-enabled: "true"
-      containers:
-        - name: mcp
-          volumeMounts:
-            - name: kubeconfig
-              mountPath: /etc/toolhive/kubeconfig
-              readOnly: true
-            - name: mcp-config
-              mountPath: /etc/toolhive/mcp-config
-              readOnly: true
-      volumes:
-        - name: kubeconfig
-          configMap:
-            name: {{ $item.name }}-kubeconfig
-            defaultMode: 0755
-        - name: mcp-config
-          configMap:
-            name: {{ $item.name }}-mcp-config
+  serviceAccount: {{ .item.connectGateway.serviceAccount }}
   {{- else }}
-  serviceAccount: {{ $item.serviceAccount }}
-  podTemplateSpec:
-    metadata:
-      annotations:
-        {{- include "lamp-toolhive-mcps.podAnnotations" . | nindent 8 }}
+  serviceAccount: {{ .item.serviceAccount }}
   {{- end }}
-  {{- with $item.env }}
-  env:
-    {{- toYaml . | nindent 4 }}
-  {{- end }}
-  {{- with $item.toolConfig }}
----
-apiVersion: toolhive.stacklok.dev/v1beta1
-kind: MCPToolConfig
-metadata:
-  name: {{ $item.name }}-tool-config
-spec:
-  {{- with .toolsFilter }}
-  toolsFilter:
-    {{- toYaml . | nindent 4 }}
-  {{- end }}
-  {{- with .toolsOverride }}
-  toolsOverride:
-    {{- toYaml . | nindent 4 }}
-  {{- end }}
-  {{- end }}
+{{- if .item.kubeconfig }}
+container:
+  volumeMounts:
+    - name: kubeconfig
+      mountPath: /etc/toolhive/kubeconfig
+      readOnly: true
+    - name: mcp-config
+      mountPath: /etc/toolhive/mcp-config
+      readOnly: true
+pod:
+  volumes:
+    - name: kubeconfig
+      secret:
+        secretName: {{ .item.kubeconfig.secretName | default (printf "%s-mcp-secret" .item.name) }}
+        items:
+          - key: {{ .item.kubeconfig.secretKey | default "kubeconfig" }}
+            path: config
+    - name: mcp-config
+      configMap:
+        name: {{ .item.name }}-mcp-config
+{{- else if .item.connectGateway }}
+container:
+  volumeMounts:
+    - name: kubeconfig
+      mountPath: /etc/toolhive/kubeconfig
+      readOnly: true
+    - name: mcp-config
+      mountPath: /etc/toolhive/mcp-config
+      readOnly: true
+pod:
+  nodeSelector:
+    iam.gke.io/gke-metadata-server-enabled: "true"
+  volumes:
+    - name: kubeconfig
+      configMap:
+        name: {{ .item.name }}-kubeconfig
+        defaultMode: 0755
+    - name: mcp-config
+      configMap:
+        name: {{ .item.name }}-mcp-config
 {{- end }}
-{{- end }}
-{{- end }}
+{{- end -}}
+{{ include "lamp-toolhive-mcps.servers" (dict "root" $ "type" "kubernetes") }}

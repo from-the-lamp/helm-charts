@@ -1,53 +1,9 @@
-{{- if .Values.mcp.thegraph.enabled }}
-{{- range $item := .Values.mcp.thegraph.mcps }}
----
-apiVersion: toolhive.stacklok.dev/v1beta1
-kind: MCPServer
-metadata:
-  name: mcp-{{ $item.name }}
+{{- define "lamp-toolhive-mcps.thegraph" -}}
 spec:
-  image: {{ $.Values.mcp.thegraph.image }}
-  transport: stdio
-  groupRef:
-    name: {{ $item.groupRef | default $.Values.mcp.defaults.groupRef }}
-  permissionProfile:
-    type: builtin
-    name: {{ $.Values.mcp.defaults.permissionProfile }}
-  {{- include "lamp-toolhive-mcps.telemetryConfigRef" $ | nindent 2 }}
-  {{- include "lamp-toolhive-mcps.proxySpread" "mcpserver" | nindent 2 }}
-  audit:
-    enabled: true
-  podTemplateSpec:
-    metadata:
-      annotations:
-        {{- include "lamp-toolhive-mcps.podAnnotations" . | nindent 8 }}
-  {{- with $item.toolConfig }}
-  toolConfigRef:
-    name: {{ $item.name }}-tool-config
-  {{- end }}
+  image: {{ .type.image }}
   secrets:
-    - name: {{ $item.name }}-mcp-secret
+    - name: {{ .item.name }}-mcp-secret
       key: api-key
       targetEnvName: THEGRAPH_API_KEY
-  {{- with $item.env }}
-  env:
-    {{- toYaml . | nindent 4 }}
-  {{- end }}
-  {{- with $item.toolConfig }}
----
-apiVersion: toolhive.stacklok.dev/v1beta1
-kind: MCPToolConfig
-metadata:
-  name: {{ $item.name }}-tool-config
-spec:
-  {{- with .toolsFilter }}
-  toolsFilter:
-    {{- toYaml . | nindent 4 }}
-  {{- end }}
-  {{- with .toolsOverride }}
-  toolsOverride:
-    {{- toYaml . | nindent 4 }}
-  {{- end }}
-  {{- end }}
-{{- end }}
-{{- end }}
+{{- end -}}
+{{ include "lamp-toolhive-mcps.servers" (dict "root" $ "type" "thegraph") }}

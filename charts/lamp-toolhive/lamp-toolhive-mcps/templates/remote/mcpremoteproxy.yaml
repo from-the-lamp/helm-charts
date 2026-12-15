@@ -27,21 +27,6 @@ spec:
           key: {{ .secretKey }}
       {{- end }}
   {{- end }}
-  {{- with $item.toolConfig }}
----
-apiVersion: toolhive.stacklok.dev/v1beta1
-kind: MCPToolConfig
-metadata:
-  name: {{ $item.name }}-tool-config
-spec:
-  {{- with .toolsFilter }}
-  toolsFilter:
-    {{- toYaml . | nindent 4 }}
-  {{- end }}
-  {{- with .toolsOverride }}
-  toolsOverride:
-    {{- toYaml . | nindent 4 }}
-  {{- end }}
-  {{- end }}
+{{ include "lamp-toolhive-mcps.toolConfig" (dict "item" $item) }}
 {{- end }}
 {{- end }}

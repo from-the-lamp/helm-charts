@@ -11,46 +11,26 @@ spec:
   resources:
     requests:
       storage: {{ $item.sessionClaimSize }}
----
-apiVersion: toolhive.stacklok.dev/v1beta1
-kind: MCPServer
-metadata:
-  name: mcp-{{ $item.name }}
+{{- end }}
+{{- end }}
+
+{{ define "lamp-toolhive-mcps.linkedin" -}}
 spec:
-  image: {{ $.Values.mcp.linkedin.image }}
-  transport: stdio
+  image: {{ .type.image }}
   args:
     - --claim-profile-root
-  groupRef:
-    name: {{ $item.groupRef | default $.Values.mcp.defaults.groupRef }}
-  permissionProfile:
-    type: builtin
-    name: {{ $.Values.mcp.defaults.permissionProfile }}
-  {{- include "lamp-toolhive-mcps.telemetryConfigRef" $ | nindent 2 }}
-  {{- include "lamp-toolhive-mcps.proxySpread" "mcpserver" | nindent 2 }}
-  audit:
-    enabled: true
-  podTemplateSpec:
-    metadata:
-      annotations:
-        {{- include "lamp-toolhive-mcps.podAnnotations" . | nindent 8 }}
-    spec:
-      containers:
-        - name: mcp
-          volumeMounts:
-            - name: session
-              mountPath: /home/pwuser/.linkedin-mcp
-            - name: tmp
-              mountPath: /tmp
-      volumes:
-        - name: session
-          persistentVolumeClaim:
-            claimName: {{ $item.name }}-mcp-session
-        - name: tmp
-          emptyDir: {}
-  {{- with $item.env }}
-  env:
-    {{- toYaml . | nindent 4 }}
-  {{- end }}
-{{- end }}
-{{- end }}
+container:
+  volumeMounts:
+    - name: session
+      mountPath: /home/pwuser/.linkedin-mcp
+    - name: tmp
+      mountPath: /tmp
+pod:
+  volumes:
+    - name: session
+      persistentVolumeClaim:
+        claimName: {{ .item.name }}-mcp-session
+    - name: tmp
+      emptyDir: {}
+{{- end -}}
+{{ include "lamp-toolhive-mcps.servers" (dict "root" $ "type" "linkedin") }}

@@ -1,43 +1,18 @@
-{{- if .Values.mcp.oracle.enabled }}
-{{- range $item := .Values.mcp.oracle.mcps }}
----
-apiVersion: toolhive.stacklok.dev/v1beta1
-kind: MCPServer
-metadata:
-  name: mcp-{{ $item.name }}
+{{- define "lamp-toolhive-mcps.oracle" -}}
 spec:
-  image: {{ $.Values.mcp.oracle.image }}
-  transport: stdio
-  groupRef:
-    name: {{ $item.groupRef | default $.Values.mcp.defaults.groupRef }}
-  permissionProfile:
-    type: builtin
-    name: {{ $.Values.mcp.defaults.permissionProfile }}
-  {{- include "lamp-toolhive-mcps.telemetryConfigRef" $ | nindent 2 }}
-  {{- include "lamp-toolhive-mcps.proxySpread" "mcpserver" | nindent 2 }}
-  audit:
-    enabled: true
+  image: {{ .type.image }}
   env:
     - name: OCI_CONFIG_PROFILE
-      value: {{ $item.profile | default "DEFAULT" }}
-  podTemplateSpec:
-    metadata:
-      annotations:
-        {{- include "lamp-toolhive-mcps.podAnnotations" . | nindent 8 }}
-    spec:
-      containers:
-        - name: mcp
-          {{- with $item.resources }}
-          resources:
-            {{- toYaml . | nindent 12 }}
-          {{- end }}
-          volumeMounts:
-            - name: ociconfig
-              mountPath: /home/mcp/.oci
-              readOnly: true
-      volumes:
-        - name: ociconfig
-          secret:
-            secretName: {{ $item.name }}-mcp-secret
-{{- end }}
-{{- end }}
+      value: {{ .item.profile | default "DEFAULT" }}
+container:
+  volumeMounts:
+    - name: ociconfig
+      mountPath: /home/mcp/.oci
+      readOnly: true
+pod:
+  volumes:
+    - name: ociconfig
+      secret:
+        secretName: {{ .item.name }}-mcp-secret
+{{- end -}}
+{{ include "lamp-toolhive-mcps.servers" (dict "root" $ "type" "oracle") }}

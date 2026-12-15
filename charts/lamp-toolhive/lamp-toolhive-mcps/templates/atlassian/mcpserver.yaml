@@ -1,41 +1,14 @@
-{{- if .Values.mcp.atlassian.enabled }}
-{{- range $item := .Values.mcp.atlassian.mcps }}
----
-apiVersion: toolhive.stacklok.dev/v1beta1
-kind: MCPServer
-metadata:
-  name: mcp-{{ $item.name }}
+{{- define "lamp-toolhive-mcps.atlassian" -}}
 spec:
-  image: {{ $.Values.mcp.atlassian.image }}
-  transport: stdio
-  groupRef:
-    name: {{ $item.groupRef | default $.Values.mcp.defaults.groupRef }}
-  permissionProfile:
-    type: builtin
-    name: {{ $.Values.mcp.defaults.permissionProfile }}
-  {{- include "lamp-toolhive-mcps.telemetryConfigRef" $ | nindent 2 }}
-  {{- include "lamp-toolhive-mcps.proxySpread" "mcpserver" | nindent 2 }}
-  audit:
-    enabled: true
-  podTemplateSpec:
-    metadata:
-      annotations:
-        {{- include "lamp-toolhive-mcps.podAnnotations" . | nindent 8 }}
+  image: {{ .type.image }}
   env:
     - name: ATLASSIAN_DOMAIN
-      value: {{ $item.domain }}
+      value: {{ .item.domain }}
     - name: ATLASSIAN_EMAIL
-      value: {{ $item.email }}
-    {{- with $item.env }}
-    {{- toYaml . | nindent 4 }}
-    {{- end }}
-  {{- with $item.resources }}
-  resources:
-    {{- toYaml . | nindent 4 }}
-  {{- end }}
+      value: {{ .item.email }}
   secrets:
-    - name: {{ $item.name }}-mcp-secret
+    - name: {{ .item.name }}-mcp-secret
       key: api-token
       targetEnvName: ATLASSIAN_API_TOKEN
-{{- end }}
-{{- end }}
+{{- end -}}
+{{ include "lamp-toolhive-mcps.servers" (dict "root" $ "type" "atlassian") }}

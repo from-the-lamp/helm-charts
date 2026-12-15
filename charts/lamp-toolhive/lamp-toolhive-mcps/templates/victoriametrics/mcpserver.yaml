@@ -1,65 +1,22 @@
-{{- if .Values.mcp.victoriametrics.enabled }}
-{{- range $item := .Values.mcp.victoriametrics.mcps }}
----
-apiVersion: toolhive.stacklok.dev/v1beta1
-kind: MCPServer
-metadata:
-  name: mcp-{{ $item.name }}
+{{- define "lamp-toolhive-mcps.victoriametrics" -}}
 spec:
-  image: {{ $.Values.mcp.victoriametrics.image }}
-  transport: stdio
-  groupRef:
-    name: {{ $item.groupRef | default $.Values.mcp.defaults.groupRef }}
-  permissionProfile:
-    type: builtin
-    name: {{ $.Values.mcp.defaults.permissionProfile }}
-  {{- include "lamp-toolhive-mcps.telemetryConfigRef" $ | nindent 2 }}
-  {{- include "lamp-toolhive-mcps.proxySpread" "mcpserver" | nindent 2 }}
-  audit:
-    enabled: true
-  podTemplateSpec:
-    metadata:
-      annotations:
-        {{- include "lamp-toolhive-mcps.podAnnotations" . | nindent 8 }}
-  {{- with $item.toolConfig }}
-  toolConfigRef:
-    name: {{ $item.name }}-tool-config
-  {{- end }}
+  image: {{ .type.image }}
   env:
     - name: MCP_SERVER_MODE
       value: stdio
     - name: VM_INSTANCE_ENTRYPOINT
-      value: {{ $item.entrypoint }}
+      value: {{ .item.entrypoint }}
     - name: VM_INSTANCE_TYPE
-      value: {{ $item.instanceType | default "cluster" }}
-    {{- if $item.bearerToken }}
+      value: {{ .item.instanceType | default "cluster" }}
+    {{- if .item.bearerToken }}
     - name: VM_INSTANCE_BEARER_TOKEN
-      value: {{ $item.bearerToken | quote }}
+      value: {{ .item.bearerToken | quote }}
     {{- end }}
-    {{- with $item.env }}
-    {{- toYaml . | nindent 4 }}
-    {{- end }}
-  {{- if not $item.bearerToken }}
+  {{- if not .item.bearerToken }}
   secrets:
-    - name: {{ $item.name }}-mcp-secret
+    - name: {{ .item.name }}-mcp-secret
       key: bearer-token
       targetEnvName: VM_INSTANCE_BEARER_TOKEN
   {{- end }}
-  {{- with $item.toolConfig }}
----
-apiVersion: toolhive.stacklok.dev/v1beta1
-kind: MCPToolConfig
-metadata:
-  name: {{ $item.name }}-tool-config
-spec:
-  {{- with .toolsFilter }}
-  toolsFilter:
-    {{- toYaml . | nindent 4 }}
-  {{- end }}
-  {{- with .toolsOverride }}
-  toolsOverride:
-    {{- toYaml . | nindent 4 }}
-  {{- end }}
-  {{- end }}
-{{- end }}
-{{- end }}
+{{- end -}}
+{{ include "lamp-toolhive-mcps.servers" (dict "root" $ "type" "victoriametrics") }}

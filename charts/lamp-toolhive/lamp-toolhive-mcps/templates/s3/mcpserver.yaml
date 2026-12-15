@@ -1,43 +1,19 @@
-{{- if .Values.mcp.s3.enabled }}
-{{- range $item := .Values.mcp.s3.mcps }}
----
-apiVersion: toolhive.stacklok.dev/v1beta1
-kind: MCPServer
-metadata:
-  name: mcp-{{ $item.name }}
+{{- define "lamp-toolhive-mcps.s3" -}}
 spec:
-  image: {{ $.Values.mcp.s3.image }}
-  transport: stdio
-  groupRef:
-    name: {{ $item.groupRef | default $.Values.mcp.defaults.groupRef }}
-  permissionProfile:
-    type: builtin
-    name: {{ $.Values.mcp.defaults.permissionProfile }}
-  {{- include "lamp-toolhive-mcps.telemetryConfigRef" $ | nindent 2 }}
-  {{- include "lamp-toolhive-mcps.proxySpread" "mcpserver" | nindent 2 }}
-  audit:
-    enabled: true
-  podTemplateSpec:
-    metadata:
-      annotations:
-        {{- include "lamp-toolhive-mcps.podAnnotations" . | nindent 8 }}
+  image: {{ .type.image }}
   env:
     - name: S3_ENDPOINT_URL
-      value: {{ $item.endpoint }}
+      value: {{ .item.endpoint }}
     - name: S3_REGION
-      value: {{ $item.region }}
+      value: {{ .item.region }}
     - name: S3_BUCKET
-      value: {{ $item.bucket }}
+      value: {{ .item.bucket }}
   secrets:
-    - name: {{ $item.name }}-access-key-mcp-secret
+    - name: {{ .item.name }}-access-key-mcp-secret
       key: access-key-id
       targetEnvName: AWS_ACCESS_KEY_ID
-    - name: {{ $item.name }}-secret-key-mcp-secret
+    - name: {{ .item.name }}-secret-key-mcp-secret
       key: secret-access-key
       targetEnvName: AWS_SECRET_ACCESS_KEY
-  {{- with $item.resources }}
-  resources:
-    {{- toYaml . | nindent 4 }}
-  {{- end }}
-{{- end }}
-{{- end }}
+{{- end -}}
+{{ include "lamp-toolhive-mcps.servers" (dict "root" $ "type" "s3") }}

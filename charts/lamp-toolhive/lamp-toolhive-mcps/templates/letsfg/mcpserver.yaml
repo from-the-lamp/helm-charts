@@ -1,48 +1,27 @@
-{{- if .Values.mcp.letsfg.enabled }}
-{{- range $item := .Values.mcp.letsfg.mcps }}
----
-apiVersion: toolhive.stacklok.dev/v1beta1
-kind: MCPServer
-metadata:
-  name: mcp-{{ $item.name }}
+{{- define "lamp-toolhive-mcps.letsfg" -}}
 spec:
-  image: {{ $.Values.mcp.letsfg.image }}
-  transport: stdio
-  groupRef:
-    name: {{ $item.groupRef | default $.Values.mcp.defaults.groupRef }}
-  permissionProfile:
-    type: builtin
-    name: {{ $.Values.mcp.defaults.permissionProfile }}
-  {{- include "lamp-toolhive-mcps.telemetryConfigRef" $ | nindent 2 }}
-  {{- include "lamp-toolhive-mcps.proxySpread" "mcpserver" | nindent 2 }}
-  audit:
-    enabled: true
+  image: {{ .type.image }}
   env:
     - name: VAULT_ADDR
-      value: {{ $item.vaultAddr | default "http://vault.vault:8200" }}
+      value: {{ .item.vaultAddr | default "http://vault.vault:8200" }}
     - name: VAULT_K8S_ROLE
-      value: {{ $item.vaultK8sRole | default "letsfg" }}
+      value: {{ .item.vaultK8sRole | default "letsfg" }}
     - name: VAULT_SECRET_PATH
-      value: {{ $item.vaultSecretPath | default "toolhive" }}
-  podTemplateSpec:
-    metadata:
-      annotations:
-        {{- include "lamp-toolhive-mcps.podAnnotations" . | nindent 8 }}
-    spec:
-      containers:
-        - name: mcp
-          livenessProbe:
-            exec:
-              command: ["python3", "/app/healthcheck.py"]
-            initialDelaySeconds: 30
-            periodSeconds: 600
-            timeoutSeconds: 15
-            failureThreshold: 1
-          volumeMounts:
-            - name: tmp
-              mountPath: /tmp
-      volumes:
-        - name: tmp
-          emptyDir: {}
-{{- end }}
-{{- end }}
+      value: {{ .item.vaultSecretPath | default "toolhive" }}
+container:
+  livenessProbe:
+    exec:
+      command: ["python3", "/app/healthcheck.py"]
+    initialDelaySeconds: 30
+    periodSeconds: 600
+    timeoutSeconds: 15
+    failureThreshold: 1
+  volumeMounts:
+    - name: tmp
+      mountPath: /tmp
+pod:
+  volumes:
+    - name: tmp
+      emptyDir: {}
+{{- end -}}
+{{ include "lamp-toolhive-mcps.servers" (dict "root" $ "type" "letsfg") }}

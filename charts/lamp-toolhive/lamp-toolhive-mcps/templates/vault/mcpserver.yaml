@@ -1,94 +1,51 @@
-{{- if .Values.mcp.vault.enabled }}
-{{- range $item := .Values.mcp.vault.mcps }}
----
-apiVersion: toolhive.stacklok.dev/v1beta1
-kind: MCPServer
-metadata:
-  name: mcp-{{ $item.name }}
+{{/*
+VAULT_ADDR/VAULT_TOKEN below are placeholders, not the real credential: the
+vault-proxy sidecar authenticates with this pod's ServiceAccount and rewrites
+the token on every request (use_auto_auth_token = "force" in proxy.hcl
+above), so the upstream image never sees anything but these fixed values.
+SKIP_SETCAP/SKIP_CHOWN silence the proxy entrypoint's `setcap
+cap_ipc_lock=+ep` step, which fails under toolhive's uid 1000 pod with every
+capability dropped - safe to skip because Vault Proxy holds no seal keys and
+does not mlock.
+*/}}
+{{- define "lamp-toolhive-mcps.vault" -}}
 spec:
-  image: {{ $.Values.mcp.vault.image }}
-  transport: stdio
-  serviceAccount: {{ $item.name }}
-  groupRef:
-    name: {{ $item.groupRef | default $.Values.mcp.defaults.groupRef }}
-  permissionProfile:
-    type: builtin
-    name: {{ $.Values.mcp.defaults.permissionProfile }}
-  {{- include "lamp-toolhive-mcps.telemetryConfigRef" $ | nindent 2 }}
-  {{- include "lamp-toolhive-mcps.proxySpread" "mcpserver" | nindent 2 }}
-  audit:
-    enabled: true
-  {{- with $item.toolConfig }}
-  toolConfigRef:
-    name: {{ $item.name }}-tool-config
-  {{- end }}
+  image: {{ .type.image }}
+  serviceAccount: {{ .item.name }}
   env:
-    # The sidecar's listener, not Vault itself. Vault Proxy authenticates with
-    # this pod's ServiceAccount and rewrites the token on every request
-    # (use_auto_auth_token = "force"), so the value below is a placeholder the
-    # upstream image insists on having and never the credential.
     - name: VAULT_ADDR
-      value: http://127.0.0.1:{{ $.Values.mcp.vault.proxy.port }}
+      value: http://127.0.0.1:{{ .type.proxy.port }}
     - name: VAULT_TOKEN
       value: supplied-by-vault-proxy
-    {{- with $item.namespace }}
+    {{- with .item.namespace }}
     - name: VAULT_NAMESPACE
       value: {{ . }}
     {{- end }}
-    {{- with $item.env }}
-    {{- toYaml . | nindent 4 }}
-    {{- end }}
-  podTemplateSpec:
-    metadata:
-      annotations:
-        {{- include "lamp-toolhive-mcps.podAnnotations" . | nindent 8 }}
-    spec:
-      containers:
-        - name: vault-proxy
-          image: {{ $.Values.mcp.vault.proxy.image }}
-          args:
-            - vault
-            - proxy
-            - -config=/etc/vault-proxy/proxy.hcl
-          # The image's entrypoint runs `setcap cap_ipc_lock=+ep` so a Vault
-          # *server* cannot be swapped out, and dies on it here: toolhive runs
-          # the pod as uid 1000 with every capability dropped, so setcap itself
-          # fails and the entrypoint's own fallback never gets a chance. Vault
-          # Proxy holds no seal keys and does not mlock, so both steps are
-          # skipped rather than granting IPC_LOCK.
-          env:
-            - name: SKIP_SETCAP
-              value: "true"
-            - name: SKIP_CHOWN
-              value: "true"
-          volumeMounts:
-            - name: vault-proxy-config
-              mountPath: /etc/vault-proxy
-              readOnly: true
-            - name: vault-proxy-run
-              mountPath: /run/vault-proxy
-      volumes:
-        - name: vault-proxy-config
-          configMap:
-            name: {{ $item.name }}-vault-proxy
-        - name: vault-proxy-run
-          emptyDir:
-            medium: Memory
-  {{- with $item.toolConfig }}
----
-apiVersion: toolhive.stacklok.dev/v1beta1
-kind: MCPToolConfig
-metadata:
-  name: {{ $item.name }}-tool-config
-spec:
-  {{- with .toolsFilter }}
-  toolsFilter:
-    {{- toYaml . | nindent 4 }}
-  {{- end }}
-  {{- with .toolsOverride }}
-  toolsOverride:
-    {{- toYaml . | nindent 4 }}
-  {{- end }}
-  {{- end }}
-{{- end }}
-{{- end }}
+pod:
+  volumes:
+    - name: vault-proxy-config
+      configMap:
+        name: {{ .item.name }}-vault-proxy
+    - name: vault-proxy-run
+      emptyDir:
+        medium: Memory
+sidecars:
+  - name: vault-proxy
+    image: {{ .type.proxy.image }}
+    args:
+      - vault
+      - proxy
+      - -config=/etc/vault-proxy/proxy.hcl
+    env:
+      - name: SKIP_SETCAP
+        value: "true"
+      - name: SKIP_CHOWN
+        value: "true"
+    volumeMounts:
+      - name: vault-proxy-config
+        mountPath: /etc/vault-proxy
+        readOnly: true
+      - name: vault-proxy-run
+        mountPath: /run/vault-proxy
+{{- end -}}
+{{ include "lamp-toolhive-mcps.servers" (dict "root" $ "type" "vault") }}

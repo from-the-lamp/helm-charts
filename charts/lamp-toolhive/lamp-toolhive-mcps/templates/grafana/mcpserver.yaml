@@ -1,70 +1,26 @@
-{{- if .Values.mcp.grafana.enabled }}
-{{- range $item := .Values.mcp.grafana.mcps }}
----
-apiVersion: toolhive.stacklok.dev/v1beta1
-kind: MCPServer
-metadata:
-  name: mcp-{{ $item.name }}
+{{- define "lamp-toolhive-mcps.grafana" -}}
 spec:
-  image: {{ $.Values.mcp.grafana.image }}
-  transport: stdio
+  image: {{ .type.image }}
   args:
     - "-t"
     - "stdio"
-  groupRef:
-    name: {{ $item.groupRef | default $.Values.mcp.defaults.groupRef }}
-  permissionProfile:
-    type: builtin
-    name: {{ $.Values.mcp.defaults.permissionProfile }}
-  {{- include "lamp-toolhive-mcps.telemetryConfigRef" $ | nindent 2 }}
-  {{- include "lamp-toolhive-mcps.proxySpread" "mcpserver" | nindent 2 }}
-  audit:
-    enabled: true
-  {{- with $item.toolConfig }}
-  toolConfigRef:
-    name: {{ $item.name }}-tool-config
-  {{- end }}
   env:
     - name: GRAFANA_URL
-      value: {{ $item.url }}
+      value: {{ .item.url }}
     - name: GRAFANA_SERVICE_ACCOUNT_TOKEN_FILE
       value: /etc/toolhive/grafana/token
-    {{- with $item.env }}
-    {{- toYaml . | nindent 4 }}
-    {{- end }}
-  podTemplateSpec:
-    metadata:
-      annotations:
-        {{- include "lamp-toolhive-mcps.podAnnotations" . | nindent 8 }}
-    spec:
-      containers:
-        - name: mcp
-          volumeMounts:
-            - name: grafana-token
-              mountPath: /etc/toolhive/grafana
-              readOnly: true
-      volumes:
-        - name: grafana-token
-          secret:
-            secretName: {{ $item.name }}-mcp-secret
-            items:
-              - key: token
-                path: token
-  {{- with $item.toolConfig }}
----
-apiVersion: toolhive.stacklok.dev/v1beta1
-kind: MCPToolConfig
-metadata:
-  name: {{ $item.name }}-tool-config
-spec:
-  {{- with .toolsFilter }}
-  toolsFilter:
-    {{- toYaml . | nindent 4 }}
-  {{- end }}
-  {{- with .toolsOverride }}
-  toolsOverride:
-    {{- toYaml . | nindent 4 }}
-  {{- end }}
-  {{- end }}
-{{- end }}
-{{- end }}
+container:
+  volumeMounts:
+    - name: grafana-token
+      mountPath: /etc/toolhive/grafana
+      readOnly: true
+pod:
+  volumes:
+    - name: grafana-token
+      secret:
+        secretName: {{ .item.name }}-mcp-secret
+        items:
+          - key: token
+            path: token
+{{- end -}}
+{{ include "lamp-toolhive-mcps.servers" (dict "root" $ "type" "grafana") }}

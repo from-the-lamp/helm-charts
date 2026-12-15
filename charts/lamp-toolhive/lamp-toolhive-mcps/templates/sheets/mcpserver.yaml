@@ -1,39 +1,9 @@
-{{- if .Values.mcp.sheets.enabled }}
-{{- range $item := .Values.mcp.sheets.mcps }}
-{{- if ne $item.enabled false }}
----
-apiVersion: toolhive.stacklok.dev/v1beta1
-kind: MCPServer
-metadata:
-  name: mcp-{{ $item.name }}
+{{- define "lamp-toolhive-mcps.sheets" -}}
 spec:
-  image: {{ $.Values.mcp.sheets.image }}
-  transport: stdio
-  groupRef:
-    name: {{ $item.groupRef | default $.Values.mcp.defaults.groupRef }}
-  permissionProfile:
-    type: builtin
-    name: {{ $.Values.mcp.defaults.permissionProfile }}
-  {{- include "lamp-toolhive-mcps.telemetryConfigRef" $ | nindent 2 }}
-  {{- include "lamp-toolhive-mcps.proxySpread" "mcpserver" | nindent 2 }}
-  audit:
-    enabled: true
-  podTemplateSpec:
-    metadata:
-      annotations:
-        {{- include "lamp-toolhive-mcps.podAnnotations" . | nindent 8 }}
-  {{- with $item.env }}
-  env:
-    {{- toYaml . | nindent 4 }}
-  {{- end }}
-  {{- with $item.resources }}
-  resources:
-    {{- toYaml . | nindent 4 }}
-  {{- end }}
+  image: {{ .type.image }}
   secrets:
-    - name: {{ $item.name }}-mcp-secret
+    - name: {{ .item.name }}-mcp-secret
       key: credentials-config
       targetEnvName: CREDENTIALS_CONFIG
-{{- end }}
-{{- end }}
-{{- end }}
+{{- end -}}
+{{ include "lamp-toolhive-mcps.servers" (dict "root" $ "type" "sheets") }}

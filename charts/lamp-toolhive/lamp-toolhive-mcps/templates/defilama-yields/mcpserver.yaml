@@ -1,34 +1,13 @@
-{{- if .Values.mcp.defilamaYields.enabled }}
-{{- range $item := .Values.mcp.defilamaYields.mcps }}
----
-apiVersion: toolhive.stacklok.dev/v1beta1
-kind: MCPServer
-metadata:
-  name: mcp-{{ $item.name }}
+{{- define "lamp-toolhive-mcps.defilamaYields" -}}
 spec:
-  image: {{ $.Values.mcp.defilamaYields.image }}
-  transport: stdio
-  groupRef:
-    name: {{ $item.groupRef | default $.Values.mcp.defaults.groupRef }}
-  permissionProfile:
-    type: builtin
-    name: {{ $.Values.mcp.defaults.permissionProfile }}
-  {{- include "lamp-toolhive-mcps.telemetryConfigRef" $ | nindent 2 }}
-  {{- include "lamp-toolhive-mcps.proxySpread" "mcpserver" | nindent 2 }}
-  audit:
-    enabled: true
-  podTemplateSpec:
-    metadata:
-      annotations:
-        {{- include "lamp-toolhive-mcps.podAnnotations" . | nindent 8 }}
-    spec:
-      containers:
-        - name: mcp
-          volumeMounts:
-            - name: tmp
-              mountPath: /tmp
-      volumes:
-        - name: tmp
-          emptyDir: {}
-{{- end }}
-{{- end }}
+  image: {{ .type.image }}
+container:
+  volumeMounts:
+    - name: tmp
+      mountPath: /tmp
+pod:
+  volumes:
+    - name: tmp
+      emptyDir: {}
+{{- end -}}
+{{ include "lamp-toolhive-mcps.servers" (dict "root" $ "type" "defilamaYields") }}
