@@ -1,6 +1,6 @@
 # lamp-toolhive-mcps
 
-![Version: 0.0.85](https://img.shields.io/badge/Version-0.0.85-informational?style=flat-square)
+![Version: 0.0.86](https://img.shields.io/badge/Version-0.0.86-informational?style=flat-square)
 
 ## Values
 

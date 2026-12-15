@@ -35,5 +35,9 @@ spec:
         - name: ociconfig
           secret:
             secretName: {{ $item.name }}-mcp-secret
+  {{- with $item.resources }}
+  resources:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
 {{- end }}
 {{- end }}
