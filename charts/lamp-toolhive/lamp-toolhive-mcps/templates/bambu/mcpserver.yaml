@@ -13,5 +13,13 @@ spec:
     - name: {{ .item.name }}-access-code-mcp-secret
       key: access-code
       targetEnvName: BAMBU_TOKEN
+container:
+  volumeMounts:
+    - name: tmp
+      mountPath: /tmp
+pod:
+  volumes:
+    - name: tmp
+      emptyDir: {}
 {{- end -}}
 {{ include "lamp-toolhive-mcps.servers" (dict "root" $ "type" "bambu") }}
