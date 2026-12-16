@@ -18,3 +18,8 @@ secrets:
   HINDSIGHT_API_LLM_API_KEY:
     key: litellm
     property: hindsight_api_key
+
+bankConfig:
+  enabled: false
+  apiUrl: ""
+  banks: {}

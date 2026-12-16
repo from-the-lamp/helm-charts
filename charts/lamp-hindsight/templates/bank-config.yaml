@@ -1,0 +1,76 @@
+{{- if .Values.bankConfig.enabled }}
+{{- $name := printf "%s-bank-config" .Release.Name -}}
+{{- $apiUrl := .Values.bankConfig.apiUrl | default (printf "http://%s-api:8888" .Release.Name) -}}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ $name }}
+data:
+  {{- range $bank, $updates := .Values.bankConfig.banks }}
+  {{ $bank }}.json: {{ dict "updates" $updates | toJson | quote }}
+  {{- end }}
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ $name }}
+  annotations:
+    argocd.argoproj.io/sync-options: Replace=true,Force=true
+spec:
+  backoffLimit: 3
+  template:
+    metadata:
+      annotations:
+        checksum/banks: {{ .Values.bankConfig.banks | toJson | sha256sum }}
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: bank-config
+          # renovate: datasource=docker depName=curlimages/curl
+          image: curlimages/curl:8.23.0
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+          env:
+            - name: API_URL
+              value: {{ $apiUrl | quote }}
+          volumeMounts:
+            - name: banks
+              mountPath: /banks
+              readOnly: true
+          command: ["/bin/sh", "-euc"]
+          args:
+            - |
+              ready=0
+              for i in $(seq 1 60); do
+                if curl -sf "${API_URL}/health" >/dev/null 2>&1; then
+                  ready=1
+                  break
+                fi
+                echo "waiting for hindsight api at ${API_URL}..."
+                sleep 5
+              done
+              if [ "$ready" != "1" ]; then
+                echo "hindsight api did not become ready"
+                exit 1
+              fi
+
+              for file in /banks/*.json; do
+                bank="$(basename "$file" .json)"
+                echo "applying config overrides to bank ${bank}"
+                code=$(curl -s -o /tmp/response.json -w '%{http_code}' -X PATCH \
+                  "${API_URL}/v1/default/banks/${bank}/config" \
+                  -H 'Content-Type: application/json' \
+                  --data-binary "@${file}")
+                cat /tmp/response.json; echo
+                if [ "$code" != "200" ]; then
+                  echo "unexpected response updating bank ${bank}: $code"
+                  exit 1
+                fi
+              done
+      volumes:
+        - name: banks
+          configMap:
+            name: {{ $name }}
+{{- end }}

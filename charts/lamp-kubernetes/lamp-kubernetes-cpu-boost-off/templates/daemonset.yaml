@@ -1,0 +1,46 @@
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: cpu-boost-off
+  namespace: kube-system
+  labels:
+    app: cpu-boost-off
+spec:
+  selector:
+    matchLabels:
+      app: cpu-boost-off
+  template:
+    metadata:
+      labels:
+        app: cpu-boost-off
+    spec:
+      hostPID: true
+      tolerations:
+        - operator: Exists
+      containers:
+        - name: cpu-boost-off
+          image: {{ .Values.image }}
+          securityContext:
+            privileged: true
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+          command:
+            - sh
+            - -c
+            - |
+              echo "cpufreq boost before: $(cat /host-sys/devices/system/cpu/cpufreq/boost 2>/dev/null || echo 'n/a')"
+              if [ -f /host-sys/devices/system/cpu/cpufreq/boost ]; then
+                echo 0 > /host-sys/devices/system/cpu/cpufreq/boost
+                echo "cpufreq boost after: $(cat /host-sys/devices/system/cpu/cpufreq/boost)"
+              else
+                echo "no /sys/devices/system/cpu/cpufreq/boost knob found"
+              fi
+              sleep infinity
+          volumeMounts:
+            - name: sys
+              mountPath: /host-sys
+              readOnly: false
+      volumes:
+        - name: sys
+          hostPath:
+            path: /sys

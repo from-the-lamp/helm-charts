@@ -1,0 +1,4 @@
+apiVersion: v2
+name: lamp-kubernetes-coredns
+version: 0.0.1
+description: Custom CoreDNS Corefile override for kube-system (static B2 host entry, internal DNS zone)

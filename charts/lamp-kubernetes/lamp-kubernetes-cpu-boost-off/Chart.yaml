@@ -1,0 +1,4 @@
+apiVersion: v2
+name: lamp-kubernetes-cpu-boost-off
+version: 0.0.1
+description: DaemonSet that disables AMD Core Performance Boost (cpufreq/boost=0) on every node to fix k10temp thermal spikes
