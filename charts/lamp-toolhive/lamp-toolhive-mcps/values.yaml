@@ -13,6 +13,11 @@ mcp:
     groupRef: mcp-tools
     permissionProfile: network
 
+  bambu:
+    enabled: false
+    image: ""
+    mcps: []
+
   grafana:
     enabled: false
     image: grafana/mcp-grafana:2.5.0

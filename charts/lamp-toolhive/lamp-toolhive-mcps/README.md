@@ -1,6 +1,6 @@
 # lamp-toolhive-mcps
 
-![Version: 0.0.88](https://img.shields.io/badge/Version-0.0.88-informational?style=flat-square)
+![Version: 0.0.89](https://img.shields.io/badge/Version-0.0.89-informational?style=flat-square)
 
 ## Values
 
@@ -40,6 +40,9 @@
 | mcp.atlassian.mcps[1].name | string | `"jira-from-the-lamp"` |  |
 | mcp.atlassian.mcps[1].token.key | string | `"toolhive"` |  |
 | mcp.atlassian.mcps[1].token.property | string | `"jira_token_from_the_lamp"` |  |
+| mcp.bambu.enabled | bool | `false` |  |
+| mcp.bambu.image | string | `""` |  |
+| mcp.bambu.mcps | list | `[]` |  |
 | mcp.bitbucket.enabled | bool | `false` |  |
 | mcp.bitbucket.image | string | `"registry.gitlab.com/from-the-lamp/infra/docker-images/lamp-bitbucket-mcp:latest"` |  |
 | mcp.bitbucket.mcps | list | `[]` |  |

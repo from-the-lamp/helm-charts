@@ -1,0 +1,17 @@
+{{- define "lamp-toolhive-mcps.bambu" -}}
+spec:
+  image: {{ .type.image }}
+  env:
+    - name: PRINTER_HOST
+      value: {{ .item.printerHost | quote }}
+    - name: BAMBU_MODEL
+      value: {{ .item.model | quote }}
+  secrets:
+    - name: {{ .item.name }}-serial-mcp-secret
+      key: serial
+      targetEnvName: BAMBU_SERIAL
+    - name: {{ .item.name }}-access-code-mcp-secret
+      key: access-code
+      targetEnvName: BAMBU_TOKEN
+{{- end -}}
+{{ include "lamp-toolhive-mcps.servers" (dict "root" $ "type" "bambu") }}
