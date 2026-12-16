@@ -16,6 +16,8 @@ mcp:
   bambu:
     enabled: false
     image: ""
+    rclone:
+      image: rclone/rclone:1.76
     mcps: []
 
   grafana:

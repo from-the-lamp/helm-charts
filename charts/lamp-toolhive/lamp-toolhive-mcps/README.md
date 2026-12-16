@@ -1,6 +1,6 @@
 # lamp-toolhive-mcps
 
-![Version: 0.0.90](https://img.shields.io/badge/Version-0.0.90-informational?style=flat-square)
+![Version: 0.0.91](https://img.shields.io/badge/Version-0.0.91-informational?style=flat-square)
 
 ## Values
 
@@ -43,6 +43,7 @@
 | mcp.bambu.enabled | bool | `false` |  |
 | mcp.bambu.image | string | `""` |  |
 | mcp.bambu.mcps | list | `[]` |  |
+| mcp.bambu.rclone.image | string | `"rclone/rclone:1.76"` |  |
 | mcp.bitbucket.enabled | bool | `false` |  |
 | mcp.bitbucket.image | string | `"registry.gitlab.com/from-the-lamp/infra/docker-images/lamp-bitbucket-mcp:latest"` |  |
 | mcp.bitbucket.mcps | list | `[]` |  |

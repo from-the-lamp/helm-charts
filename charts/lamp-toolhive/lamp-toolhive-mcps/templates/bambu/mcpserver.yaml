@@ -6,6 +6,8 @@ spec:
       value: {{ .item.printerHost | quote }}
     - name: BAMBU_MODEL
       value: {{ .item.model | quote }}
+    - name: HOME
+      value: /tmp
   secrets:
     - name: {{ .item.name }}-serial-mcp-secret
       key: serial
@@ -17,9 +19,77 @@ container:
   volumeMounts:
     - name: tmp
       mountPath: /tmp
+    - name: data
+      mountPath: /data
 pod:
   volumes:
     - name: tmp
       emptyDir: {}
+    - name: data
+      emptyDir: {}
+{{- with .item.s3Sync }}
+sidecars:
+  - name: rclone
+    image: {{ $.type.rclone.image }}
+    command:
+      - /bin/sh
+      - -c
+      - |
+        mkdir -p /data/in
+        while true; do
+          rclone sync "s3:${S3_SYNC_BUCKET}/${S3_SYNC_PREFIX}/in" /data/in \
+            || echo "rclone: pulling ${S3_SYNC_PREFIX}/in failed, retrying in ${S3_SYNC_INTERVAL}s" >&2
+          rclone copy /work "s3:${S3_SYNC_BUCKET}/${S3_SYNC_PREFIX}/out" --include "*.3mf" --include "*.gcode" \
+            || echo "rclone: pushing to ${S3_SYNC_PREFIX}/out failed, retrying in ${S3_SYNC_INTERVAL}s" >&2
+          sleep "${S3_SYNC_INTERVAL}"
+        done
+    env:
+      - name: S3_SYNC_BUCKET
+        value: {{ .bucket | quote }}
+      - name: S3_SYNC_PREFIX
+        value: {{ .prefix | quote }}
+      - name: S3_SYNC_INTERVAL
+        value: {{ .intervalSeconds | default 30 | quote }}
+      - name: RCLONE_CONFIG
+        value: /dev/null
+      - name: RCLONE_CONFIG_S3_TYPE
+        value: s3
+      - name: RCLONE_CONFIG_S3_PROVIDER
+        value: Other
+      - name: RCLONE_CONFIG_S3_ENDPOINT
+        value: {{ .endpoint | quote }}
+      - name: RCLONE_CONFIG_S3_REGION
+        value: {{ .region | quote }}
+      - name: RCLONE_CONFIG_S3_NO_CHECK_BUCKET
+        value: "true"
+      - name: RCLONE_CONFIG_S3_ACCESS_KEY_ID
+        valueFrom:
+          secretKeyRef:
+            name: {{ $.item.name }}-s3-sync-mcp-secret
+            key: access-key-id
+      - name: RCLONE_CONFIG_S3_SECRET_ACCESS_KEY
+        valueFrom:
+          secretKeyRef:
+            name: {{ $.item.name }}-s3-sync-mcp-secret
+            key: secret-access-key
+    securityContext:
+      runAsUser: 1000
+      runAsGroup: 1000
+      runAsNonRoot: true
+      readOnlyRootFilesystem: true
+      allowPrivilegeEscalation: false
+      capabilities:
+        drop: ["ALL"]
+    {{- with .resources }}
+    resources:
+      {{- toYaml . | nindent 6 }}
+    {{- end }}
+    volumeMounts:
+      - name: data
+        mountPath: /data
+      - name: tmp
+        mountPath: /work
+        readOnly: true
+{{- end }}
 {{- end -}}
 {{ include "lamp-toolhive-mcps.servers" (dict "root" $ "type" "bambu") }}

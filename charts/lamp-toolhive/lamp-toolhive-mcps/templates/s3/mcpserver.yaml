@@ -8,6 +8,10 @@ spec:
       value: {{ .item.region }}
     - name: S3_BUCKET
       value: {{ .item.bucket }}
+    {{- with .item.uploadPrefix }}
+    - name: S3_UPLOAD_PREFIX
+      value: {{ . | quote }}
+    {{- end }}
   secrets:
     - name: {{ .item.name }}-access-key-mcp-secret
       key: access-key-id
