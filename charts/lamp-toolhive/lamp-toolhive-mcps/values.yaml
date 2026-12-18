@@ -273,7 +273,7 @@ mcp:
 
   ssh:
     enabled: true
-    image: registry.gitlab.com/from-the-lamp/infra/docker-images/lamp-ssh-mcp:1.0.0
+    image: registry.gitlab.com/from-the-lamp/infra/docker-images/lamp-ssh-mcp:1.0.1
     mcps:
       - name: ssh-oracle-prod-0
         config: |

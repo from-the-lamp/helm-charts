@@ -7,7 +7,7 @@ container:
       mountPath: /mnt/ssh-mcp-input
       readOnly: true
     - name: sshmcphome
-      mountPath: /home/appuser/.config/ssh-mcp
+      mountPath: /home/appuser/.config
 pod:
   volumes:
     - name: sshmcpinput
