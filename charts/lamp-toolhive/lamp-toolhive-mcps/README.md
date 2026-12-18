@@ -1,6 +1,6 @@
 # lamp-toolhive-mcps
 
-![Version: 0.0.92](https://img.shields.io/badge/Version-0.0.92-informational?style=flat-square)
+![Version: 0.0.93](https://img.shields.io/badge/Version-0.0.93-informational?style=flat-square)
 
 ## Values
 
@@ -198,15 +198,15 @@
 | mcp.slack.mcps[0].token.property | string | `"slack_token_cas"` |  |
 | mcp.ssh.enabled | bool | `true` |  |
 | mcp.ssh.image | string | `"registry.gitlab.com/from-the-lamp/infra/docker-images/lamp-ssh-mcp:latest"` |  |
-| mcp.ssh.mcps[0].keyFiles[0].name | string | `"id_ed25519"` |  |
+| mcp.ssh.mcps[0].config | string | `"[[profiles]]\nname = \"ssh-oracle-prod-0\"\nhost = \"CHANGEME\"\nuser = \"mcpview\"\nauth = \"key\"\nkeyRef = \"/mnt/ssh-mcp-input/mcpview_key\"\nrole = \"viewer\"\nreadOnly = true\n"` |  |
+| mcp.ssh.mcps[0].keyFiles[0].name | string | `"mcpview_key"` |  |
 | mcp.ssh.mcps[0].keyFiles[0].property | string | `"ssh_key_oracle_prod_0"` |  |
 | mcp.ssh.mcps[0].name | string | `"ssh-oracle-prod-0"` |  |
-| mcp.ssh.mcps[0].sshConfig | string | `"Host ssh-oracle-prod-0\n  HostName CHANGEME\n  User ubuntu\n  IdentityFile ~/.ssh/id_ed25519\n  StrictHostKeyChecking accept-new\n"` |  |
 | mcp.ssh.mcps[0].vaultKey | string | `"toolhive"` |  |
-| mcp.ssh.mcps[1].keyFiles[0].name | string | `"id_ed25519"` |  |
+| mcp.ssh.mcps[1].config | string | `"[[profiles]]\nname = \"ssh-oracle-prod-1\"\nhost = \"CHANGEME\"\nuser = \"mcpview\"\nauth = \"key\"\nkeyRef = \"/mnt/ssh-mcp-input/mcpview_key\"\nrole = \"viewer\"\nreadOnly = true\n"` |  |
+| mcp.ssh.mcps[1].keyFiles[0].name | string | `"mcpview_key"` |  |
 | mcp.ssh.mcps[1].keyFiles[0].property | string | `"ssh_key_oracle_prod_1"` |  |
 | mcp.ssh.mcps[1].name | string | `"ssh-oracle-prod-1"` |  |
-| mcp.ssh.mcps[1].sshConfig | string | `"Host ssh-oracle-prod-1\n  HostName CHANGEME\n  User ubuntu\n  IdentityFile ~/.ssh/id_ed25519\n  StrictHostKeyChecking accept-new\n"` |  |
 | mcp.ssh.mcps[1].vaultKey | string | `"toolhive"` |  |
 | mcp.talos.enabled | bool | `false` |  |
 | mcp.talos.image | string | `"registry.gitlab.com/from-the-lamp/infra/docker-images/lamp-talos-mcp:latest"` |  |
@@ -237,3 +237,40 @@
 
 | Target | Type | Misconfigurations |
 | --- | --- | --- |
+| templates/aave/mcpremoteproxy.yaml | helm | 0 |
+| templates/alchemy/externalsecret.yaml | helm | 0 |
+| templates/alchemy/mcpserver.yaml | helm | 0 |
+| templates/alphavantage/externalsecret.yaml | helm | 0 |
+| templates/alphavantage/mcpserver.yaml | helm | 0 |
+| templates/atlassian/externalsecret.yaml | helm | 0 |
+| templates/atlassian/mcpserver.yaml | helm | 0 |
+| templates/coingecko/externalsecret.yaml | helm | 0 |
+| templates/coingecko/mcpserver.yaml | helm | 0 |
+| templates/defilama-free-api/mcpserver.yaml | helm | 0 |
+| templates/defilama-yields/mcpserver.yaml | helm | 0 |
+| templates/etherscan/externalsecret.yaml | helm | 0 |
+| templates/etherscan/mcpserver.yaml | helm | 0 |
+| templates/gitlab/externalsecret.yaml | helm | 0 |
+| templates/gitlab/mcpserver.yaml | helm | 0 |
+| templates/googlemaps/externalsecret.yaml | helm | 0 |
+| templates/googlemaps/mcpremoteproxy.yaml | helm | 0 |
+| templates/immich/externalsecret.yaml | helm | 0 |
+| templates/immich/mcpserver.yaml | helm | 0 |
+| templates/kubernetes/externalsecret.yaml | helm | 0 |
+| templates/kubernetes/mcpserver.yaml | helm | 0 |
+| templates/kubernetes/rbac.yaml | helm | 0 |
+| templates/letsfg/mcpserver.yaml | helm | 0 |
+| templates/linkedin/mcpserver.yaml | helm | 0 |
+| templates/oracle/externalsecret.yaml | helm | 0 |
+| templates/oracle/mcpserver.yaml | helm | 0 |
+| templates/s3/externalsecret.yaml | helm | 0 |
+| templates/s3/mcpserver.yaml | helm | 0 |
+| templates/sheets/externalsecret.yaml | helm | 0 |
+| templates/sheets/mcpserver.yaml | helm | 0 |
+| templates/slack/externalsecret.yaml | helm | 0 |
+| templates/slack/mcpserver.yaml | helm | 0 |
+| templates/ssh/configmap.yaml | helm | 0 |
+| templates/ssh/externalsecret.yaml | helm | 0 |
+| templates/ssh/mcpserver.yaml | helm | 0 |
+| templates/thegraph/externalsecret.yaml | helm | 0 |
+| templates/thegraph/mcpserver.yaml | helm | 0 |
