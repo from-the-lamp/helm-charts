@@ -1,6 +1,6 @@
 # lamp-toolhive-mcps
 
-![Version: 0.0.93](https://img.shields.io/badge/Version-0.0.93-informational?style=flat-square)
+![Version: 0.0.94](https://img.shields.io/badge/Version-0.0.94-informational?style=flat-square)
 
 ## Values
 
@@ -197,7 +197,7 @@
 | mcp.slack.mcps[0].token.key | string | `"toolhive"` |  |
 | mcp.slack.mcps[0].token.property | string | `"slack_token_cas"` |  |
 | mcp.ssh.enabled | bool | `true` |  |
-| mcp.ssh.image | string | `"registry.gitlab.com/from-the-lamp/infra/docker-images/lamp-ssh-mcp:latest"` |  |
+| mcp.ssh.image | string | `"registry.gitlab.com/from-the-lamp/infra/docker-images/lamp-ssh-mcp:1.0.0"` |  |
 | mcp.ssh.mcps[0].config | string | `"[[profiles]]\nname = \"ssh-oracle-prod-0\"\nhost = \"CHANGEME\"\nuser = \"mcpview\"\nauth = \"key\"\nkeyRef = \"/mnt/ssh-mcp-input/mcpview_key\"\nrole = \"viewer\"\nreadOnly = true\n"` |  |
 | mcp.ssh.mcps[0].keyFiles[0].name | string | `"mcpview_key"` |  |
 | mcp.ssh.mcps[0].keyFiles[0].property | string | `"ssh_key_oracle_prod_0"` |  |
