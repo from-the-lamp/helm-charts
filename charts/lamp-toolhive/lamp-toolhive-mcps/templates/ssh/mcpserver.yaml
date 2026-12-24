@@ -6,8 +6,8 @@ container:
     - name: sshmcpinput
       mountPath: /mnt/ssh-mcp-input
       readOnly: true
-    - name: sshmcphome
-      mountPath: /home/appuser/.config
+    - name: sshmcpstate
+      mountPath: /state
 pod:
   volumes:
     - name: sshmcpinput
@@ -18,7 +18,7 @@ pod:
               name: {{ .item.name }}-ssh-config
           - secret:
               name: {{ .item.name }}-mcp-secret
-    - name: sshmcphome
+    - name: sshmcpstate
       emptyDir: {}
 {{- end -}}
 {{ include "lamp-toolhive-mcps.servers" (dict "root" $ "type" "ssh") }}

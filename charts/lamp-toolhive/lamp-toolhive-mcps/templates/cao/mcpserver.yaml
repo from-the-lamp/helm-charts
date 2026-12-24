@@ -1,0 +1,51 @@
+{{- if .Values.mcp.cao.enabled }}
+{{- range $item := .Values.mcp.cao.mcps }}
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ $item.name }}-mcp-home
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: {{ $item.homeClaimSize }}
+{{- end }}
+{{- end }}
+
+{{ define "lamp-toolhive-mcps.cao" -}}
+spec:
+  image: {{ .type.image }}
+container:
+  volumeMounts:
+    - name: home
+      mountPath: /home/cao
+    - name: secrets
+      mountPath: /var/run/secrets/cao
+      readOnly: true
+    - name: tmp
+      mountPath: /tmp
+  livenessProbe:
+    exec:
+      command:
+        - curl
+        - -fs
+        - -o
+        - /dev/null
+        - http://127.0.0.1:9889/health
+    initialDelaySeconds: 60
+    periodSeconds: 30
+    failureThreshold: 3
+pod:
+  volumes:
+    - name: home
+      persistentVolumeClaim:
+        claimName: {{ .item.name }}-mcp-home
+    - name: secrets
+      secret:
+        secretName: {{ .item.name }}-mcp-secret
+    - name: tmp
+      emptyDir: {}
+{{- end -}}
+{{ include "lamp-toolhive-mcps.servers" (dict "root" $ "type" "cao") }}

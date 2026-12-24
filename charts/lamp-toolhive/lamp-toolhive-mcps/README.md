@@ -1,6 +1,6 @@
 # lamp-toolhive-mcps
 
-![Version: 0.0.95](https://img.shields.io/badge/Version-0.0.95-informational?style=flat-square)
+![Version: 0.0.97](https://img.shields.io/badge/Version-0.0.97-informational?style=flat-square)
 
 ## Values
 
@@ -47,6 +47,9 @@
 | mcp.bitbucket.enabled | bool | `false` |  |
 | mcp.bitbucket.image | string | `"registry.gitlab.com/from-the-lamp/infra/docker-images/lamp-bitbucket-mcp:latest"` |  |
 | mcp.bitbucket.mcps | list | `[]` |  |
+| mcp.cao.enabled | bool | `false` |  |
+| mcp.cao.image | string | `""` |  |
+| mcp.cao.mcps | list | `[]` |  |
 | mcp.clickhouse.enabled | bool | `false` |  |
 | mcp.clickhouse.image | string | `"us-central1-docker.pkg.dev/database-toolbox/toolbox/toolbox:1.19.0"` |  |
 | mcp.clickhouse.mcps | list | `[]` |  |
@@ -197,7 +200,7 @@
 | mcp.slack.mcps[0].token.key | string | `"toolhive"` |  |
 | mcp.slack.mcps[0].token.property | string | `"slack_token_cas"` |  |
 | mcp.ssh.enabled | bool | `true` |  |
-| mcp.ssh.image | string | `"registry.gitlab.com/from-the-lamp/infra/docker-images/lamp-ssh-mcp:1.0.1"` |  |
+| mcp.ssh.image | string | `"registry.gitlab.com/from-the-lamp/infra/docker-images/lamp-ssh-mcp:1.0.2"` |  |
 | mcp.ssh.mcps[0].config | string | `"[[profiles]]\nname = \"ssh-oracle-prod-0\"\nhost = \"CHANGEME\"\nuser = \"mcpview\"\nauth = \"key\"\nkeyRef = \"/mnt/ssh-mcp-input/mcpview_key\"\nrole = \"viewer\"\nreadOnly = true\n"` |  |
 | mcp.ssh.mcps[0].keyFiles[0].name | string | `"mcpview_key"` |  |
 | mcp.ssh.mcps[0].keyFiles[0].property | string | `"ssh_key_oracle_prod_0"` |  |

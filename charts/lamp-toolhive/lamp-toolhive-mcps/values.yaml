@@ -273,7 +273,7 @@ mcp:
 
   ssh:
     enabled: true
-    image: registry.gitlab.com/from-the-lamp/infra/docker-images/lamp-ssh-mcp:1.0.1
+    image: registry.gitlab.com/from-the-lamp/infra/docker-images/lamp-ssh-mcp:1.0.2
     mcps:
       - name: ssh-oracle-prod-0
         config: |
@@ -418,6 +418,19 @@ mcp:
     enabled: true
     image: ghcr.io/stacklok/dockyard/npx/sentry-mcp-server:0.51.0
     mcps: []
+
+  cao:
+    enabled: false
+    image: ""
+    mcps: []
+      # - name: cao-homelab
+      #   homeClaimSize: 10Gi
+      #   claudeToken:
+      #     key: cao
+      #     property: claude_oauth_token
+      #   codexAuth:
+      #     key: cao
+      #     property: codex_auth_json
 
   linkedin:
     enabled: true
