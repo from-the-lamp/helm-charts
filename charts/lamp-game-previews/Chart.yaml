@@ -1,4 +1,4 @@
 apiVersion: v2
 name: lamp-game-previews
 description: Static preview site for game builds - serves web exports and captured frames that CI uploads to an S3 prefix, one path per game and branch
-version: 0.1.0
+version: 0.1.1
