@@ -1,0 +1,32 @@
+{{- if .Values.mcp.kubernetes.enabled }}
+{{- range $item := .Values.mcp.kubernetes.mcps }}
+{{- if and $item.apiServerProxy (ne $item.enabled false) }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ $item.name }}-kubeconfig
+data:
+  config: |
+    apiVersion: v1
+    kind: Config
+    current-context: api-server-proxy
+    clusters:
+      - cluster:
+          server: {{ $item.apiServerProxy.server }}
+          {{- with $item.apiServerProxy.tlsServerName }}
+          tls-server-name: {{ . }}
+          {{- end }}
+        name: api-server-proxy
+    users:
+      - name: tailscale-auth
+        user:
+          token: unused
+    contexts:
+      - name: api-server-proxy
+        context:
+          cluster: api-server-proxy
+          user: tailscale-auth
+{{- end }}
+{{- end }}
+{{- end }}

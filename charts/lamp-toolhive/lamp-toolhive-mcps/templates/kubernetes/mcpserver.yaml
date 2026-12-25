@@ -1,7 +1,7 @@
 {{- if .Values.mcp.kubernetes.enabled }}
 {{- range $item := .Values.mcp.kubernetes.mcps }}
 {{- if ne $item.enabled false }}
-{{- if or $item.kubeconfig $item.connectGateway }}
+{{- if or $item.kubeconfig $item.connectGateway $item.apiServerProxy }}
 ---
 apiVersion: v1
 kind: ConfigMap
@@ -12,6 +12,9 @@ data:
     kubeconfig = "/etc/toolhive/kubeconfig/config"
     cluster_provider_strategy = "kubeconfig"
     port = "{{ $.Values.mcp.kubernetes.mcpPort }}"
+    {{- if $item.readOnly }}
+    read_only = true
+    {{- end }}
 {{- end }}
 {{- end }}
 {{- end }}
@@ -32,6 +35,10 @@ spec:
     - --config
     - /etc/toolhive/mcp-config/config.toml
   serviceAccount: {{ .item.connectGateway.serviceAccount }}
+  {{- else if .item.apiServerProxy }}
+  args:
+    - --config
+    - /etc/toolhive/mcp-config/config.toml
   {{- else }}
   serviceAccount: {{ .item.serviceAccount }}
   {{- end }}
@@ -72,6 +79,23 @@ pod:
       configMap:
         name: {{ .item.name }}-kubeconfig
         defaultMode: 0755
+    - name: mcp-config
+      configMap:
+        name: {{ .item.name }}-mcp-config
+{{- else if .item.apiServerProxy }}
+container:
+  volumeMounts:
+    - name: kubeconfig
+      mountPath: /etc/toolhive/kubeconfig
+      readOnly: true
+    - name: mcp-config
+      mountPath: /etc/toolhive/mcp-config
+      readOnly: true
+pod:
+  volumes:
+    - name: kubeconfig
+      configMap:
+        name: {{ .item.name }}-kubeconfig
     - name: mcp-config
       configMap:
         name: {{ .item.name }}-mcp-config

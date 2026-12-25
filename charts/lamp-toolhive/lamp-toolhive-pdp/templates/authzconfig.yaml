@@ -1,0 +1,15 @@
+apiVersion: toolhive.stacklok.dev/v1beta1
+kind: MCPAuthzConfig
+metadata:
+  name: {{ .Values.authzConfig.name }}
+spec:
+  type: httpv1
+  config:
+    http:
+      url: http://{{ .Values.name }}.{{ .Release.Namespace }}.svc.cluster.local:8080
+      timeout: {{ .Values.authzConfig.timeoutSeconds }}
+    context:
+      include_args: {{ .Values.authzConfig.includeArgs }}
+      include_operation: true
+    claim_mapping: standard
+    forward_tool_read: true

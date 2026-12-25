@@ -1,0 +1,35 @@
+name: toolhive-pdp
+
+image:
+  name: registry.gitlab.com/from-the-lamp/infra/docker-images/lamp-toolhive-pdp
+  tag: 0.1.0
+  pullPolicy: IfNotPresent
+
+publicUrl: ""
+
+decisionTimeoutSeconds: 110
+maxPending: 5
+
+telegram:
+  chatId: ""
+  token:
+    key: ""
+    property: ""
+
+authzConfig:
+  name: toolhive-pdp-authz
+  timeoutSeconds: 120
+  includeArgs: true
+
+externalSecrets:
+  kind: ClusterSecretStore
+  name: vault
+  refreshInterval: 5m
+  creationPolicy: Owner
+
+resources:
+  requests:
+    cpu: 5m
+    memory: 16Mi
+  limits:
+    memory: 64Mi

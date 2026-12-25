@@ -161,6 +161,10 @@ spec:
   toolConfigRef:
     name: {{ $item.name }}-tool-config
   {{- end }}
+  {{- with $item.authzConfigRef }}
+  authzConfigRef:
+    name: {{ . }}
+  {{- end }}
   {{- with $spec.secrets }}
   secrets:
     {{- toYaml . | nindent 4 }}
