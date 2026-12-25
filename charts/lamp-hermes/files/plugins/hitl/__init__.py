@@ -6,6 +6,7 @@ import math
 import os
 import re
 import sys
+import types
 
 logger = logging.getLogger(__name__)
 
@@ -14,7 +15,9 @@ MAX_WAIT_SECONDS = 300
 MAX_TTL_SECONDS = 3600
 MAX_TEXT_CHARS = 3500
 MAX_ENTRIES = 20
-CONDUIT_INIT = os.path.join("plugins", "conduit_push", "__init__.py")
+CONDUIT_DIR = os.path.join("plugins", "conduit_push")
+CONDUIT_PACKAGE = "hitl_conduit_push"
+CONDUIT_ASK_SECONDS = 10
 CONDUIT_TITLE_CHARS = 80
 CONDUIT_PREVIEW_CHARS = 2000
 CONDUIT_POLL_SECONDS = 1
@@ -42,29 +45,45 @@ def _channels():
     return {name.strip() for name in os.environ.get("HITL_CHANNELS", "telegram,conduit").split(",") if name.strip()}
 
 
+def _conduit_package(home):
+    directory = os.path.join(str(home), CONDUIT_DIR)
+    init = os.path.join(directory, "__init__.py")
+    for name, module in list(sys.modules.items()):
+        if getattr(module, "__file__", None) == init:
+            return name, module
+    if not os.path.isfile(init):
+        raise LookupError(f"conduit_push is not installed in {directory}")
+    package = sys.modules.get(CONDUIT_PACKAGE)
+    if package is None:
+        package = types.ModuleType(CONDUIT_PACKAGE)
+        package.__path__ = [directory]
+        sys.modules[CONDUIT_PACKAGE] = package
+    return CONDUIT_PACKAGE, package
+
+
 def _conduit_ask(text, ttl):
-    name, package = next(
-        (name, module) for name, module in list(sys.modules.items())
-        if (getattr(module, "__file__", None) or "").endswith(CONDUIT_INIT)
-    )
+    from hermes_constants import get_hermes_home
+
+    home = get_hermes_home()
+    name, package = _conduit_package(home)
     present_store = importlib.import_module(f"{name}.present_store")
     client = importlib.import_module(f"{name}.client")
     events = importlib.import_module(f"{name}.events")
     if client.load_state() is None:
         raise RuntimeError("this Hermes profile is not paired with Conduit")
-
-    from hermes_constants import get_hermes_home
-
-    store = present_store.PresentStore(get_hermes_home())
+    profile = getattr(package, "_current_profile", lambda: "default")()
+    profile_name = getattr(package, "_bot_name", lambda: "")()
+    store = present_store.PresentStore(home)
     title = text.splitlines()[0][:CONDUIT_TITLE_CHARS]
     prompt = store.confirm(title, text[:CONDUIT_PREVIEW_CHARS], "Approve", ttl_minutes=math.ceil(ttl / 60))
     try:
         client.enqueue(events.push_event(
-            "phone.changes", identifier=f"present:{prompt['id']}", profile=package._current_profile(),
-            profile_name=package._bot_name(), title=title, body=present_store.first_line(text), mode="alert",
+            "phone.changes", identifier=f"present:{prompt['id']}", profile=profile,
+            profile_name=profile_name, title=title, body=present_store.first_line(text), mode="alert",
         ))
     except Exception:
         logger.exception("hitl: failed to push the Conduit prompt %s", prompt["id"])
+    logger.warning("hitl: Conduit prompt %s shown through %s", prompt["id"], name)
     return store, prompt["id"]
 
 
@@ -154,6 +173,7 @@ async def ask(request):
     entry = {"id": ask_id, "text": text, "chat_id": chat_id, "decision": None,
              "waiting": True, "answered": asyncio.Event()}
     _entries[ask_id] = entry
+    entry["timer"] = asyncio.create_task(_expire(entry, ttl))
     if "telegram" in channels and app is not None and chat_id:
         from telegram import InlineKeyboardButton, InlineKeyboardMarkup
 
@@ -169,13 +189,14 @@ async def ask(request):
             entry["message_id"] = message.message_id
     if "conduit" in channels:
         try:
-            entry["store"], entry["present_id"] = await asyncio.to_thread(_conduit_ask, text, ttl)
+            entry["store"], entry["present_id"] = await asyncio.wait_for(
+                asyncio.to_thread(_conduit_ask, text, ttl), CONDUIT_ASK_SECONDS
+            )
         except Exception:
             logger.exception("hitl: failed to show approval %s in Conduit", ask_id)
     if "message_id" not in entry and "store" not in entry:
-        _entries.pop(ask_id, None)
+        _finish(entry)
         return _response(503, {"error": "no approval channel is available"})
-    entry["timer"] = asyncio.create_task(_expire(entry, ttl))
     if "store" in entry:
         if entry["decision"] is None:
             entry["poll"] = asyncio.create_task(_conduit_poll(entry))
