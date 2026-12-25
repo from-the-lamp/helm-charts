@@ -1,6 +1,6 @@
 # lamp-toolhive-mcps
 
-![Version: 0.0.98](https://img.shields.io/badge/Version-0.0.98-informational?style=flat-square)
+![Version: 0.0.99](https://img.shields.io/badge/Version-0.0.99-informational?style=flat-square)
 
 ## Values
 
@@ -118,7 +118,7 @@
 | mcp.immich.mcps[0].token.key | string | `"toolhive"` |  |
 | mcp.immich.mcps[0].token.property | string | `"immich_api_key"` |  |
 | mcp.jira.enabled | bool | `false` |  |
-| mcp.jira.image | string | `"ghcr.io/sooperset/mcp-atlassian:0.24.8"` |  |
+| mcp.jira.image | string | `"ghcr.io/sooperset/mcp-atlassian:0.24.11"` |  |
 | mcp.jira.mcps | list | `[]` |  |
 | mcp.kafka.enabled | bool | `false` |  |
 | mcp.kafka.image | string | `"ghcr.io/tuannvm/kafka-mcp-server:2.0.2"` |  |

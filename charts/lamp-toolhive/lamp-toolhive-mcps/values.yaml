@@ -83,7 +83,7 @@ mcp:
 
   jira:
     enabled: false
-    image: ghcr.io/sooperset/mcp-atlassian:0.24.8
+    image: ghcr.io/sooperset/mcp-atlassian:0.24.11
     mcps: []
 
   atlassian:

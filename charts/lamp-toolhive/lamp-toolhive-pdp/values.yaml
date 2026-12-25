@@ -2,14 +2,19 @@ name: toolhive-pdp
 
 image:
   name: registry.gitlab.com/from-the-lamp/infra/docker-images/lamp-toolhive-pdp
-  tag: 0.2.0
+  tag: 0.3.0
   pullPolicy: IfNotPresent
 
 decisionTimeoutSeconds: 50
+grantTtlSeconds: 900
 maxPending: 5
 
+rules:
+  default: ask
+  rules: []
+
 hermes:
-  askUrl: ""
+  url: ""
   apiKey:
     key: ""
     property: ""

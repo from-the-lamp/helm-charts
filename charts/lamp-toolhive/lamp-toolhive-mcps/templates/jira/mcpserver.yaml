@@ -9,9 +9,16 @@ spec:
       value: {{ .item.url }}
     - name: JIRA_USERNAME
       value: {{ .item.username }}
+    - name: CONFLUENCE_URL
+      value: {{ .item.url }}/wiki
+    - name: CONFLUENCE_USERNAME
+      value: {{ .item.username }}
   secrets:
     - name: {{ .item.name }}-mcp-secret
       key: api-token
       targetEnvName: JIRA_API_TOKEN
+    - name: {{ .item.name }}-mcp-secret
+      key: api-token
+      targetEnvName: CONFLUENCE_API_TOKEN
 {{- end -}}
 {{ include "lamp-toolhive-mcps.servers" (dict "root" $ "type" "jira") }}
