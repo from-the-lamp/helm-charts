@@ -1,8 +1,8 @@
 apiVersion: v2
 name: lamp-toolhive
-version: 0.0.7
+version: 0.0.8
 
 dependencies:
   - name: toolhive-operator
-    version: 0.77.0
+    version: 0.82.0
     repository: oci://ghcr.io/stacklok/toolhive
