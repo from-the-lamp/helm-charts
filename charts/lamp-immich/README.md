@@ -1,12 +1,12 @@
 # lamp-immich
 
-![Version: 0.1.4](https://img.shields.io/badge/Version-0.1.4-informational?style=flat-square)
+![Version: 0.1.5](https://img.shields.io/badge/Version-0.1.5-informational?style=flat-square)
 
 ## Requirements
 
 | Repository | Name | Version |
 |------------|------|---------|
-| oci://ghcr.io/immich-app/immich-charts | immich | 0.13.4 |
+| oci://ghcr.io/immich-app/immich-charts | immich | 0.14.0 |
 
 ## Values
 
