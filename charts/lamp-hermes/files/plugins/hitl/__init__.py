@@ -1,8 +1,11 @@
 import asyncio
+import importlib
 import json
 import logging
+import math
 import os
 import re
+import sys
 
 logger = logging.getLogger(__name__)
 
@@ -11,6 +14,10 @@ MAX_WAIT_SECONDS = 300
 MAX_TTL_SECONDS = 3600
 MAX_TEXT_CHARS = 3500
 MAX_ENTRIES = 20
+CONDUIT_INIT = os.path.join("plugins", "conduit_push", "__init__.py")
+CONDUIT_TITLE_CHARS = 80
+CONDUIT_PREVIEW_CHARS = 2000
+CONDUIT_POLL_SECONDS = 1
 _ID = re.compile(r"[0-9a-f]{8,32}")
 
 _state = {"app": None}
@@ -31,7 +38,72 @@ def _response(status, payload):
     return RouteResponse(status=status, body=json.dumps(payload), content_type="application/json")
 
 
+def _channels():
+    return {name.strip() for name in os.environ.get("HITL_CHANNELS", "telegram,conduit").split(",") if name.strip()}
+
+
+def _conduit_ask(text, ttl):
+    name, package = next(
+        (name, module) for name, module in list(sys.modules.items())
+        if (getattr(module, "__file__", None) or "").endswith(CONDUIT_INIT)
+    )
+    present_store = importlib.import_module(f"{name}.present_store")
+    client = importlib.import_module(f"{name}.client")
+    events = importlib.import_module(f"{name}.events")
+    if client.load_state() is None:
+        raise RuntimeError("this Hermes profile is not paired with Conduit")
+
+    from hermes_constants import get_hermes_home
+
+    store = present_store.PresentStore(get_hermes_home())
+    title = text.splitlines()[0][:CONDUIT_TITLE_CHARS]
+    prompt = store.confirm(title, text[:CONDUIT_PREVIEW_CHARS], "Approve", ttl_minutes=math.ceil(ttl / 60))
+    try:
+        client.enqueue(events.push_event(
+            "phone.changes", identifier=f"present:{prompt['id']}", profile=package._current_profile(),
+            profile_name=package._bot_name(), title=title, body=present_store.first_line(text), mode="alert",
+        ))
+    except Exception:
+        logger.exception("hitl: failed to push the Conduit prompt %s", prompt["id"])
+    return store, prompt["id"]
+
+
+async def _conduit_poll(entry):
+    while entry["decision"] is None and _entries.get(entry["id"]) is entry:
+        await asyncio.sleep(CONDUIT_POLL_SECONDS)
+        try:
+            prompt = await asyncio.to_thread(entry["store"].get, entry["present_id"])
+        except Exception:
+            logger.exception("hitl: failed to read the Conduit prompt for %s", entry["id"])
+            return
+        status = prompt["status"] if prompt else "cancelled"
+        if status == "waiting":
+            continue
+        if entry["decision"] is not None or status not in ("confirmed", "declined", "edit"):
+            return
+        entry["decision"] = "allow" if status == "confirmed" else "deny"
+        entry["answered"].set()
+        if status != "confirmed":
+            await _mark(entry, "Denied in Conduit")
+        elif entry["waiting"]:
+            await _mark(entry, "Approved in Conduit")
+        else:
+            await _mark(entry, "Approved in Conduit, waiting for the agent to retry")
+        return
+
+
+async def _conduit_withdraw(entry):
+    if "store" not in entry:
+        return
+    try:
+        await asyncio.to_thread(entry["store"].cancel, entry["present_id"])
+    except Exception:
+        logger.exception("hitl: failed to withdraw the Conduit prompt for %s", entry["id"])
+
+
 async def _mark(entry, status):
+    if "message_id" not in entry:
+        return
     try:
         await _state["app"].bot.edit_message_text(
             chat_id=entry["chat_id"], message_id=entry["message_id"], text=f"{entry['text']}\n\n{status}"
@@ -44,6 +116,7 @@ async def _expire(entry, ttl):
     await asyncio.sleep(ttl)
     if _entries.pop(entry["id"], None) is None:
         return
+    await _conduit_withdraw(entry)
     if entry["decision"] == "allow":
         await _mark(entry, "Approved, not used in time")
     elif entry["decision"] is None:
@@ -77,27 +150,37 @@ async def ask(request):
         return _response(400, {"error": "invalid text or duplicate id"})
     if len(_entries) >= MAX_ENTRIES:
         return _response(429, {"error": "too many pending approvals"})
-    app, chat_id = _state["app"], _chat_id()
-    if app is None or not chat_id:
-        return _response(503, {"error": "telegram is not connected or no chat is configured"})
-
-    from telegram import InlineKeyboardButton, InlineKeyboardMarkup
-
+    channels, app, chat_id = _channels(), _state["app"], _chat_id()
     entry = {"id": ask_id, "text": text, "chat_id": chat_id, "decision": None,
              "waiting": True, "answered": asyncio.Event()}
-    keyboard = InlineKeyboardMarkup([[
-        InlineKeyboardButton("Approve", callback_data=f"{PREFIX}:a:{ask_id}"),
-        InlineKeyboardButton("Deny", callback_data=f"{PREFIX}:d:{ask_id}"),
-    ]])
     _entries[ask_id] = entry
-    try:
-        message = await app.bot.send_message(chat_id=chat_id, text=text, reply_markup=keyboard)
-    except Exception:
+    if "telegram" in channels and app is not None and chat_id:
+        from telegram import InlineKeyboardButton, InlineKeyboardMarkup
+
+        keyboard = InlineKeyboardMarkup([[
+            InlineKeyboardButton("Approve", callback_data=f"{PREFIX}:a:{ask_id}"),
+            InlineKeyboardButton("Deny", callback_data=f"{PREFIX}:d:{ask_id}"),
+        ]])
+        try:
+            message = await app.bot.send_message(chat_id=chat_id, text=text, reply_markup=keyboard)
+        except Exception:
+            logger.exception("hitl: failed to send approval message %s", ask_id)
+        else:
+            entry["message_id"] = message.message_id
+    if "conduit" in channels:
+        try:
+            entry["store"], entry["present_id"] = await asyncio.to_thread(_conduit_ask, text, ttl)
+        except Exception:
+            logger.exception("hitl: failed to show approval %s in Conduit", ask_id)
+    if "message_id" not in entry and "store" not in entry:
         _entries.pop(ask_id, None)
-        logger.exception("hitl: failed to send approval message %s", ask_id)
-        return _response(502, {"error": "failed to send the approval message"})
-    entry["message_id"] = message.message_id
+        return _response(503, {"error": "no approval channel is available"})
     entry["timer"] = asyncio.create_task(_expire(entry, ttl))
+    if "store" in entry:
+        if entry["decision"] is None:
+            entry["poll"] = asyncio.create_task(_conduit_poll(entry))
+        else:
+            await _conduit_withdraw(entry)
     try:
         await asyncio.wait_for(entry["answered"].wait(), wait)
     except asyncio.TimeoutError:
@@ -138,6 +221,7 @@ async def tap(press):
         return "Expired"
     entry["decision"] = "allow" if action == "a" else "deny"
     entry["answered"].set()
+    await _conduit_withdraw(entry)
     if action == "d":
         await _mark(entry, "Denied")
         return "Denied"
