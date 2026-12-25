@@ -1,12 +1,13 @@
 # lamp-toolhive
 
-![Version: 0.0.8](https://img.shields.io/badge/Version-0.0.8-informational?style=flat-square)
+![Version: 0.0.9](https://img.shields.io/badge/Version-0.0.9-informational?style=flat-square)
 
 ## Requirements
 
 | Repository | Name | Version |
 |------------|------|---------|
 | oci://ghcr.io/stacklok/toolhive | toolhive-operator | 0.82.0 |
+| oci://ghcr.io/stacklok/toolhive | toolhive-operator-crds | 0.82.0 |
 
 ## Values
 
@@ -21,12 +22,25 @@
 
 | Target | Type | Misconfigurations |
 | --- | --- | --- |
+| charts/toolhive-operator-crds/templates/toolhive.stacklok.dev_embeddingservers.yaml | helm | 0 |
+| charts/toolhive-operator-crds/templates/toolhive.stacklok.dev_mcpauthzconfigs.yaml | helm | 0 |
+| charts/toolhive-operator-crds/templates/toolhive.stacklok.dev_mcpexternalauthconfigs.yaml | helm | 0 |
+| charts/toolhive-operator-crds/templates/toolhive.stacklok.dev_mcpgroups.yaml | helm | 0 |
+| charts/toolhive-operator-crds/templates/toolhive.stacklok.dev_mcpoidcconfigs.yaml | helm | 0 |
+| charts/toolhive-operator-crds/templates/toolhive.stacklok.dev_mcpregistries.yaml | helm | 0 |
+| charts/toolhive-operator-crds/templates/toolhive.stacklok.dev_mcpremoteproxies.yaml | helm | 0 |
+| charts/toolhive-operator-crds/templates/toolhive.stacklok.dev_mcpserverentries.yaml | helm | 0 |
+| charts/toolhive-operator-crds/templates/toolhive.stacklok.dev_mcpservers.yaml | helm | 0 |
+| charts/toolhive-operator-crds/templates/toolhive.stacklok.dev_mcptelemetryconfigs.yaml | helm | 0 |
+| charts/toolhive-operator-crds/templates/toolhive.stacklok.dev_mcptoolconfigs.yaml | helm | 0 |
+| charts/toolhive-operator-crds/templates/toolhive.stacklok.dev_mcpwebhookconfigs.yaml | helm | 0 |
+| charts/toolhive-operator-crds/templates/toolhive.stacklok.dev_virtualmcpcompositetooldefinitions.yaml | helm | 0 |
+| charts/toolhive-operator-crds/templates/toolhive.stacklok.dev_virtualmcpservers.yaml | helm | 0 |
 | charts/toolhive-operator/templates/clusterrole/role.yaml | helm | 5 |
 | charts/toolhive-operator/templates/clusterrole/rolebinding.yaml | helm | 0 |
 | charts/toolhive-operator/templates/deployment.yaml | helm | 3 |
 | charts/toolhive-operator/templates/leader-election-role.yaml | helm | 1 |
 | charts/toolhive-operator/templates/serviceaccount.yaml | helm | 0 |
-| templates/crds.yaml | kubernetes | 0 |
 
 ## charts/toolhive-operator/templates/clusterrole/role.yaml
 

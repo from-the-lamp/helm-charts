@@ -1,8 +1,12 @@
 apiVersion: v2
 name: lamp-toolhive
-version: 0.0.8
+version: 0.0.9
 
 dependencies:
   - name: toolhive-operator
+    version: 0.82.0
+    repository: oci://ghcr.io/stacklok/toolhive
+
+  - name: toolhive-operator-crds
     version: 0.82.0
     repository: oci://ghcr.io/stacklok/toolhive
