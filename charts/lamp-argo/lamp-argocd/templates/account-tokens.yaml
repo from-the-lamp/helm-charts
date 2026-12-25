@@ -1,0 +1,20 @@
+{{- range $account := .Values.accountTokens.accounts }}
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: argocd-account-{{ $account.name }}-tokens
+spec:
+  refreshInterval: "{{ $.Values.accountTokens.refreshInterval }}"
+  secretStoreRef:
+    kind: "{{ $.Values.externalSecrets.kind }}"
+    name: "{{ include "argocd.secretStoreName" $ }}"
+  target:
+    name: argocd-secret
+    creationPolicy: Merge
+  data:
+  - secretKey: accounts.{{ $account.name }}.tokens
+    remoteRef:
+      key: {{ $account.key }}
+      property: {{ $account.property }}
+{{- end }}

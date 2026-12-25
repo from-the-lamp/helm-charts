@@ -27,6 +27,10 @@ repositories: []
 
 githubApps: []
 
+accountTokens:
+  refreshInterval: 1m
+  accounts: []
+
 externalSecrets:
   kind: ClusterSecretStore
   name: ""

@@ -1,17 +1,19 @@
 # lamp-argocd
 
-![Version: 0.0.7](https://img.shields.io/badge/Version-0.0.7-informational?style=flat-square)
+![Version: 0.0.8](https://img.shields.io/badge/Version-0.0.8-informational?style=flat-square)
 
 ## Requirements
 
 | Repository | Name | Version |
 |------------|------|---------|
-| oci://ghcr.io/argoproj/argo-helm | argo-cd | 10.11.7 |
+| oci://ghcr.io/argoproj/argo-helm | argo-cd | 10.20.4 |
 
 ## Values
 
 | Key | Type | Default | Description |
 |-----|------|---------|-------------|
+| accountTokens.accounts | list | `[]` |  |
+| accountTokens.refreshInterval | string | `"1m"` |  |
 | argo-cd.applicationSet.metrics.enabled | bool | `true` |  |
 | argo-cd.applicationSet.metrics.serviceMonitor.enabled | bool | `true` |  |
 | argo-cd.configs.cm."admin.enabled" | bool | `false` |  |
@@ -55,17 +57,8 @@
 | sso.oauthClientSecret.property | string | `"oauth-client-secret"` |  |
 | sso.secretName | string | `"argocd-sso"` |  |
 # Trivy scan - Helm Chart
-```
 
-Report Summary
+## Report Summary
 
-┌────────┬──────┬───────────────────┐
-│ Target │ Type │ Misconfigurations │
-├────────┼──────┼───────────────────┤
-│   -    │  -   │         -         │
-└────────┴──────┴───────────────────┘
-Legend:
-- '-': Not scanned
-- '0': Clean (no security findings detected)
-
-```
+| Target | Type | Misconfigurations |
+| --- | --- | --- |
