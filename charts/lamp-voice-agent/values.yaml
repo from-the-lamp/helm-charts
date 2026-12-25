@@ -56,8 +56,8 @@ voiceAgent:
   systemPrompt: ""
   greetingInstructions: ""
   mcpServerUrl: ""
-  mcpTokenUrl: ""
-  mcpClientId: ""
+  mcpTokenAudience: ""
+  mcpTokenExpirationSeconds: 3600
 
 externalSecrets:
   kind: ClusterSecretStore
@@ -66,8 +66,6 @@ externalSecrets:
   creationPolicy: Orphan
   livekitKey: platform/livekit
   litellmKey: platform/litellm
-  mcpClientSecretKey: platform/toolhive
-  mcpClientSecretProperty: voice-agent.client-secret
 
 resources:
   requests:

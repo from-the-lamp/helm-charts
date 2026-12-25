@@ -1,0 +1,106 @@
+{{- if .Values.toolhiveProxy.enabled }}
+{{- $proxy := .Values.toolhiveProxy }}
+{{- $upstreamHost := required "toolhiveProxy.upstream.host is required when toolhiveProxy.enabled" $proxy.upstream.host }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Release.Name }}-toolhive-proxy
+  labels:
+    {{- include "hermes.labels" . | nindent 4 }}
+data:
+  envoy.yaml: |
+    node:
+      id: {{ .Release.Name }}-toolhive-proxy
+      cluster: {{ .Release.Name }}
+    static_resources:
+      listeners:
+        - name: toolhive
+          address:
+            socket_address:
+              address: 127.0.0.1
+              port_value: {{ $proxy.port }}
+          filter_chains:
+            - filters:
+                - name: envoy.filters.network.http_connection_manager
+                  typed_config:
+                    "@type": type.googleapis.com/envoy.extensions.filters.network.http_connection_manager.v3.HttpConnectionManager
+                    stat_prefix: toolhive
+                    stream_idle_timeout: 0s
+                    route_config:
+                      name: toolhive
+                      virtual_hosts:
+                        - name: toolhive
+                          domains: ["*"]
+                          routes:
+                            - match:
+                                prefix: /
+                              route:
+                                cluster: toolhive
+                                timeout: 0s
+                                host_rewrite_literal: {{ printf "%s:%v" $upstreamHost $proxy.upstream.port | quote }}
+                    http_filters:
+                      - name: envoy.filters.http.credential_injector
+                        typed_config:
+                          "@type": type.googleapis.com/envoy.extensions.filters.http.credential_injector.v3.CredentialInjector
+                          overwrite: true
+                          credential:
+                            name: envoy.http.injected_credentials.generic
+                            typed_config:
+                              "@type": type.googleapis.com/envoy.extensions.http.injected_credentials.generic.v3.Generic
+                              header: Authorization
+                              header_value_prefix: "Bearer "
+                              credential:
+                                name: toolhive-token
+                                sds_config:
+                                  path_config_source:
+                                    path: /etc/envoy/sds.yaml
+                      - name: envoy.filters.http.router
+                        typed_config:
+                          "@type": type.googleapis.com/envoy.extensions.filters.http.router.v3.Router
+        - name: health
+          address:
+            socket_address:
+              address: 0.0.0.0
+              port_value: {{ $proxy.healthPort }}
+          filter_chains:
+            - filters:
+                - name: envoy.filters.network.http_connection_manager
+                  typed_config:
+                    "@type": type.googleapis.com/envoy.extensions.filters.network.http_connection_manager.v3.HttpConnectionManager
+                    stat_prefix: health
+                    route_config:
+                      name: health
+                      virtual_hosts:
+                        - name: health
+                          domains: ["*"]
+                          routes:
+                            - match:
+                                path: /ready
+                              direct_response:
+                                status: 200
+                    http_filters:
+                      - name: envoy.filters.http.router
+                        typed_config:
+                          "@type": type.googleapis.com/envoy.extensions.filters.http.router.v3.Router
+      clusters:
+        - name: toolhive
+          type: STRICT_DNS
+          connect_timeout: 5s
+          dns_lookup_family: V4_ONLY
+          load_assignment:
+            cluster_name: toolhive
+            endpoints:
+              - lb_endpoints:
+                  - endpoint:
+                      address:
+                        socket_address:
+                          address: {{ $upstreamHost | quote }}
+                          port_value: {{ $proxy.upstream.port }}
+  sds.yaml: |
+    resources:
+      - "@type": type.googleapis.com/envoy.extensions.transport_sockets.tls.v3.Secret
+        name: toolhive-token
+        generic_secret:
+          secret:
+            filename: /var/run/secrets/toolhive/token
+{{- end }}

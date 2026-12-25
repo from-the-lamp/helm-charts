@@ -31,95 +31,38 @@ spec:
       {{- end }}
       securityContext:
         {{- toYaml .Values.podSecurityContext | nindent 8 }}
-      {{- if or .Values.seedDotenv.enabled .Values.skillsSync.enabled }}
+      {{- if .Values.toolhiveProxy.enabled }}
       initContainers:
-        {{- if .Values.skillsSync.enabled }}
-        - name: sync-skills
-          image: "{{ .Values.image.name }}{{ if hasPrefix "sha256:" .Values.image.tag }}@{{ else }}:{{ end }}{{ .Values.image.tag }}"
-          imagePullPolicy: {{ .Values.image.pullPolicy }}
-          command:
-            - sh
+        - name: toolhive-proxy
+          image: "{{ .Values.toolhiveProxy.image.name }}:{{ .Values.toolhiveProxy.image.tag }}"
+          imagePullPolicy: {{ .Values.toolhiveProxy.image.pullPolicy }}
+          restartPolicy: Always
+          args:
             - -c
-            - |
-              set -eu
-              dest="{{ .Values.hermes.home }}/skills/{{ .Values.skillsSync.subdir }}"
-              token_file="/etc/hermes/creds/gitlab/from-the-lamp.env"
-              repo_url="{{ .Values.skillsSync.repo }}"
-              # Credential helper reads the token straight from the mounted secret
-              # file at git-invocation time instead of embedding it in the remote
-              # URL, so the token never sits in .git/config in plaintext (that
-              # leaked once already via an incautious `git remote -v`) - and
-              # .git now survives (see below) so Hermes itself can pull/commit/
-              # push skill edits.
-              cred_helper='!f() { echo username=oauth2; echo password="$(cat "'"$token_file"'" 2>/dev/null)"; }; f'
-              # This init container runs as root, but $dest ends up owned by
-              # the hermes uid/gid after the chown below - without this, git's
-              # dubious-ownership check rejects every `-C "$dest"` call on the
-              # next restart with "fatal: not in a git directory".
-              git config --global --add safe.directory "$dest"
-              mkdir -p "$(dirname "$dest")"
-              if [ -d "$dest/.git" ]; then
-                git -C "$dest" config credential.helper "$cred_helper"
-                git -C "$dest" config user.name "Hermes"
-                git -C "$dest" config user.email "hermes@djinn-home"
-                # Only fast-forward: never clobber commits Hermes made itself but
-                # hasn't pushed yet, or edits it's mid-way through.
-                if git -C "$dest" diff --quiet && git -C "$dest" diff --cached --quiet; then
-                  git -c credential.helper="$cred_helper" -C "$dest" fetch origin "{{ .Values.skillsSync.ref }}"
-                  git -C "$dest" merge --ff-only "origin/{{ .Values.skillsSync.ref }}" || true
-                fi
-              else
-                rm -rf "$dest"
-                git -c credential.helper="$cred_helper" clone --branch "{{ .Values.skillsSync.ref }}" "$repo_url" "$dest"
-                git -C "$dest" config credential.helper "$cred_helper"
-                git -C "$dest" config user.name "Hermes"
-                git -C "$dest" config user.email "hermes@djinn-home"
-              fi
-              chown -R {{ .Values.hermes.uid }}:{{ .Values.hermes.gid }} "$dest"
+            - /etc/envoy/envoy.yaml
+            - --disable-hot-restart
+            - --log-level
+            - {{ .Values.toolhiveProxy.logLevel }}
+          ports:
+            - name: proxy-health
+              containerPort: {{ .Values.toolhiveProxy.healthPort }}
+          startupProbe:
+            httpGet:
+              path: /ready
+              port: proxy-health
+            periodSeconds: 1
+            failureThreshold: 30
           volumeMounts:
-            - name: data
-              mountPath: {{ .Values.hermes.home }}
-              subPath: {{ .Values.persistence.subPath }}
-            - name: secret-files
-              mountPath: /etc/hermes/creds/gitlab/from-the-lamp.env
-              subPath: gitlab-from-the-lamp.env
+            - name: toolhive-proxy-config
+              mountPath: /etc/envoy
               readOnly: true
-        {{- end }}
-        {{- if .Values.seedDotenv.enabled }}
-        - name: seed-dotenv
-          image: "{{ .Values.image.name }}{{ if hasPrefix "sha256:" .Values.image.tag }}@{{ else }}:{{ end }}{{ .Values.image.tag }}"
-          imagePullPolicy: {{ .Values.image.pullPolicy }}
-          command:
-            - sh
-            - -c
-            - |
-              set -eu
-              env_file={{ .Values.hermes.home }}/.env
-              tmp="$env_file.seed.tmp"
-              touch "$env_file"
-              for f in /run/hermes-env/*; do
-                [ -f "$f" ] || continue
-                key=$(basename "$f")
-                case "$key" in
-                  *_KEY|*_TOKEN) : ;;
-                  *) continue ;;
-                esac
-                val=$(cat "$f")
-                [ -n "$val" ] || continue
-                grep -v "^$key=" "$env_file" > "$tmp" 2>/dev/null || true
-                printf '%s=%s\n' "$key" "$val" >> "$tmp"
-                mv "$tmp" "$env_file"
-              done
-              chown {{ .Values.hermes.uid }}:{{ .Values.hermes.gid }} "$env_file" || true
-              chmod 600 "$env_file"
-          volumeMounts:
-            - name: data
-              mountPath: {{ .Values.hermes.home }}
-              subPath: {{ .Values.persistence.subPath }}
-            - name: env-secret
-              mountPath: /run/hermes-env
+            - name: toolhive-token
+              mountPath: /var/run/secrets/toolhive
               readOnly: true
-        {{- end }}
+          resources:
+            {{- toYaml .Values.toolhiveProxy.resources | nindent 12 }}
+          securityContext:
+            {{- toYaml .Values.toolhiveProxy.securityContext | nindent 12 }}
       {{- end }}
       containers:
         - name: hermes
@@ -168,15 +111,22 @@ spec:
         - name: config
           configMap:
             name: {{ .Release.Name }}-config
-        {{- if .Values.seedDotenv.enabled }}
-        - name: env-secret
-          secret:
-            secretName: {{ .Release.Name }}-env
-        {{- end }}
         {{- if .Values.secretFiles }}
         - name: secret-files
           secret:
             secretName: {{ .Release.Name }}-files
+        {{- end }}
+        {{- if .Values.toolhiveProxy.enabled }}
+        - name: toolhive-proxy-config
+          configMap:
+            name: {{ .Release.Name }}-toolhive-proxy
+        - name: toolhive-token
+          projected:
+            sources:
+              - serviceAccountToken:
+                  path: token
+                  audience: {{ required "toolhiveProxy.audience is required when toolhiveProxy.enabled" .Values.toolhiveProxy.audience | quote }}
+                  expirationSeconds: {{ .Values.toolhiveProxy.expirationSeconds }}
         {{- end }}
       {{- with .Values.nodeSelector }}
       nodeSelector:

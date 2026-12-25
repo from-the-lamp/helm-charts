@@ -101,10 +101,10 @@ spec:
             {{- end }}
             - name: MCP_SERVER_URL
               value: {{ .Values.voiceAgent.mcpServerUrl | quote }}
-            - name: MCP_TOKEN_URL
-              value: {{ .Values.voiceAgent.mcpTokenUrl | quote }}
-            - name: MCP_CLIENT_ID
-              value: {{ .Values.voiceAgent.mcpClientId | quote }}
+            {{- if .Values.voiceAgent.mcpServerUrl }}
+            - name: MCP_TOKEN_FILE
+              value: /var/run/secrets/mcp/token
+            {{- end }}
           {{- if .Values.livenessProbe.enabled }}
           livenessProbe:
             {{- omit .Values.livenessProbe "enabled" | toYaml | nindent 12 }}
@@ -117,17 +117,35 @@ spec:
             {{- toYaml .Values.resources | nindent 12 }}
           securityContext:
             {{- toYaml .Values.securityContext | nindent 12 }}
-          {{- if or .Values.voiceAgent.ttsReplacements .Values.voiceAgent.ttsStressOverrides }}
+          {{- if or .Values.voiceAgent.ttsReplacements .Values.voiceAgent.ttsStressOverrides .Values.voiceAgent.mcpServerUrl }}
           volumeMounts:
+            {{- if or .Values.voiceAgent.ttsReplacements .Values.voiceAgent.ttsStressOverrides }}
             - name: tts-replacements
               mountPath: /etc/voice-agent
               readOnly: true
+            {{- end }}
+            {{- if .Values.voiceAgent.mcpServerUrl }}
+            - name: mcp-token
+              mountPath: /var/run/secrets/mcp
+              readOnly: true
+            {{- end }}
           {{- end }}
-      {{- if or .Values.voiceAgent.ttsReplacements .Values.voiceAgent.ttsStressOverrides }}
+      {{- if or .Values.voiceAgent.ttsReplacements .Values.voiceAgent.ttsStressOverrides .Values.voiceAgent.mcpServerUrl }}
       volumes:
+        {{- if or .Values.voiceAgent.ttsReplacements .Values.voiceAgent.ttsStressOverrides }}
         - name: tts-replacements
           configMap:
             name: {{ include "voice-agent.fullname" . }}-tts-replacements
+        {{- end }}
+        {{- if .Values.voiceAgent.mcpServerUrl }}
+        - name: mcp-token
+          projected:
+            sources:
+              - serviceAccountToken:
+                  path: token
+                  audience: {{ required "voiceAgent.mcpTokenAudience is required when mcpServerUrl is set" .Values.voiceAgent.mcpTokenAudience | quote }}
+                  expirationSeconds: {{ .Values.voiceAgent.mcpTokenExpirationSeconds }}
+        {{- end }}
       {{- end }}
       {{- with .Values.nodeSelector }}
       nodeSelector:
