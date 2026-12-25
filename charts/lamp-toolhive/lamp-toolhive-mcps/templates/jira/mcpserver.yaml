@@ -18,7 +18,7 @@ spec:
       key: api-token
       targetEnvName: JIRA_API_TOKEN
     - name: {{ .item.name }}-mcp-secret
-      key: api-token
+      key: confluence-api-token
       targetEnvName: CONFLUENCE_API_TOKEN
 {{- end -}}
 {{ include "lamp-toolhive-mcps.servers" (dict "root" $ "type" "jira") }}
