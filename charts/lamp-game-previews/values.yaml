@@ -1,0 +1,38 @@
+replicaCount: 1
+
+image:
+  repository: rclone/rclone
+  pullPolicy: IfNotPresent
+  # renovate: datasource=docker depName=rclone/rclone
+  tag: "1.76"
+
+fullnameOverride: ""
+
+service:
+  type: ClusterIP
+  port: 8080
+
+resources:
+  requests:
+    cpu: 20m
+    memory: 64Mi
+  limits:
+    memory: 256Mi
+
+storage:
+  region: ""
+  endpoint: ""
+  bucket: ""
+  path: games/previews
+  dirCacheTime: 30s
+  accessKey:
+    path: ""
+    key: ""
+  secretKey:
+    path: ""
+    key: ""
+
+externalSecrets:
+  kind: ClusterSecretStore
+  name: vault
+  refreshInterval: 1h

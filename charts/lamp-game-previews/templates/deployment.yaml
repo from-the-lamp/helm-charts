@@ -1,0 +1,82 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "lamp-game-previews.fullname" . }}
+  annotations:
+    reloader.stakater.com/auto: "true"
+  labels:
+    {{- include "lamp-game-previews.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      {{- include "lamp-game-previews.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "lamp-game-previews.selectorLabels" . | nindent 8 }}
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: {{ .Chart.Name }}
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          args:
+            - serve
+            - http
+            - "default:{{ required "storage.bucket must be set" .Values.storage.bucket }}/{{ .Values.storage.path }}"
+            - --addr=:8080
+            - --read-only
+            - --dir-cache-time={{ .Values.storage.dirCacheTime }}
+          env:
+            - name: HOME
+              value: /tmp
+            - name: RCLONE_CONFIG
+              value: /tmp/rclone.conf
+            - name: RCLONE_CACHE_DIR
+              value: /tmp/cache
+            - name: RCLONE_CONFIG_DEFAULT_TYPE
+              value: s3
+            - name: RCLONE_S3_PROVIDER
+              value: {{ if .Values.storage.endpoint }}Other{{ else }}AWS{{ end }}
+            - name: RCLONE_S3_NO_CHECK_BUCKET
+              value: "true"
+            - name: RCLONE_S3_REGION
+              value: {{ .Values.storage.region | quote }}
+            {{- with .Values.storage.endpoint }}
+            - name: RCLONE_S3_ENDPOINT
+              value: {{ . | quote }}
+            {{- end }}
+          envFrom:
+            - secretRef:
+                name: {{ include "lamp-game-previews.fullname" . }}-storage
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+          livenessProbe:
+            tcpSocket:
+              port: http
+          readinessProbe:
+            tcpSocket:
+              port: http
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          {{- with .Values.resources }}
+          resources:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir: {}
