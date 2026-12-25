@@ -80,6 +80,11 @@ spec:
             - name: data
               mountPath: {{ .Values.hermes.home }}
               subPath: {{ .Values.persistence.subPath }}
+            {{- if .Values.hitl.enabled }}
+            - name: plugin-hitl
+              mountPath: {{ .Values.hermes.home }}/plugins/hitl
+              readOnly: true
+            {{- end }}
             {{- range $file, $ref := .Values.secretFiles }}
             {{- if not $ref.mountPath }}{{ fail (printf "lamp-hermes: secretFiles.%s needs .mountPath" $file) }}{{ end }}
             - name: secret-files
@@ -111,6 +116,11 @@ spec:
         - name: config
           configMap:
             name: {{ .Release.Name }}-config
+        {{- if .Values.hitl.enabled }}
+        - name: plugin-hitl
+          configMap:
+            name: {{ .Release.Name }}-plugin-hitl
+        {{- end }}
         {{- if .Values.secretFiles }}
         - name: secret-files
           secret:

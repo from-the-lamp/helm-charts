@@ -1,6 +1,6 @@
 # lamp-hermes
 
-![Version: 0.0.9](https://img.shields.io/badge/Version-0.0.9-informational?style=flat-square)
+![Version: 0.0.10](https://img.shields.io/badge/Version-0.0.10-informational?style=flat-square)
 
 ## Values
 
@@ -67,6 +67,9 @@
 | hermes.gid | int | `10000` |  |
 | hermes.home | string | `"/opt/data"` |  |
 | hermes.uid | int | `10000` |  |
+| hitl.apiPort | int | `8642` |  |
+| hitl.chatId | string | `""` |  |
+| hitl.enabled | bool | `false` |  |
 | image.name | string | `"registry.gitlab.com/from-the-lamp/infra/docker-images/lamp-hermes"` |  |
 | image.pullPolicy | string | `"Always"` |  |
 | image.tag | string | `"latest"` |  |
@@ -405,7 +408,7 @@ statefulset lamp-hermes in default namespace should set metadata.namespace to a 
 4: metadata:
 5:   name: lamp-hermes
 6:   labels:
-7:     helm.sh/chart: lamp-hermes-0.0.9
+7:     helm.sh/chart: lamp-hermes-0.0.10
 8:     app.kubernetes.io/name: lamp-hermes
 9:     app.kubernetes.io/instance: lamp-hermes
 10:     app.kubernetes.io/managed-by: Helm

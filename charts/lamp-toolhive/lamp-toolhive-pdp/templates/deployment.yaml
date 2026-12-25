@@ -30,24 +30,20 @@ spec:
           image: "{{ .Values.image.name }}:{{ .Values.image.tag }}"
           imagePullPolicy: {{ .Values.image.pullPolicy }}
           env:
-            - name: PUBLIC_URL
-              value: {{ required "publicUrl is required" .Values.publicUrl | quote }}
+            - name: HERMES_ASK_URL
+              value: {{ required "hermes.askUrl is required" .Values.hermes.askUrl | quote }}
             - name: DECISION_TIMEOUT_SECONDS
               value: {{ .Values.decisionTimeoutSeconds | quote }}
             - name: MAX_PENDING
               value: {{ .Values.maxPending | quote }}
-            - name: TELEGRAM_CHAT_ID
-              value: {{ required "telegram.chatId is required" .Values.telegram.chatId | quote }}
-            - name: TELEGRAM_BOT_TOKEN
+            - name: HERMES_API_KEY
               valueFrom:
                 secretKeyRef:
                   name: {{ .Values.name }}
-                  key: telegram_bot_token
+                  key: hermes_api_key
           ports:
             - name: decision
               containerPort: 8080
-            - name: approval
-              containerPort: 8081
           readinessProbe:
             httpGet:
               path: /healthz

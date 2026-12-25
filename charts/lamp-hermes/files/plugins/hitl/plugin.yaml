@@ -1,0 +1,3 @@
+name: hitl
+version: 0.1.0
+description: "Human approval over Telegram buttons for external callers, served on the API server."

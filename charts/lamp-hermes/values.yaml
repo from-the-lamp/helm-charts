@@ -202,6 +202,11 @@ startupProbe:
   timeoutSeconds: 3
   failureThreshold: 30
 
+hitl:
+  enabled: false
+  chatId: ""
+  apiPort: 8642
+
 secrets: {}
 
 secretFiles: {}

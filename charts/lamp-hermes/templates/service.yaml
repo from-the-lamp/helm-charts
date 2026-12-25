@@ -16,6 +16,12 @@ spec:
       targetPort: {{ .Values.service.targetPort }}
       protocol: TCP
       name: {{ .Values.service.portName }}
+    {{- if .Values.hitl.enabled }}
+    - port: {{ .Values.hitl.apiPort }}
+      targetPort: {{ .Values.hitl.apiPort }}
+      protocol: TCP
+      name: api
+    {{- end }}
   selector:
     {{- include "hermes.selectorLabels" . | nindent 4 }}
 {{- end }}

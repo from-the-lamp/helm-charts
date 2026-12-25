@@ -1,4 +1,4 @@
 apiVersion: v2
 name: lamp-toolhive-pdp
-description: Human-in-the-loop policy decision point for ToolHive httpv1 authorization - holds a tool call until a person approves or denies it from a Telegram link
-version: 0.1.0
+description: Human-in-the-loop policy decision point for ToolHive httpv1 authorization - holds a tool call until a person approves or denies it through the Hermes hitl plugin
+version: 0.2.0

@@ -2,23 +2,21 @@ name: toolhive-pdp
 
 image:
   name: registry.gitlab.com/from-the-lamp/infra/docker-images/lamp-toolhive-pdp
-  tag: 0.1.0
+  tag: 0.2.0
   pullPolicy: IfNotPresent
 
-publicUrl: ""
-
-decisionTimeoutSeconds: 110
+decisionTimeoutSeconds: 50
 maxPending: 5
 
-telegram:
-  chatId: ""
-  token:
+hermes:
+  askUrl: ""
+  apiKey:
     key: ""
     property: ""
 
 authzConfig:
   name: toolhive-pdp-authz
-  timeoutSeconds: 120
+  timeoutSeconds: 58
   includeArgs: true
 
 externalSecrets:
