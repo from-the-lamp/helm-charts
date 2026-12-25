@@ -1,12 +1,12 @@
 # lamp-argocd
 
-![Version: 0.0.8](https://img.shields.io/badge/Version-0.0.8-informational?style=flat-square)
+![Version: 0.0.9](https://img.shields.io/badge/Version-0.0.9-informational?style=flat-square)
 
 ## Requirements
 
 | Repository | Name | Version |
 |------------|------|---------|
-| oci://ghcr.io/argoproj/argo-helm | argo-cd | 10.20.4 |
+| oci://ghcr.io/argoproj/argo-helm | argo-cd | 10.20.14 |
 
 ## Values
 
