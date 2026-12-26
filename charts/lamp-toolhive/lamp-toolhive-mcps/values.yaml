@@ -22,7 +22,7 @@ mcp:
 
   grafana:
     enabled: false
-    image: grafana/mcp-grafana:2.5.0
+    image: grafana/mcp-grafana:2.10.0
     mcps: []
 
   github:
