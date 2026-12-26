@@ -1,7 +1,7 @@
 image:
   name: tailscale/tailscale
   # renovate: datasource=docker depName=tailscale/tailscale
-  tag: v1.106.4
+  tag: v1.106.6
 
 externalSecrets:
   kind: ClusterSecretStore
