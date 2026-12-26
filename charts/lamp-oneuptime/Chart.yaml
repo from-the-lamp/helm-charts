@@ -4,5 +4,5 @@ version: 0.7.7
 
 dependencies:
   - name: oneuptime
-    version: 18.3.0
+    version: 18.7.6
     repository: https://helm-chart.oneuptime.com
