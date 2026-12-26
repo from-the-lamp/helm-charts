@@ -32,7 +32,7 @@ mcp:
 
   gitlab:
     enabled: true
-    image: zereight050/gitlab-mcp:3.1.2
+    image: zereight050/gitlab-mcp:3.4.1
     mcps:
       - name: gitlab
         apiUrl: https://gitlab.com/api/v4
