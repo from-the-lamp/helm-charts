@@ -348,6 +348,44 @@ externalSecrets:
   refreshInterval: 1h
   creationPolicy: Orphan
 
+# templates/mcp-proxy.yaml: FTL-270. OneUptime's "External MCP Server" feature only stores
+# static auth values (None/BearerToken/Headers/OAuthClientCredentials) in its own DB - it can't
+# read a token from a mounted file itself, so it can't adopt the same workload-identity pattern
+# lamp-hermes uses directly. This runs the same Envoy credential-injector lamp-hermes uses as a
+# sidecar (charts/lamp-hermes/templates/toolhive-proxy.yaml) as its own standalone Deployment
+# instead: OneUptime's external MCP server points auth_type=None at this proxy's Service, and
+# the proxy injects the real Bearer token (from its own projected ServiceAccount token) before
+# forwarding to the Toolhive vMCP.
+mcpProxy:
+  enabled: false
+  image:
+    name: envoyproxy/envoy
+    tag: distroless-v1.40.2@sha256:09ca6f2140a61ad8df11779a4a30d52b48433d444466328494f9188c9c35eded
+    pullPolicy: IfNotPresent
+  port: 4484
+  healthPort: 4485
+  logLevel: warn
+  upstream:
+    host: ""
+    port: 4483
+  audience: ""
+  expirationSeconds: 3600
+  resources:
+    requests:
+      cpu: 5m
+      memory: 32Mi
+    limits:
+      memory: 128Mi
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 65532
+    runAsGroup: 65532
+    allowPrivilegeEscalation: false
+    readOnlyRootFilesystem: true
+    capabilities:
+      drop:
+        - ALL
+
 # templates/db-password.yaml: this chart's own copy of the shared postgres
 # cluster's "oneuptime" role password (Secrets are namespace-scoped, so a
 # cross-namespace consumer needs its own ExternalSecret pulling the same

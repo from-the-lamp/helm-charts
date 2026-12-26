@@ -1,12 +1,12 @@
 # lamp-oneuptime
 
-![Version: 0.7.7](https://img.shields.io/badge/Version-0.7.7-informational?style=flat-square)
+![Version: 0.7.8](https://img.shields.io/badge/Version-0.7.8-informational?style=flat-square)
 
 ## Requirements
 
 | Repository | Name | Version |
 |------------|------|---------|
-| https://helm-chart.oneuptime.com | oneuptime | 18.3.0 |
+| https://helm-chart.oneuptime.com | oneuptime | 18.7.6 |
 
 ## Values
 
@@ -48,6 +48,26 @@
 | globalOidcBootstrap.remoteSecretKey | string | `"platform/oneuptime"` |  |
 | globalOidcBootstrap.restrictToAttachedProjects | bool | `false` |  |
 | globalOidcBootstrap.scopes | string | `"openid email profile"` |  |
+| mcpProxy.audience | string | `""` |  |
+| mcpProxy.enabled | bool | `false` |  |
+| mcpProxy.expirationSeconds | int | `3600` |  |
+| mcpProxy.healthPort | int | `4485` |  |
+| mcpProxy.image.name | string | `"envoyproxy/envoy"` |  |
+| mcpProxy.image.pullPolicy | string | `"IfNotPresent"` |  |
+| mcpProxy.image.tag | string | `"distroless-v1.40.2@sha256:09ca6f2140a61ad8df11779a4a30d52b48433d444466328494f9188c9c35eded"` |  |
+| mcpProxy.logLevel | string | `"warn"` |  |
+| mcpProxy.port | int | `4484` |  |
+| mcpProxy.resources.limits.memory | string | `"128Mi"` |  |
+| mcpProxy.resources.requests.cpu | string | `"5m"` |  |
+| mcpProxy.resources.requests.memory | string | `"32Mi"` |  |
+| mcpProxy.securityContext.allowPrivilegeEscalation | bool | `false` |  |
+| mcpProxy.securityContext.capabilities.drop[0] | string | `"ALL"` |  |
+| mcpProxy.securityContext.readOnlyRootFilesystem | bool | `true` |  |
+| mcpProxy.securityContext.runAsGroup | int | `65532` |  |
+| mcpProxy.securityContext.runAsNonRoot | bool | `true` |  |
+| mcpProxy.securityContext.runAsUser | int | `65532` |  |
+| mcpProxy.upstream.host | string | `""` |  |
+| mcpProxy.upstream.port | int | `4483` |  |
 | oneuptime.app.extraEnv[0].name | string | `"INCOMING_REQUEST_INGEST_COALESCE_ENABLED"` |  |
 | oneuptime.app.extraEnv[0].value | string | `"false"` |  |
 | oneuptime.app.replicaCount | int | `2` |  |
