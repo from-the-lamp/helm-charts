@@ -3,14 +3,20 @@ image:
   tag: "0.3.0"
 
 devices:
+  # count is how many pods can concurrently request this device, not a
+  # hardware limit - the render node and /dev/kfd both accept multiple
+  # concurrent openers (that's how the old hostPath + privileged mount
+  # worked, with no count limit at all). 4 covers today's GPU consumers
+  # on this cluster (lamp-llama-cpp x2 + lamp-llama-cpp-reranker x2)
+  # with one slot of headroom per node for an ad-hoc diagnostic pod.
   - name: dri
     groups:
-      - count: 1
+      - count: 4
         paths:
           - path: /dev/dri/renderD128
   - name: kfd
     groups:
-      - count: 1
+      - count: 4
         paths:
           - path: /dev/kfd
 

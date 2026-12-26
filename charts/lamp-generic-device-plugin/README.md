@@ -1,6 +1,6 @@
 # lamp-generic-device-plugin
 
-![Version: 0.0.3](https://img.shields.io/badge/Version-0.0.3-informational?style=flat-square)
+![Version: 0.0.4](https://img.shields.io/badge/Version-0.0.4-informational?style=flat-square)
 
 DaemonSet (squat/generic-device-plugin) exposing host devices such as the AMD GPU render node to pods via the Kubernetes Device Plugin API, without workload pods needing privileged
 
@@ -8,10 +8,10 @@ DaemonSet (squat/generic-device-plugin) exposing host devices such as the AMD GP
 
 | Key | Type | Default | Description |
 |-----|------|---------|-------------|
-| devices[0].groups[0].count | int | `1` |  |
+| devices[0].groups[0].count | int | `4` |  |
 | devices[0].groups[0].paths[0].path | string | `"/dev/dri/renderD128"` |  |
 | devices[0].name | string | `"dri"` |  |
-| devices[1].groups[0].count | int | `1` |  |
+| devices[1].groups[0].count | int | `4` |  |
 | devices[1].groups[0].paths[0].path | string | `"/dev/kfd"` |  |
 | devices[1].name | string | `"kfd"` |  |
 | image.repository | string | `"ghcr.io/squat/generic-device-plugin"` |  |
@@ -43,8 +43,8 @@ Container 'generic-device-plugin' of DaemonSet 'generic-device-plugin' should se
 24:           args:
 25:             - --log-level=debug
 26:             - --plugin-directory=/var/lib/kubelet/device-plugins
-27:             - --device={"groups":[{"count":1,"paths":[{"path":"/dev/dri/renderD128"}]}],"name":"dri"}
-28:             - --device={"groups":[{"count":1,"paths":[{"path":"/dev/kfd"}]}],"name":"kfd"}
+27:             - --device={"groups":[{"count":4,"paths":[{"path":"/dev/dri/renderD128"}]}],"name":"dri"}
+28:             - --device={"groups":[{"count":4,"paths":[{"path":"/dev/kfd"}]}],"name":"kfd"}
 29:           securityContext:
 30:             allowPrivilegeEscalation: false
 31:
@@ -64,8 +64,8 @@ Container 'generic-device-plugin' of DaemonSet 'generic-device-plugin' should se
 24:           args:
 25:             - --log-level=debug
 26:             - --plugin-directory=/var/lib/kubelet/device-plugins
-27:             - --device={"groups":[{"count":1,"paths":[{"path":"/dev/dri/renderD128"}]}],"name":"dri"}
-28:             - --device={"groups":[{"count":1,"paths":[{"path":"/dev/kfd"}]}],"name":"kfd"}
+27:             - --device={"groups":[{"count":4,"paths":[{"path":"/dev/dri/renderD128"}]}],"name":"dri"}
+28:             - --device={"groups":[{"count":4,"paths":[{"path":"/dev/kfd"}]}],"name":"kfd"}
 29:           securityContext:
 30:             allowPrivilegeEscalation: false
 31:
@@ -85,8 +85,8 @@ Container 'generic-device-plugin' of DaemonSet 'generic-device-plugin' should se
 24:           args:
 25:             - --log-level=debug
 26:             - --plugin-directory=/var/lib/kubelet/device-plugins
-27:             - --device={"groups":[{"count":1,"paths":[{"path":"/dev/dri/renderD128"}]}],"name":"dri"}
-28:             - --device={"groups":[{"count":1,"paths":[{"path":"/dev/kfd"}]}],"name":"kfd"}
+27:             - --device={"groups":[{"count":4,"paths":[{"path":"/dev/dri/renderD128"}]}],"name":"dri"}
+28:             - --device={"groups":[{"count":4,"paths":[{"path":"/dev/kfd"}]}],"name":"kfd"}
 29:           securityContext:
 30:             allowPrivilegeEscalation: false
 31:
@@ -106,8 +106,8 @@ Container 'generic-device-plugin' of DaemonSet 'generic-device-plugin' should se
 24:           args:
 25:             - --log-level=debug
 26:             - --plugin-directory=/var/lib/kubelet/device-plugins
-27:             - --device={"groups":[{"count":1,"paths":[{"path":"/dev/dri/renderD128"}]}],"name":"dri"}
-28:             - --device={"groups":[{"count":1,"paths":[{"path":"/dev/kfd"}]}],"name":"kfd"}
+27:             - --device={"groups":[{"count":4,"paths":[{"path":"/dev/dri/renderD128"}]}],"name":"dri"}
+28:             - --device={"groups":[{"count":4,"paths":[{"path":"/dev/kfd"}]}],"name":"kfd"}
 29:           securityContext:
 30:             allowPrivilegeEscalation: false
 31:
@@ -190,8 +190,8 @@ Container generic-device-plugin in daemonset generic-device-plugin (namespace: g
 24:           args:
 25:             - --log-level=debug
 26:             - --plugin-directory=/var/lib/kubelet/device-plugins
-27:             - --device={"groups":[{"count":1,"paths":[{"path":"/dev/dri/renderD128"}]}],"name":"dri"}
-28:             - --device={"groups":[{"count":1,"paths":[{"path":"/dev/kfd"}]}],"name":"kfd"}
+27:             - --device={"groups":[{"count":4,"paths":[{"path":"/dev/dri/renderD128"}]}],"name":"dri"}
+28:             - --device={"groups":[{"count":4,"paths":[{"path":"/dev/kfd"}]}],"name":"kfd"}
 29:           securityContext:
 30:             allowPrivilegeEscalation: false
 31:

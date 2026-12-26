@@ -1,4 +1,4 @@
 apiVersion: v2
 name: lamp-generic-device-plugin
-version: 0.0.3
+version: 0.0.4
 description: DaemonSet (squat/generic-device-plugin) exposing host devices such as the AMD GPU render node to pods via the Kubernetes Device Plugin API, without workload pods needing privileged
