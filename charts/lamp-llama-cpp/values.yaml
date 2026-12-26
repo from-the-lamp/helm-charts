@@ -45,37 +45,22 @@ modelFetchSecurityContext:
   readOnlyRootFilesystem: false
   runAsNonRoot: false
 
-# privileged: true for the main container only - genuinely needed, not
-# a default. Two non-privileged attempts were tried live and both failed
-# with "no usable GPU found" even though /dev/dri/renderD128 was visible
-# in the container: a hostPath volume (Directory, then CharDevice) is
-# just a bind mount - it does not add anything to the cgroup device
-# allow-list, so the default non-privileged list (null/zero/random/tty/
-# ...) still blocks open()/ioctl() on the render node. This is not an
-# oversight Kubernetes special-cases for CharDevice; see
-# kubernetes/kubernetes#89939, which asks for exactly that feature and
-# confirms it doesn't exist. The only declarative alternatives are a GPU
-# device-plugin DaemonSet (its own cluster-wide component, not justified
-# for one single-node consumer) or privileged: true. No
-# allowPrivilegeEscalation field here - the Kubernetes API rejects
-# privileged: true combined with allowPrivilegeEscalation: false outright
-# ("cannot set allowPrivilegeEscalation to false and privileged to true",
-# confirmed live as a SyncFailed admission error) since privileged already
-# implies it; leaving the field unset is the only valid combination.
+# Non-privileged: GPU access goes through generic-device-plugin
+# (apps/the-lamp/platform/generic-device-plugin), which exposes the
+# render node as the extended resources devic.es/dri and devic.es/kfd
+# (see resources.limits below) instead of a hostPath bind mount. A
+# hostPath mount of /dev/dri under privileged: true was tried first and
+# never actually loaded the Vulkan backend - the model's compute buffers
+# stayed off-GPU with no error, confirmed live by comparing a diagnostic
+# pod using devic.es/dri against the running privileged+hostPath pod's
+# own logs (the former logs "sched_reserve: Vulkan0 compute buffer size",
+# the latter never does). Device-plugin resources are the only
+# configuration confirmed to actually offload to the GPU.
 securityContext:
-  privileged: true
+  privileged: false
+  allowPrivilegeEscalation: false
   readOnlyRootFilesystem: false
   runAsNonRoot: false
-
-gpu:
-  enabled: true
-  # Vulkan/RADV talks to the render node, not the display/control node -
-  # renderD* is the only one a headless server container needs. The
-  # whole /dev/dri directory is mounted (not just this one file) since
-  # privileged: true above already removes the cgroup restriction this
-  # path was originally trying to route around - no reason to keep the
-  # narrower single-file mount once privileged is unavoidable.
-  renderDevicePath: /dev/dri
 
 # GGUF model fetched once into the PVC by the init container below and
 # reused across restarts - never re-downloaded unless the file is
@@ -115,12 +100,16 @@ persistence:
 # rationale against the node's free headroom). No CPU limit: llama.cpp
 # falls back to CPU layers for whatever Vulkan can't hold, and capping
 # CPU would silently slow that fallback path instead of making it visible.
+# devic.es/dri and devic.es/kfd are generic-device-plugin's extended
+# resources for the render node - see securityContext above.
 resources:
   requests:
     cpu: "2"
     memory: 6Gi
   limits:
     memory: 9Gi
+    devic.es/dri: 1
+    devic.es/kfd: 1
 
 nodeSelector: {}
 affinity: {}

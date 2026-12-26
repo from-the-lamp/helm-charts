@@ -1,6 +1,6 @@
 # lamp-llama-cpp
 
-![Version: 0.1.6](https://img.shields.io/badge/Version-0.1.6-informational?style=flat-square) ![AppVersion: server-vulkan](https://img.shields.io/badge/AppVersion-server--vulkan-informational?style=flat-square)
+![Version: 0.1.7](https://img.shields.io/badge/Version-0.1.7-informational?style=flat-square) ![AppVersion: server-vulkan](https://img.shields.io/badge/AppVersion-server--vulkan-informational?style=flat-square)
 
 llama.cpp OpenAI-compatible inference server (Vulkan GPU backend)
 
@@ -11,13 +11,11 @@ llama.cpp OpenAI-compatible inference server (Vulkan GPU backend)
 | affinity | object | `{}` |  |
 | createPriorityClass | bool | `true` |  |
 | fullnameOverride | string | `""` |  |
-| gpu.enabled | bool | `true` |  |
-| gpu.renderDevicePath | string | `"/dev/dri"` |  |
 | image.pullPolicy | string | `"IfNotPresent"` |  |
 | image.repository | string | `"ghcr.io/ggml-org/llama.cpp"` |  |
 | image.tag | string | `"server-vulkan-b12429"` |  |
 | model.fetchImage.repository | string | `"curlimages/curl"` |  |
-| model.fetchImage.tag | string | `"8.23.0"` |  |
+| model.fetchImage.tag | string | `"8.24.0"` |  |
 | model.file | string | `"Qwen2.5-7B-Instruct-Q4_K_M.gguf"` |  |
 | model.repo | string | `"bartowski/Qwen2.5-7B-Instruct-GGUF"` |  |
 | model.revision | string | `"8911e8a47f92bac19d6f5c64a2e2095bd2f7d031"` |  |
@@ -35,10 +33,13 @@ llama.cpp OpenAI-compatible inference server (Vulkan GPU backend)
 | podSecurityContext.fsGroup | int | `1000` |  |
 | priorityClassName | string | `"llama-cpp-low-priority"` |  |
 | replicaCount | int | `1` |  |
+| resources.limits."devic.es/dri" | int | `1` |  |
+| resources.limits."devic.es/kfd" | int | `1` |  |
 | resources.limits.memory | string | `"9Gi"` |  |
 | resources.requests.cpu | string | `"2"` |  |
 | resources.requests.memory | string | `"6Gi"` |  |
-| securityContext.privileged | bool | `true` |  |
+| securityContext.allowPrivilegeEscalation | bool | `false` |  |
+| securityContext.privileged | bool | `false` |  |
 | securityContext.readOnlyRootFilesystem | bool | `false` |  |
 | securityContext.runAsNonRoot | bool | `false` |  |
 | server.contextSize | int | `8192` |  |
@@ -62,31 +63,10 @@ llama.cpp OpenAI-compatible inference server (Vulkan GPU backend)
 | templates/priorityclass.yaml | helm | 0 |
 | templates/service.yaml | helm | 0 |
 | templates/serviceaccount.yaml | helm | 0 |
-| templates/statefulset.yaml | helm | 29 |
+| templates/statefulset.yaml | helm | 26 |
 | templates/vpa.yaml | helm | 0 |
 
 ## templates/statefulset.yaml
-
-### KSV-0001 (MEDIUM): Can elevate its own privileges
-
-Container 'llama-cpp' of StatefulSet 'lamp-llama-cpp' should set 'securityContext.allowPrivilegeEscalation' to false
-
-- Resolution: Set 'set containers[].securityContext.allowPrivilegeEscalation' to 'false'.
-- See: https://avd.aquasec.com/misconfig/ksv-0001
-- Location: `templates/statefulset.yaml:67-125`
-
-```
-67:         - name: llama-cpp
-68:           image: "ghcr.io/ggml-org/llama.cpp:server-vulkan-b12429"
-69:           imagePullPolicy: IfNotPresent
-70:           securityContext:
-71:             privileged: true
-72:             readOnlyRootFilesystem: false
-73:             runAsNonRoot: false
-74:           args:
-75:             - --model
-76:
-```
 
 ### KSV-0003 (LOW): Default capabilities: some containers do not drop all
 
@@ -94,18 +74,18 @@ Container 'llama-cpp' of StatefulSet 'lamp-llama-cpp' should add 'ALL' to 'secur
 
 - Resolution: Add 'ALL' to containers[].securityContext.capabilities.drop.
 - See: https://avd.aquasec.com/misconfig/ksv-0003
-- Location: `templates/statefulset.yaml:67-125`
+- Location: `templates/statefulset.yaml:67-126`
 
 ```
 67:         - name: llama-cpp
 68:           image: "ghcr.io/ggml-org/llama.cpp:server-vulkan-b12429"
 69:           imagePullPolicy: IfNotPresent
 70:           securityContext:
-71:             privileged: true
-72:             readOnlyRootFilesystem: false
-73:             runAsNonRoot: false
-74:           args:
-75:             - --model
+71:             allowPrivilegeEscalation: false
+72:             privileged: false
+73:             readOnlyRootFilesystem: false
+74:             runAsNonRoot: false
+75:           args:
 76:
 ```
 
@@ -119,7 +99,7 @@ Container 'model-fetch' of StatefulSet 'lamp-llama-cpp' should add 'ALL' to 'sec
 
 ```
 34:         - name: model-fetch
-35:           image: "curlimages/curl:8.23.0"
+35:           image: "curlimages/curl:8.24.0"
 36:           imagePullPolicy: IfNotPresent
 37:           securityContext:
 38:             allowPrivilegeEscalation: false
@@ -136,18 +116,18 @@ Container 'llama-cpp' of 'statefulset' 'lamp-llama-cpp' in 'default' namespace s
 
 - Resolution: Specify at least one unneeded capability in 'containers[].securityContext.capabilities.drop'
 - See: https://avd.aquasec.com/misconfig/ksv-0004
-- Location: `templates/statefulset.yaml:67-125`
+- Location: `templates/statefulset.yaml:67-126`
 
 ```
 67:         - name: llama-cpp
 68:           image: "ghcr.io/ggml-org/llama.cpp:server-vulkan-b12429"
 69:           imagePullPolicy: IfNotPresent
 70:           securityContext:
-71:             privileged: true
-72:             readOnlyRootFilesystem: false
-73:             runAsNonRoot: false
-74:           args:
-75:             - --model
+71:             allowPrivilegeEscalation: false
+72:             privileged: false
+73:             readOnlyRootFilesystem: false
+74:             runAsNonRoot: false
+75:           args:
 76:
 ```
 
@@ -161,7 +141,7 @@ Container 'model-fetch' of 'statefulset' 'lamp-llama-cpp' in 'default' namespace
 
 ```
 34:         - name: model-fetch
-35:           image: "curlimages/curl:8.23.0"
+35:           image: "curlimages/curl:8.24.0"
 36:           imagePullPolicy: IfNotPresent
 37:           securityContext:
 38:             allowPrivilegeEscalation: false
@@ -178,18 +158,18 @@ Container 'llama-cpp' of StatefulSet 'lamp-llama-cpp' should set 'resources.limi
 
 - Resolution: Set a limit value under 'containers[].resources.limits.cpu'.
 - See: https://avd.aquasec.com/misconfig/ksv-0011
-- Location: `templates/statefulset.yaml:67-125`
+- Location: `templates/statefulset.yaml:67-126`
 
 ```
 67:         - name: llama-cpp
 68:           image: "ghcr.io/ggml-org/llama.cpp:server-vulkan-b12429"
 69:           imagePullPolicy: IfNotPresent
 70:           securityContext:
-71:             privileged: true
-72:             readOnlyRootFilesystem: false
-73:             runAsNonRoot: false
-74:           args:
-75:             - --model
+71:             allowPrivilegeEscalation: false
+72:             privileged: false
+73:             readOnlyRootFilesystem: false
+74:             runAsNonRoot: false
+75:           args:
 76:
 ```
 
@@ -203,7 +183,7 @@ Container 'model-fetch' of StatefulSet 'lamp-llama-cpp' should set 'resources.li
 
 ```
 34:         - name: model-fetch
-35:           image: "curlimages/curl:8.23.0"
+35:           image: "curlimages/curl:8.24.0"
 36:           imagePullPolicy: IfNotPresent
 37:           securityContext:
 38:             allowPrivilegeEscalation: false
@@ -220,18 +200,18 @@ Container 'llama-cpp' of StatefulSet 'lamp-llama-cpp' should set 'securityContex
 
 - Resolution: Set 'containers[].securityContext.runAsNonRoot' to true.
 - See: https://avd.aquasec.com/misconfig/ksv-0012
-- Location: `templates/statefulset.yaml:67-125`
+- Location: `templates/statefulset.yaml:67-126`
 
 ```
 67:         - name: llama-cpp
 68:           image: "ghcr.io/ggml-org/llama.cpp:server-vulkan-b12429"
 69:           imagePullPolicy: IfNotPresent
 70:           securityContext:
-71:             privileged: true
-72:             readOnlyRootFilesystem: false
-73:             runAsNonRoot: false
-74:           args:
-75:             - --model
+71:             allowPrivilegeEscalation: false
+72:             privileged: false
+73:             readOnlyRootFilesystem: false
+74:             runAsNonRoot: false
+75:           args:
 76:
 ```
 
@@ -245,7 +225,7 @@ Container 'model-fetch' of StatefulSet 'lamp-llama-cpp' should set 'securityCont
 
 ```
 34:         - name: model-fetch
-35:           image: "curlimages/curl:8.23.0"
+35:           image: "curlimages/curl:8.24.0"
 36:           imagePullPolicy: IfNotPresent
 37:           securityContext:
 38:             allowPrivilegeEscalation: false
@@ -262,18 +242,18 @@ Container 'llama-cpp' of StatefulSet 'lamp-llama-cpp' should set 'securityContex
 
 - Resolution: Change 'containers[].securityContext.readOnlyRootFilesystem' to 'true'.
 - See: https://avd.aquasec.com/misconfig/ksv-0014
-- Location: `templates/statefulset.yaml:67-125`
+- Location: `templates/statefulset.yaml:67-126`
 
 ```
 67:         - name: llama-cpp
 68:           image: "ghcr.io/ggml-org/llama.cpp:server-vulkan-b12429"
 69:           imagePullPolicy: IfNotPresent
 70:           securityContext:
-71:             privileged: true
-72:             readOnlyRootFilesystem: false
-73:             runAsNonRoot: false
-74:           args:
-75:             - --model
+71:             allowPrivilegeEscalation: false
+72:             privileged: false
+73:             readOnlyRootFilesystem: false
+74:             runAsNonRoot: false
+75:           args:
 76:
 ```
 
@@ -287,7 +267,7 @@ Container 'model-fetch' of StatefulSet 'lamp-llama-cpp' should set 'securityCont
 
 ```
 34:         - name: model-fetch
-35:           image: "curlimages/curl:8.23.0"
+35:           image: "curlimages/curl:8.24.0"
 36:           imagePullPolicy: IfNotPresent
 37:           securityContext:
 38:             allowPrivilegeEscalation: false
@@ -308,7 +288,7 @@ Container 'model-fetch' of StatefulSet 'lamp-llama-cpp' should set 'resources.re
 
 ```
 34:         - name: model-fetch
-35:           image: "curlimages/curl:8.23.0"
+35:           image: "curlimages/curl:8.24.0"
 36:           imagePullPolicy: IfNotPresent
 37:           securityContext:
 38:             allowPrivilegeEscalation: false
@@ -329,7 +309,7 @@ Container 'model-fetch' of StatefulSet 'lamp-llama-cpp' should set 'resources.re
 
 ```
 34:         - name: model-fetch
-35:           image: "curlimages/curl:8.23.0"
+35:           image: "curlimages/curl:8.24.0"
 36:           imagePullPolicy: IfNotPresent
 37:           securityContext:
 38:             allowPrivilegeEscalation: false
@@ -338,27 +318,6 @@ Container 'model-fetch' of StatefulSet 'lamp-llama-cpp' should set 'resources.re
 41:             runAsNonRoot: false
 42:           env:
 43:
-```
-
-### KSV-0017 (HIGH): Privileged
-
-Container 'llama-cpp' of StatefulSet 'lamp-llama-cpp' should set 'securityContext.privileged' to false
-
-- Resolution: Change 'containers[].securityContext.privileged' to 'false'.
-- See: https://avd.aquasec.com/misconfig/ksv-0017
-- Location: `templates/statefulset.yaml:67-125`
-
-```
-67:         - name: llama-cpp
-68:           image: "ghcr.io/ggml-org/llama.cpp:server-vulkan-b12429"
-69:           imagePullPolicy: IfNotPresent
-70:           securityContext:
-71:             privileged: true
-72:             readOnlyRootFilesystem: false
-73:             runAsNonRoot: false
-74:           args:
-75:             - --model
-76:
 ```
 
 ### KSV-0018 (LOW): Memory not limited
@@ -371,7 +330,7 @@ Container 'model-fetch' of StatefulSet 'lamp-llama-cpp' should set 'resources.li
 
 ```
 34:         - name: model-fetch
-35:           image: "curlimages/curl:8.23.0"
+35:           image: "curlimages/curl:8.24.0"
 36:           imagePullPolicy: IfNotPresent
 37:           securityContext:
 38:             allowPrivilegeEscalation: false
@@ -388,18 +347,18 @@ Container 'llama-cpp' of StatefulSet 'lamp-llama-cpp' should set 'securityContex
 
 - Resolution: Set 'containers[].securityContext.runAsUser' to an integer > 10000.
 - See: https://avd.aquasec.com/misconfig/ksv-0020
-- Location: `templates/statefulset.yaml:67-125`
+- Location: `templates/statefulset.yaml:67-126`
 
 ```
 67:         - name: llama-cpp
 68:           image: "ghcr.io/ggml-org/llama.cpp:server-vulkan-b12429"
 69:           imagePullPolicy: IfNotPresent
 70:           securityContext:
-71:             privileged: true
-72:             readOnlyRootFilesystem: false
-73:             runAsNonRoot: false
-74:           args:
-75:             - --model
+71:             allowPrivilegeEscalation: false
+72:             privileged: false
+73:             readOnlyRootFilesystem: false
+74:             runAsNonRoot: false
+75:           args:
 76:
 ```
 
@@ -413,7 +372,7 @@ Container 'model-fetch' of StatefulSet 'lamp-llama-cpp' should set 'securityCont
 
 ```
 34:         - name: model-fetch
-35:           image: "curlimages/curl:8.23.0"
+35:           image: "curlimages/curl:8.24.0"
 36:           imagePullPolicy: IfNotPresent
 37:           securityContext:
 38:             allowPrivilegeEscalation: false
@@ -430,18 +389,18 @@ Container 'llama-cpp' of StatefulSet 'lamp-llama-cpp' should set 'securityContex
 
 - Resolution: Set 'containers[].securityContext.runAsGroup' to an integer > 10000.
 - See: https://avd.aquasec.com/misconfig/ksv-0021
-- Location: `templates/statefulset.yaml:67-125`
+- Location: `templates/statefulset.yaml:67-126`
 
 ```
 67:         - name: llama-cpp
 68:           image: "ghcr.io/ggml-org/llama.cpp:server-vulkan-b12429"
 69:           imagePullPolicy: IfNotPresent
 70:           securityContext:
-71:             privileged: true
-72:             readOnlyRootFilesystem: false
-73:             runAsNonRoot: false
-74:           args:
-75:             - --model
+71:             allowPrivilegeEscalation: false
+72:             privileged: false
+73:             readOnlyRootFilesystem: false
+74:             runAsNonRoot: false
+75:           args:
 76:
 ```
 
@@ -455,7 +414,7 @@ Container 'model-fetch' of StatefulSet 'lamp-llama-cpp' should set 'securityCont
 
 ```
 34:         - name: model-fetch
-35:           image: "curlimages/curl:8.23.0"
+35:           image: "curlimages/curl:8.24.0"
 36:           imagePullPolicy: IfNotPresent
 37:           securityContext:
 38:             allowPrivilegeEscalation: false
@@ -464,27 +423,6 @@ Container 'model-fetch' of StatefulSet 'lamp-llama-cpp' should set 'securityCont
 41:             runAsNonRoot: false
 42:           env:
 43:
-```
-
-### KSV-0023 (MEDIUM): hostPath volumes mounted
-
-StatefulSet 'lamp-llama-cpp' should not set 'spec.template.volumes.hostPath'
-
-- Resolution: Do not set 'spec.volumes[*].hostPath'.
-- See: https://avd.aquasec.com/misconfig/ksv-0023
-- Location: `templates/statefulset.yaml:12-140`
-
-```
-12: spec:
-13:   serviceName: lamp-llama-cpp
-14:   # Safe to scale: the model PVC comes from volumeClaimTemplates below, so
-15:   # each replica gets its own PVC and its own copy of the model - no two
-16:   # pods ever race over the same file.
-17:   replicas: 1
-18:   selector:
-19:     matchLabels:
-20:       app.kubernetes.io/name: lamp-llama-cpp
-21:
 ```
 
 ### KSV-0030 (LOW): Runtime/Default Seccomp profile not set
@@ -497,7 +435,7 @@ Either Pod or Container should set 'securityContext.seccompProfile.type' to 'Run
 
 ```
 34:         - name: model-fetch
-35:           image: "curlimages/curl:8.23.0"
+35:           image: "curlimages/curl:8.24.0"
 36:           imagePullPolicy: IfNotPresent
 37:           securityContext:
 38:             allowPrivilegeEscalation: false
@@ -514,18 +452,18 @@ Either Pod or Container should set 'securityContext.seccompProfile.type' to 'Run
 
 - Resolution: Set 'spec.securityContext.seccompProfile.type', 'spec.containers[*].securityContext.seccompProfile' and 'spec.initContainers[*].securityContext.seccompProfile' to 'RuntimeDefault' or undefined.
 - See: https://avd.aquasec.com/misconfig/ksv-0030
-- Location: `templates/statefulset.yaml:67-125`
+- Location: `templates/statefulset.yaml:67-126`
 
 ```
 67:         - name: llama-cpp
 68:           image: "ghcr.io/ggml-org/llama.cpp:server-vulkan-b12429"
 69:           imagePullPolicy: IfNotPresent
 70:           securityContext:
-71:             privileged: true
-72:             readOnlyRootFilesystem: false
-73:             runAsNonRoot: false
-74:           args:
-75:             - --model
+71:             allowPrivilegeEscalation: false
+72:             privileged: false
+73:             readOnlyRootFilesystem: false
+74:             runAsNonRoot: false
+75:           args:
 76:
 ```
 
@@ -535,18 +473,18 @@ container "llama-cpp" of statefulset "lamp-llama-cpp" in "default" namespace sho
 
 - Resolution: Specify seccomp either by annotation or by seccomp profile type having allowed values as per pod security standards
 - See: https://avd.aquasec.com/misconfig/ksv-0104
-- Location: `templates/statefulset.yaml:67-125`
+- Location: `templates/statefulset.yaml:67-126`
 
 ```
 67:         - name: llama-cpp
 68:           image: "ghcr.io/ggml-org/llama.cpp:server-vulkan-b12429"
 69:           imagePullPolicy: IfNotPresent
 70:           securityContext:
-71:             privileged: true
-72:             readOnlyRootFilesystem: false
-73:             runAsNonRoot: false
-74:           args:
-75:             - --model
+71:             allowPrivilegeEscalation: false
+72:             privileged: false
+73:             readOnlyRootFilesystem: false
+74:             runAsNonRoot: false
+75:           args:
 76:
 ```
 
@@ -560,7 +498,7 @@ container "model-fetch" of statefulset "lamp-llama-cpp" in "default" namespace s
 
 ```
 34:         - name: model-fetch
-35:           image: "curlimages/curl:8.23.0"
+35:           image: "curlimages/curl:8.24.0"
 36:           imagePullPolicy: IfNotPresent
 37:           securityContext:
 38:             allowPrivilegeEscalation: false
@@ -581,7 +519,7 @@ container should drop all
 
 ```
 34:         - name: model-fetch
-35:           image: "curlimages/curl:8.23.0"
+35:           image: "curlimages/curl:8.24.0"
 36:           imagePullPolicy: IfNotPresent
 37:           securityContext:
 38:             allowPrivilegeEscalation: false
@@ -598,18 +536,18 @@ container should drop all
 
 - Resolution: Set 'spec.containers[*].securityContext.capabilities.drop' to 'ALL' and only add 'NET_BIND_SERVICE' to 'spec.containers[*].securityContext.capabilities.add'.
 - See: https://avd.aquasec.com/misconfig/ksv-0106
-- Location: `templates/statefulset.yaml:67-125`
+- Location: `templates/statefulset.yaml:67-126`
 
 ```
 67:         - name: llama-cpp
 68:           image: "ghcr.io/ggml-org/llama.cpp:server-vulkan-b12429"
 69:           imagePullPolicy: IfNotPresent
 70:           securityContext:
-71:             privileged: true
-72:             readOnlyRootFilesystem: false
-73:             runAsNonRoot: false
-74:           args:
-75:             - --model
+71:             allowPrivilegeEscalation: false
+72:             privileged: false
+73:             readOnlyRootFilesystem: false
+74:             runAsNonRoot: false
+75:           args:
 76:
 ```
 
@@ -625,7 +563,7 @@ statefulset lamp-llama-cpp in default namespace should set metadata.namespace to
 4: metadata:
 5:   name: lamp-llama-cpp
 6:   labels:
-7:     helm.sh/chart: lamp-llama-cpp-0.1.6
+7:     helm.sh/chart: lamp-llama-cpp-0.1.7
 8:     app.kubernetes.io/name: lamp-llama-cpp
 9:     app.kubernetes.io/instance: lamp-llama-cpp
 10:     app.kubernetes.io/version: "server-vulkan"
@@ -638,18 +576,18 @@ Container llama-cpp in statefulset lamp-llama-cpp (namespace: default) uses an i
 
 - Resolution: Use images from trusted registries.
 - See: https://avd.aquasec.com/misconfig/ksv-0125
-- Location: `templates/statefulset.yaml:67-125`
+- Location: `templates/statefulset.yaml:67-126`
 
 ```
 67:         - name: llama-cpp
 68:           image: "ghcr.io/ggml-org/llama.cpp:server-vulkan-b12429"
 69:           imagePullPolicy: IfNotPresent
 70:           securityContext:
-71:             privileged: true
-72:             readOnlyRootFilesystem: false
-73:             runAsNonRoot: false
-74:           args:
-75:             - --model
+71:             allowPrivilegeEscalation: false
+72:             privileged: false
+73:             readOnlyRootFilesystem: false
+74:             runAsNonRoot: false
+75:           args:
 76:
 ```
 
@@ -663,7 +601,7 @@ Container model-fetch in statefulset lamp-llama-cpp (namespace: default) uses an
 
 ```
 34:         - name: model-fetch
-35:           image: "curlimages/curl:8.23.0"
+35:           image: "curlimages/curl:8.24.0"
 36:           imagePullPolicy: IfNotPresent
 37:           securityContext:
 38:             allowPrivilegeEscalation: false

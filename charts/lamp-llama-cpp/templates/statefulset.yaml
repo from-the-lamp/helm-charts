@@ -116,10 +116,6 @@ spec:
           volumeMounts:
             - name: models
               mountPath: /models
-            {{- if .Values.gpu.enabled }}
-            - name: dri
-              mountPath: {{ .Values.gpu.renderDevicePath }}
-            {{- end }}
       {{- with .Values.nodeSelector }}
       nodeSelector:
         {{- toYaml . | nindent 8 }}
@@ -131,13 +127,6 @@ spec:
       {{- with .Values.tolerations }}
       tolerations:
         {{- toYaml . | nindent 8 }}
-      {{- end }}
-      {{- if .Values.gpu.enabled }}
-      volumes:
-        - name: dri
-          hostPath:
-            path: {{ .Values.gpu.renderDevicePath }}
-            type: Directory
       {{- end }}
   volumeClaimTemplates:
     - metadata:
