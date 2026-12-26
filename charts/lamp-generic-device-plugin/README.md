@@ -1,6 +1,6 @@
 # lamp-generic-device-plugin
 
-![Version: 0.0.2](https://img.shields.io/badge/Version-0.0.2-informational?style=flat-square)
+![Version: 0.0.3](https://img.shields.io/badge/Version-0.0.3-informational?style=flat-square)
 
 DaemonSet (squat/generic-device-plugin) exposing host devices such as the AMD GPU render node to pods via the Kubernetes Device Plugin API, without workload pods needing privileged
 
@@ -41,7 +41,7 @@ Container 'generic-device-plugin' of DaemonSet 'generic-device-plugin' should se
 22:         - name: generic-device-plugin
 23:           image: "ghcr.io/squat/generic-device-plugin:0.3.0"
 24:           args:
-25:             - --v=2
+25:             - --log-level=debug
 26:             - --plugin-directory=/var/lib/kubelet/device-plugins
 27:             - --device={"groups":[{"count":1,"paths":[{"path":"/dev/dri/renderD128"}]}],"name":"dri"}
 28:             - --device={"groups":[{"count":1,"paths":[{"path":"/dev/kfd"}]}],"name":"kfd"}
@@ -62,7 +62,7 @@ Container 'generic-device-plugin' of DaemonSet 'generic-device-plugin' should se
 22:         - name: generic-device-plugin
 23:           image: "ghcr.io/squat/generic-device-plugin:0.3.0"
 24:           args:
-25:             - --v=2
+25:             - --log-level=debug
 26:             - --plugin-directory=/var/lib/kubelet/device-plugins
 27:             - --device={"groups":[{"count":1,"paths":[{"path":"/dev/dri/renderD128"}]}],"name":"dri"}
 28:             - --device={"groups":[{"count":1,"paths":[{"path":"/dev/kfd"}]}],"name":"kfd"}
@@ -83,7 +83,7 @@ Container 'generic-device-plugin' of DaemonSet 'generic-device-plugin' should se
 22:         - name: generic-device-plugin
 23:           image: "ghcr.io/squat/generic-device-plugin:0.3.0"
 24:           args:
-25:             - --v=2
+25:             - --log-level=debug
 26:             - --plugin-directory=/var/lib/kubelet/device-plugins
 27:             - --device={"groups":[{"count":1,"paths":[{"path":"/dev/dri/renderD128"}]}],"name":"dri"}
 28:             - --device={"groups":[{"count":1,"paths":[{"path":"/dev/kfd"}]}],"name":"kfd"}
@@ -104,7 +104,7 @@ Container 'generic-device-plugin' of DaemonSet 'generic-device-plugin' should se
 22:         - name: generic-device-plugin
 23:           image: "ghcr.io/squat/generic-device-plugin:0.3.0"
 24:           args:
-25:             - --v=2
+25:             - --log-level=debug
 26:             - --plugin-directory=/var/lib/kubelet/device-plugins
 27:             - --device={"groups":[{"count":1,"paths":[{"path":"/dev/dri/renderD128"}]}],"name":"dri"}
 28:             - --device={"groups":[{"count":1,"paths":[{"path":"/dev/kfd"}]}],"name":"kfd"}
@@ -151,7 +151,7 @@ daemonset generic-device-plugin in generic-device-plugin namespace is using the 
 22:         - name: generic-device-plugin
 23:           image: "ghcr.io/squat/generic-device-plugin:0.3.0"
 24:           args:
-25:             - --v=2
+25:             - --log-level=debug
 26:
 ```
 
@@ -188,7 +188,7 @@ Container generic-device-plugin in daemonset generic-device-plugin (namespace: g
 22:         - name: generic-device-plugin
 23:           image: "ghcr.io/squat/generic-device-plugin:0.3.0"
 24:           args:
-25:             - --v=2
+25:             - --log-level=debug
 26:             - --plugin-directory=/var/lib/kubelet/device-plugins
 27:             - --device={"groups":[{"count":1,"paths":[{"path":"/dev/dri/renderD128"}]}],"name":"dri"}
 28:             - --device={"groups":[{"count":1,"paths":[{"path":"/dev/kfd"}]}],"name":"kfd"}
