@@ -12,7 +12,7 @@ spec:
     - name: VM_INSTANCE_BEARER_TOKEN
       value: {{ .item.bearerToken | quote }}
     {{- end }}
-  {{- if not .item.bearerToken }}
+  {{- if and (not .item.bearerToken) .item.token }}
   secrets:
     - name: {{ .item.name }}-mcp-secret
       key: bearer-token

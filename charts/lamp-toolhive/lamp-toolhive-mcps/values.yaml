@@ -113,6 +113,11 @@ mcp:
     image: ghcr.io/victoriametrics/mcp-victoriametrics:v1.120.1
     mcps: []
 
+  searxng:
+    enabled: false
+    image: isokoliuk/mcp-searxng:2.15.0
+    mcps: []
+
   # The upstream server only knows how to send a VAULT_TOKEN, so it talks to a
   # Vault Proxy sidecar instead of to Vault: the proxy logs in with the pod's
   # ServiceAccount (kubernetes auth) and rewrites the token on every request

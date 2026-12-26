@@ -1,0 +1,8 @@
+{{- define "lamp-toolhive-mcps.searxng" -}}
+spec:
+  image: {{ .type.image }}
+  env:
+    - name: SEARXNG_URL
+      value: {{ .item.url }}
+{{- end -}}
+{{ include "lamp-toolhive-mcps.servers" (dict "root" $ "type" "searxng") }}

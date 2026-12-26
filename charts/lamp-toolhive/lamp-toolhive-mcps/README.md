@@ -1,6 +1,6 @@
 # lamp-toolhive-mcps
 
-![Version: 0.0.100](https://img.shields.io/badge/Version-0.0.100-informational?style=flat-square)
+![Version: 0.0.101](https://img.shields.io/badge/Version-0.0.101-informational?style=flat-square)
 
 ## Values
 
@@ -81,7 +81,7 @@
 | mcp.github.image | string | `"ghcr.io/github/github-mcp-server:v2.3.0"` |  |
 | mcp.github.mcps | list | `[]` |  |
 | mcp.gitlab.enabled | bool | `true` |  |
-| mcp.gitlab.image | string | `"zereight050/gitlab-mcp:3.1.2"` |  |
+| mcp.gitlab.image | string | `"zereight050/gitlab-mcp:3.4.1"` |  |
 | mcp.gitlab.mcps[0].apiUrl | string | `"https://gitlab.com/api/v4"` |  |
 | mcp.gitlab.mcps[0].env[0].name | string | `"GITLAB_TOOLSETS"` |  |
 | mcp.gitlab.mcps[0].env[0].value | string | `"core,merge_requests,pipelines,ci,repositories"` |  |
@@ -105,7 +105,7 @@
 | mcp.googlemaps.mcps[0].token.property | string | `"googlemaps_grounding_lite_api_key"` |  |
 | mcp.googlemaps.remoteUrl | string | `"https://mapstools.googleapis.com/mcp"` |  |
 | mcp.grafana.enabled | bool | `false` |  |
-| mcp.grafana.image | string | `"grafana/mcp-grafana:2.5.0"` |  |
+| mcp.grafana.image | string | `"grafana/mcp-grafana:2.10.0"` |  |
 | mcp.grafana.mcps | list | `[]` |  |
 | mcp.imageGen.enabled | bool | `false` |  |
 | mcp.imageGen.image | string | `""` |  |
@@ -186,6 +186,9 @@
 | mcp.s3.mcps[0].region | string | `"us-east-1"` |  |
 | mcp.s3.mcps[0].secretKeyProperty | string | `"s3_secret_access_key"` |  |
 | mcp.s3.mcps[0].vaultKey | string | `"toolhive"` |  |
+| mcp.searxng.enabled | bool | `false` |  |
+| mcp.searxng.image | string | `"isokoliuk/mcp-searxng:2.15.0"` |  |
+| mcp.searxng.mcps | list | `[]` |  |
 | mcp.sentry.enabled | bool | `true` |  |
 | mcp.sentry.image | string | `"ghcr.io/stacklok/dockyard/npx/sentry-mcp-server:0.51.0"` |  |
 | mcp.sentry.mcps | list | `[]` |  |
