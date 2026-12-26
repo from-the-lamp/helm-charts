@@ -32,6 +32,7 @@ spec:
             - "default:{{ required "storage.bucket must be set" .Values.storage.bucket }}/{{ .Values.storage.path }}/"
             - --addr=:8080
             - --read-only
+            - --max-header-bytes=65536
             - --dir-cache-time={{ .Values.storage.dirCacheTime }}
           env:
             - name: HOME
