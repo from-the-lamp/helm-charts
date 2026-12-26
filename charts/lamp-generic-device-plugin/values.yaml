@@ -1,0 +1,22 @@
+image:
+  repository: ghcr.io/squat/generic-device-plugin
+  tag: v0.3.0
+
+devices:
+  - name: dri
+    groups:
+      - count: 1
+        paths:
+          - path: /dev/dri/renderD128
+  - name: kfd
+    groups:
+      - count: 1
+        paths:
+          - path: /dev/kfd
+
+resources:
+  requests:
+    cpu: 10m
+    memory: 16Mi
+  limits:
+    memory: 32Mi
