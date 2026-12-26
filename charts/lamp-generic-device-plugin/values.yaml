@@ -1,6 +1,6 @@
 image:
   repository: ghcr.io/squat/generic-device-plugin
-  tag: v0.3.0
+  tag: "0.3.0"
 
 devices:
   - name: dri
