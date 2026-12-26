@@ -110,7 +110,7 @@ mcp:
 
   victoriametrics:
     enabled: false
-    image: ghcr.io/victoriametrics/mcp-victoriametrics:v1.120.1
+    image: ghcr.io/victoriametrics/mcp-victoriametrics:v1.23.0
     mcps: []
 
   searxng:

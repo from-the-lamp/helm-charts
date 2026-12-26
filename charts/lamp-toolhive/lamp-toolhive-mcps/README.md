@@ -1,6 +1,6 @@
 # lamp-toolhive-mcps
 
-![Version: 0.0.101](https://img.shields.io/badge/Version-0.0.101-informational?style=flat-square)
+![Version: 0.0.102](https://img.shields.io/badge/Version-0.0.102-informational?style=flat-square)
 
 ## Values
 
@@ -233,7 +233,7 @@
 | mcp.vault.proxy.image | string | `"hashicorp/vault:2.2.2"` |  |
 | mcp.vault.proxy.port | int | `8100` |  |
 | mcp.victoriametrics.enabled | bool | `false` |  |
-| mcp.victoriametrics.image | string | `"ghcr.io/victoriametrics/mcp-victoriametrics:v1.120.1"` |  |
+| mcp.victoriametrics.image | string | `"ghcr.io/victoriametrics/mcp-victoriametrics:v1.23.0"` |  |
 | mcp.victoriametrics.mcps | list | `[]` |  |
 | telemetry.configName | string | `"toolhive-prometheus"` |  |
 | telemetry.enabled | bool | `false` |  |
