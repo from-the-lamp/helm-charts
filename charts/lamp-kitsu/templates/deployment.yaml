@@ -17,6 +17,21 @@ spec:
         {{- include "kitsu.selectorLabels" . | nindent 8 }}
     spec:
       serviceAccountName: {{ include "kitsu.serviceAccountName" . }}
+      initContainers:
+        - name: seed-postgres-data
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          command:
+            - sh
+            - -c
+            - |
+              if [ -z "$(ls -A /mnt/pgdata-seed 2>/dev/null)" ]; then
+                cp -a /var/lib/postgresql/. /mnt/pgdata-seed/
+              fi
+          volumeMounts:
+            - name: storage
+              mountPath: /mnt/pgdata-seed
+              subPath: postgresql
       containers:
         - name: kitsu
           image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"

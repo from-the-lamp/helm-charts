@@ -1,6 +1,6 @@
 # lamp-kitsu
 
-![Version: 0.1.0](https://img.shields.io/badge/Version-0.1.0-informational?style=flat-square) ![AppVersion: latest](https://img.shields.io/badge/AppVersion-latest-informational?style=flat-square)
+![Version: 0.1.1](https://img.shields.io/badge/Version-0.1.1-informational?style=flat-square) ![AppVersion: latest](https://img.shields.io/badge/AppVersion-latest-informational?style=flat-square)
 
 CG-Wire Kitsu (production tracker for asset review) - official all-in-one image
 
@@ -37,7 +37,7 @@ CG-Wire Kitsu (production tracker for asset review) - official all-in-one image
 
 | Target | Type | Misconfigurations |
 | --- | --- | --- |
-| templates/deployment.yaml | helm | 17 |
+| templates/deployment.yaml | helm | 34 |
 | templates/pvc.yaml | helm | 0 |
 | templates/secret-key.yaml | helm | 0 |
 | templates/service.yaml | helm | 0 |
@@ -51,18 +51,39 @@ Container 'kitsu' of Deployment 'lamp-kitsu' should set 'securityContext.allowPr
 
 - Resolution: Set 'set containers[].securityContext.allowPrivilegeEscalation' to 'false'.
 - See: https://avd.aquasec.com/misconfig/ksv-0001
-- Location: `templates/deployment.yaml:28-50`
+- Location: `templates/deployment.yaml:43-65`
 
 ```
-28:         - name: kitsu
+43:         - name: kitsu
+44:           image: "cgwire/cgwire:latest"
+45:           imagePullPolicy: Always
+46:           envFrom:
+47:             - secretRef:
+48:                 name: lamp-kitsu-secret-key
+49:           ports:
+50:             - name: http
+51:               containerPort: 80
+52:
+```
+
+### KSV-0001 (MEDIUM): Can elevate its own privileges
+
+Container 'seed-postgres-data' of Deployment 'lamp-kitsu' should set 'securityContext.allowPrivilegeEscalation' to false
+
+- Resolution: Set 'set containers[].securityContext.allowPrivilegeEscalation' to 'false'.
+- See: https://avd.aquasec.com/misconfig/ksv-0001
+- Location: `templates/deployment.yaml:28-41`
+
+```
+28:         - name: seed-postgres-data
 29:           image: "cgwire/cgwire:latest"
 30:           imagePullPolicy: Always
-31:           envFrom:
-32:             - secretRef:
-33:                 name: lamp-kitsu-secret-key
-34:           ports:
-35:             - name: http
-36:               containerPort: 80
+31:           command:
+32:             - sh
+33:             - -c
+34:             - |
+35:               if [ -z "$(ls -A /mnt/pgdata-seed 2>/dev/null)" ]; then
+36:                 cp -a /var/lib/postgresql/. /mnt/pgdata-seed/
 37:
 ```
 
@@ -72,18 +93,39 @@ Container 'kitsu' of Deployment 'lamp-kitsu' should add 'ALL' to 'securityContex
 
 - Resolution: Add 'ALL' to containers[].securityContext.capabilities.drop.
 - See: https://avd.aquasec.com/misconfig/ksv-0003
-- Location: `templates/deployment.yaml:28-50`
+- Location: `templates/deployment.yaml:43-65`
 
 ```
-28:         - name: kitsu
+43:         - name: kitsu
+44:           image: "cgwire/cgwire:latest"
+45:           imagePullPolicy: Always
+46:           envFrom:
+47:             - secretRef:
+48:                 name: lamp-kitsu-secret-key
+49:           ports:
+50:             - name: http
+51:               containerPort: 80
+52:
+```
+
+### KSV-0003 (LOW): Default capabilities: some containers do not drop all
+
+Container 'seed-postgres-data' of Deployment 'lamp-kitsu' should add 'ALL' to 'securityContext.capabilities.drop'
+
+- Resolution: Add 'ALL' to containers[].securityContext.capabilities.drop.
+- See: https://avd.aquasec.com/misconfig/ksv-0003
+- Location: `templates/deployment.yaml:28-41`
+
+```
+28:         - name: seed-postgres-data
 29:           image: "cgwire/cgwire:latest"
 30:           imagePullPolicy: Always
-31:           envFrom:
-32:             - secretRef:
-33:                 name: lamp-kitsu-secret-key
-34:           ports:
-35:             - name: http
-36:               containerPort: 80
+31:           command:
+32:             - sh
+33:             - -c
+34:             - |
+35:               if [ -z "$(ls -A /mnt/pgdata-seed 2>/dev/null)" ]; then
+36:                 cp -a /var/lib/postgresql/. /mnt/pgdata-seed/
 37:
 ```
 
@@ -93,18 +135,39 @@ Container 'kitsu' of 'deployment' 'lamp-kitsu' in 'default' namespace should set
 
 - Resolution: Specify at least one unneeded capability in 'containers[].securityContext.capabilities.drop'
 - See: https://avd.aquasec.com/misconfig/ksv-0004
-- Location: `templates/deployment.yaml:28-50`
+- Location: `templates/deployment.yaml:43-65`
 
 ```
-28:         - name: kitsu
+43:         - name: kitsu
+44:           image: "cgwire/cgwire:latest"
+45:           imagePullPolicy: Always
+46:           envFrom:
+47:             - secretRef:
+48:                 name: lamp-kitsu-secret-key
+49:           ports:
+50:             - name: http
+51:               containerPort: 80
+52:
+```
+
+### KSV-0004 (LOW): Default capabilities: some containers do not drop any
+
+Container 'seed-postgres-data' of 'deployment' 'lamp-kitsu' in 'default' namespace should set securityContext.capabilities.drop
+
+- Resolution: Specify at least one unneeded capability in 'containers[].securityContext.capabilities.drop'
+- See: https://avd.aquasec.com/misconfig/ksv-0004
+- Location: `templates/deployment.yaml:28-41`
+
+```
+28:         - name: seed-postgres-data
 29:           image: "cgwire/cgwire:latest"
 30:           imagePullPolicy: Always
-31:           envFrom:
-32:             - secretRef:
-33:                 name: lamp-kitsu-secret-key
-34:           ports:
-35:             - name: http
-36:               containerPort: 80
+31:           command:
+32:             - sh
+33:             - -c
+34:             - |
+35:               if [ -z "$(ls -A /mnt/pgdata-seed 2>/dev/null)" ]; then
+36:                 cp -a /var/lib/postgresql/. /mnt/pgdata-seed/
 37:
 ```
 
@@ -114,18 +177,39 @@ Container 'kitsu' of Deployment 'lamp-kitsu' should set 'resources.limits.cpu'
 
 - Resolution: Set a limit value under 'containers[].resources.limits.cpu'.
 - See: https://avd.aquasec.com/misconfig/ksv-0011
-- Location: `templates/deployment.yaml:28-50`
+- Location: `templates/deployment.yaml:43-65`
 
 ```
-28:         - name: kitsu
+43:         - name: kitsu
+44:           image: "cgwire/cgwire:latest"
+45:           imagePullPolicy: Always
+46:           envFrom:
+47:             - secretRef:
+48:                 name: lamp-kitsu-secret-key
+49:           ports:
+50:             - name: http
+51:               containerPort: 80
+52:
+```
+
+### KSV-0011 (LOW): CPU not limited
+
+Container 'seed-postgres-data' of Deployment 'lamp-kitsu' should set 'resources.limits.cpu'
+
+- Resolution: Set a limit value under 'containers[].resources.limits.cpu'.
+- See: https://avd.aquasec.com/misconfig/ksv-0011
+- Location: `templates/deployment.yaml:28-41`
+
+```
+28:         - name: seed-postgres-data
 29:           image: "cgwire/cgwire:latest"
 30:           imagePullPolicy: Always
-31:           envFrom:
-32:             - secretRef:
-33:                 name: lamp-kitsu-secret-key
-34:           ports:
-35:             - name: http
-36:               containerPort: 80
+31:           command:
+32:             - sh
+33:             - -c
+34:             - |
+35:               if [ -z "$(ls -A /mnt/pgdata-seed 2>/dev/null)" ]; then
+36:                 cp -a /var/lib/postgresql/. /mnt/pgdata-seed/
 37:
 ```
 
@@ -135,18 +219,39 @@ Container 'kitsu' of Deployment 'lamp-kitsu' should set 'securityContext.runAsNo
 
 - Resolution: Set 'containers[].securityContext.runAsNonRoot' to true.
 - See: https://avd.aquasec.com/misconfig/ksv-0012
-- Location: `templates/deployment.yaml:28-50`
+- Location: `templates/deployment.yaml:43-65`
 
 ```
-28:         - name: kitsu
+43:         - name: kitsu
+44:           image: "cgwire/cgwire:latest"
+45:           imagePullPolicy: Always
+46:           envFrom:
+47:             - secretRef:
+48:                 name: lamp-kitsu-secret-key
+49:           ports:
+50:             - name: http
+51:               containerPort: 80
+52:
+```
+
+### KSV-0012 (MEDIUM): Runs as root user
+
+Container 'seed-postgres-data' of Deployment 'lamp-kitsu' should set 'securityContext.runAsNonRoot' to true
+
+- Resolution: Set 'containers[].securityContext.runAsNonRoot' to true.
+- See: https://avd.aquasec.com/misconfig/ksv-0012
+- Location: `templates/deployment.yaml:28-41`
+
+```
+28:         - name: seed-postgres-data
 29:           image: "cgwire/cgwire:latest"
 30:           imagePullPolicy: Always
-31:           envFrom:
-32:             - secretRef:
-33:                 name: lamp-kitsu-secret-key
-34:           ports:
-35:             - name: http
-36:               containerPort: 80
+31:           command:
+32:             - sh
+33:             - -c
+34:             - |
+35:               if [ -z "$(ls -A /mnt/pgdata-seed 2>/dev/null)" ]; then
+36:                 cp -a /var/lib/postgresql/. /mnt/pgdata-seed/
 37:
 ```
 
@@ -156,18 +261,39 @@ Container 'kitsu' of Deployment 'lamp-kitsu' should specify an image tag
 
 - Resolution: Use a specific container image tag that is not 'latest'.
 - See: https://avd.aquasec.com/misconfig/ksv-0013
-- Location: `templates/deployment.yaml:28-50`
+- Location: `templates/deployment.yaml:43-65`
 
 ```
-28:         - name: kitsu
+43:         - name: kitsu
+44:           image: "cgwire/cgwire:latest"
+45:           imagePullPolicy: Always
+46:           envFrom:
+47:             - secretRef:
+48:                 name: lamp-kitsu-secret-key
+49:           ports:
+50:             - name: http
+51:               containerPort: 80
+52:
+```
+
+### KSV-0013 (MEDIUM): Image tag ":latest" used
+
+Container 'seed-postgres-data' of Deployment 'lamp-kitsu' should specify an image tag
+
+- Resolution: Use a specific container image tag that is not 'latest'.
+- See: https://avd.aquasec.com/misconfig/ksv-0013
+- Location: `templates/deployment.yaml:28-41`
+
+```
+28:         - name: seed-postgres-data
 29:           image: "cgwire/cgwire:latest"
 30:           imagePullPolicy: Always
-31:           envFrom:
-32:             - secretRef:
-33:                 name: lamp-kitsu-secret-key
-34:           ports:
-35:             - name: http
-36:               containerPort: 80
+31:           command:
+32:             - sh
+33:             - -c
+34:             - |
+35:               if [ -z "$(ls -A /mnt/pgdata-seed 2>/dev/null)" ]; then
+36:                 cp -a /var/lib/postgresql/. /mnt/pgdata-seed/
 37:
 ```
 
@@ -177,18 +303,102 @@ Container 'kitsu' of Deployment 'lamp-kitsu' should set 'securityContext.readOnl
 
 - Resolution: Change 'containers[].securityContext.readOnlyRootFilesystem' to 'true'.
 - See: https://avd.aquasec.com/misconfig/ksv-0014
-- Location: `templates/deployment.yaml:28-50`
+- Location: `templates/deployment.yaml:43-65`
 
 ```
-28:         - name: kitsu
+43:         - name: kitsu
+44:           image: "cgwire/cgwire:latest"
+45:           imagePullPolicy: Always
+46:           envFrom:
+47:             - secretRef:
+48:                 name: lamp-kitsu-secret-key
+49:           ports:
+50:             - name: http
+51:               containerPort: 80
+52:
+```
+
+### KSV-0014 (HIGH): Root file system is not read-only
+
+Container 'seed-postgres-data' of Deployment 'lamp-kitsu' should set 'securityContext.readOnlyRootFilesystem' to true
+
+- Resolution: Change 'containers[].securityContext.readOnlyRootFilesystem' to 'true'.
+- See: https://avd.aquasec.com/misconfig/ksv-0014
+- Location: `templates/deployment.yaml:28-41`
+
+```
+28:         - name: seed-postgres-data
 29:           image: "cgwire/cgwire:latest"
 30:           imagePullPolicy: Always
-31:           envFrom:
-32:             - secretRef:
-33:                 name: lamp-kitsu-secret-key
-34:           ports:
-35:             - name: http
-36:               containerPort: 80
+31:           command:
+32:             - sh
+33:             - -c
+34:             - |
+35:               if [ -z "$(ls -A /mnt/pgdata-seed 2>/dev/null)" ]; then
+36:                 cp -a /var/lib/postgresql/. /mnt/pgdata-seed/
+37:
+```
+
+### KSV-0015 (LOW): CPU requests not specified
+
+Container 'seed-postgres-data' of Deployment 'lamp-kitsu' should set 'resources.requests.cpu'
+
+- Resolution: Set 'containers[].resources.requests.cpu'.
+- See: https://avd.aquasec.com/misconfig/ksv-0015
+- Location: `templates/deployment.yaml:28-41`
+
+```
+28:         - name: seed-postgres-data
+29:           image: "cgwire/cgwire:latest"
+30:           imagePullPolicy: Always
+31:           command:
+32:             - sh
+33:             - -c
+34:             - |
+35:               if [ -z "$(ls -A /mnt/pgdata-seed 2>/dev/null)" ]; then
+36:                 cp -a /var/lib/postgresql/. /mnt/pgdata-seed/
+37:
+```
+
+### KSV-0016 (LOW): Memory requests not specified
+
+Container 'seed-postgres-data' of Deployment 'lamp-kitsu' should set 'resources.requests.memory'
+
+- Resolution: Set 'containers[].resources.requests.memory'.
+- See: https://avd.aquasec.com/misconfig/ksv-0016
+- Location: `templates/deployment.yaml:28-41`
+
+```
+28:         - name: seed-postgres-data
+29:           image: "cgwire/cgwire:latest"
+30:           imagePullPolicy: Always
+31:           command:
+32:             - sh
+33:             - -c
+34:             - |
+35:               if [ -z "$(ls -A /mnt/pgdata-seed 2>/dev/null)" ]; then
+36:                 cp -a /var/lib/postgresql/. /mnt/pgdata-seed/
+37:
+```
+
+### KSV-0018 (LOW): Memory not limited
+
+Container 'seed-postgres-data' of Deployment 'lamp-kitsu' should set 'resources.limits.memory'
+
+- Resolution: Set a limit value under 'containers[].resources.limits.memory'.
+- See: https://avd.aquasec.com/misconfig/ksv-0018
+- Location: `templates/deployment.yaml:28-41`
+
+```
+28:         - name: seed-postgres-data
+29:           image: "cgwire/cgwire:latest"
+30:           imagePullPolicy: Always
+31:           command:
+32:             - sh
+33:             - -c
+34:             - |
+35:               if [ -z "$(ls -A /mnt/pgdata-seed 2>/dev/null)" ]; then
+36:                 cp -a /var/lib/postgresql/. /mnt/pgdata-seed/
 37:
 ```
 
@@ -198,18 +408,39 @@ Container 'kitsu' of Deployment 'lamp-kitsu' should set 'securityContext.runAsUs
 
 - Resolution: Set 'containers[].securityContext.runAsUser' to an integer > 10000.
 - See: https://avd.aquasec.com/misconfig/ksv-0020
-- Location: `templates/deployment.yaml:28-50`
+- Location: `templates/deployment.yaml:43-65`
 
 ```
-28:         - name: kitsu
+43:         - name: kitsu
+44:           image: "cgwire/cgwire:latest"
+45:           imagePullPolicy: Always
+46:           envFrom:
+47:             - secretRef:
+48:                 name: lamp-kitsu-secret-key
+49:           ports:
+50:             - name: http
+51:               containerPort: 80
+52:
+```
+
+### KSV-0020 (LOW): Runs with UID <= 10000
+
+Container 'seed-postgres-data' of Deployment 'lamp-kitsu' should set 'securityContext.runAsUser' > 10000
+
+- Resolution: Set 'containers[].securityContext.runAsUser' to an integer > 10000.
+- See: https://avd.aquasec.com/misconfig/ksv-0020
+- Location: `templates/deployment.yaml:28-41`
+
+```
+28:         - name: seed-postgres-data
 29:           image: "cgwire/cgwire:latest"
 30:           imagePullPolicy: Always
-31:           envFrom:
-32:             - secretRef:
-33:                 name: lamp-kitsu-secret-key
-34:           ports:
-35:             - name: http
-36:               containerPort: 80
+31:           command:
+32:             - sh
+33:             - -c
+34:             - |
+35:               if [ -z "$(ls -A /mnt/pgdata-seed 2>/dev/null)" ]; then
+36:                 cp -a /var/lib/postgresql/. /mnt/pgdata-seed/
 37:
 ```
 
@@ -219,18 +450,39 @@ Container 'kitsu' of Deployment 'lamp-kitsu' should set 'securityContext.runAsGr
 
 - Resolution: Set 'containers[].securityContext.runAsGroup' to an integer > 10000.
 - See: https://avd.aquasec.com/misconfig/ksv-0021
-- Location: `templates/deployment.yaml:28-50`
+- Location: `templates/deployment.yaml:43-65`
 
 ```
-28:         - name: kitsu
+43:         - name: kitsu
+44:           image: "cgwire/cgwire:latest"
+45:           imagePullPolicy: Always
+46:           envFrom:
+47:             - secretRef:
+48:                 name: lamp-kitsu-secret-key
+49:           ports:
+50:             - name: http
+51:               containerPort: 80
+52:
+```
+
+### KSV-0021 (LOW): Runs with GID <= 10000
+
+Container 'seed-postgres-data' of Deployment 'lamp-kitsu' should set 'securityContext.runAsGroup' > 10000
+
+- Resolution: Set 'containers[].securityContext.runAsGroup' to an integer > 10000.
+- See: https://avd.aquasec.com/misconfig/ksv-0021
+- Location: `templates/deployment.yaml:28-41`
+
+```
+28:         - name: seed-postgres-data
 29:           image: "cgwire/cgwire:latest"
 30:           imagePullPolicy: Always
-31:           envFrom:
-32:             - secretRef:
-33:                 name: lamp-kitsu-secret-key
-34:           ports:
-35:             - name: http
-36:               containerPort: 80
+31:           command:
+32:             - sh
+33:             - -c
+34:             - |
+35:               if [ -z "$(ls -A /mnt/pgdata-seed 2>/dev/null)" ]; then
+36:                 cp -a /var/lib/postgresql/. /mnt/pgdata-seed/
 37:
 ```
 
@@ -240,19 +492,40 @@ Either Pod or Container should set 'securityContext.seccompProfile.type' to 'Run
 
 - Resolution: Set 'spec.securityContext.seccompProfile.type', 'spec.containers[*].securityContext.seccompProfile' and 'spec.initContainers[*].securityContext.seccompProfile' to 'RuntimeDefault' or undefined.
 - See: https://avd.aquasec.com/misconfig/ksv-0030
-- Location: `templates/deployment.yaml:28-50`
+- Location: `templates/deployment.yaml:28-41`
 
 ```
-28:         - name: kitsu
+28:         - name: seed-postgres-data
 29:           image: "cgwire/cgwire:latest"
 30:           imagePullPolicy: Always
-31:           envFrom:
-32:             - secretRef:
-33:                 name: lamp-kitsu-secret-key
-34:           ports:
-35:             - name: http
-36:               containerPort: 80
+31:           command:
+32:             - sh
+33:             - -c
+34:             - |
+35:               if [ -z "$(ls -A /mnt/pgdata-seed 2>/dev/null)" ]; then
+36:                 cp -a /var/lib/postgresql/. /mnt/pgdata-seed/
 37:
+```
+
+### KSV-0030 (LOW): Runtime/Default Seccomp profile not set
+
+Either Pod or Container should set 'securityContext.seccompProfile.type' to 'RuntimeDefault'
+
+- Resolution: Set 'spec.securityContext.seccompProfile.type', 'spec.containers[*].securityContext.seccompProfile' and 'spec.initContainers[*].securityContext.seccompProfile' to 'RuntimeDefault' or undefined.
+- See: https://avd.aquasec.com/misconfig/ksv-0030
+- Location: `templates/deployment.yaml:43-65`
+
+```
+43:         - name: kitsu
+44:           image: "cgwire/cgwire:latest"
+45:           imagePullPolicy: Always
+46:           envFrom:
+47:             - secretRef:
+48:                 name: lamp-kitsu-secret-key
+49:           ports:
+50:             - name: http
+51:               containerPort: 80
+52:
 ```
 
 ### KSV-0104 (MEDIUM): Seccomp policies disabled
@@ -261,18 +534,39 @@ container "kitsu" of deployment "lamp-kitsu" in "default" namespace should speci
 
 - Resolution: Specify seccomp either by annotation or by seccomp profile type having allowed values as per pod security standards
 - See: https://avd.aquasec.com/misconfig/ksv-0104
-- Location: `templates/deployment.yaml:28-50`
+- Location: `templates/deployment.yaml:43-65`
 
 ```
-28:         - name: kitsu
+43:         - name: kitsu
+44:           image: "cgwire/cgwire:latest"
+45:           imagePullPolicy: Always
+46:           envFrom:
+47:             - secretRef:
+48:                 name: lamp-kitsu-secret-key
+49:           ports:
+50:             - name: http
+51:               containerPort: 80
+52:
+```
+
+### KSV-0104 (MEDIUM): Seccomp policies disabled
+
+container "seed-postgres-data" of deployment "lamp-kitsu" in "default" namespace should specify a seccomp profile
+
+- Resolution: Specify seccomp either by annotation or by seccomp profile type having allowed values as per pod security standards
+- See: https://avd.aquasec.com/misconfig/ksv-0104
+- Location: `templates/deployment.yaml:28-41`
+
+```
+28:         - name: seed-postgres-data
 29:           image: "cgwire/cgwire:latest"
 30:           imagePullPolicy: Always
-31:           envFrom:
-32:             - secretRef:
-33:                 name: lamp-kitsu-secret-key
-34:           ports:
-35:             - name: http
-36:               containerPort: 80
+31:           command:
+32:             - sh
+33:             - -c
+34:             - |
+35:               if [ -z "$(ls -A /mnt/pgdata-seed 2>/dev/null)" ]; then
+36:                 cp -a /var/lib/postgresql/. /mnt/pgdata-seed/
 37:
 ```
 
@@ -282,19 +576,40 @@ container should drop all
 
 - Resolution: Set 'spec.containers[*].securityContext.capabilities.drop' to 'ALL' and only add 'NET_BIND_SERVICE' to 'spec.containers[*].securityContext.capabilities.add'.
 - See: https://avd.aquasec.com/misconfig/ksv-0106
-- Location: `templates/deployment.yaml:28-50`
+- Location: `templates/deployment.yaml:28-41`
 
 ```
-28:         - name: kitsu
+28:         - name: seed-postgres-data
 29:           image: "cgwire/cgwire:latest"
 30:           imagePullPolicy: Always
-31:           envFrom:
-32:             - secretRef:
-33:                 name: lamp-kitsu-secret-key
-34:           ports:
-35:             - name: http
-36:               containerPort: 80
+31:           command:
+32:             - sh
+33:             - -c
+34:             - |
+35:               if [ -z "$(ls -A /mnt/pgdata-seed 2>/dev/null)" ]; then
+36:                 cp -a /var/lib/postgresql/. /mnt/pgdata-seed/
 37:
+```
+
+### KSV-0106 (LOW): Container capabilities must only include NET_BIND_SERVICE
+
+container should drop all
+
+- Resolution: Set 'spec.containers[*].securityContext.capabilities.drop' to 'ALL' and only add 'NET_BIND_SERVICE' to 'spec.containers[*].securityContext.capabilities.add'.
+- See: https://avd.aquasec.com/misconfig/ksv-0106
+- Location: `templates/deployment.yaml:43-65`
+
+```
+43:         - name: kitsu
+44:           image: "cgwire/cgwire:latest"
+45:           imagePullPolicy: Always
+46:           envFrom:
+47:             - secretRef:
+48:                 name: lamp-kitsu-secret-key
+49:           ports:
+50:             - name: http
+51:               containerPort: 80
+52:
 ```
 
 ### KSV-0110 (LOW): Workloads in the default namespace
@@ -309,7 +624,7 @@ deployment lamp-kitsu in default namespace should set metadata.namespace to a no
 4: metadata:
 5:   name: lamp-kitsu
 6:   labels:
-7:     helm.sh/chart: lamp-kitsu-0.1.0
+7:     helm.sh/chart: lamp-kitsu-0.1.1
 8:     app.kubernetes.io/name: lamp-kitsu
 9:     app.kubernetes.io/instance: lamp-kitsu
 10:     app.kubernetes.io/version: "latest"
@@ -329,19 +644,40 @@ container lamp-kitsu in default namespace is using the default security context
 
 - Resolution: To enhance security, it is strongly recommended not to rely on the default security context. Instead, it is advisable to explicitly define the required security parameters (such as runAsNonRoot, capabilities, readOnlyRootFilesystem, etc.) within the security context.
 - See: https://avd.aquasec.com/misconfig/ksv-0118
-- Location: `templates/deployment.yaml:28-50`
+- Location: `templates/deployment.yaml:28-41`
 
 ```
-28:         - name: kitsu
+28:         - name: seed-postgres-data
 29:           image: "cgwire/cgwire:latest"
 30:           imagePullPolicy: Always
-31:           envFrom:
-32:             - secretRef:
-33:                 name: lamp-kitsu-secret-key
-34:           ports:
-35:             - name: http
-36:               containerPort: 80
+31:           command:
+32:             - sh
+33:             - -c
+34:             - |
+35:               if [ -z "$(ls -A /mnt/pgdata-seed 2>/dev/null)" ]; then
+36:                 cp -a /var/lib/postgresql/. /mnt/pgdata-seed/
 37:
+```
+
+### KSV-0118 (HIGH): Default security context configured
+
+container lamp-kitsu in default namespace is using the default security context
+
+- Resolution: To enhance security, it is strongly recommended not to rely on the default security context. Instead, it is advisable to explicitly define the required security parameters (such as runAsNonRoot, capabilities, readOnlyRootFilesystem, etc.) within the security context.
+- See: https://avd.aquasec.com/misconfig/ksv-0118
+- Location: `templates/deployment.yaml:43-65`
+
+```
+43:         - name: kitsu
+44:           image: "cgwire/cgwire:latest"
+45:           imagePullPolicy: Always
+46:           envFrom:
+47:             - secretRef:
+48:                 name: lamp-kitsu-secret-key
+49:           ports:
+50:             - name: http
+51:               containerPort: 80
+52:
 ```
 
 ### KSV-0118 (HIGH): Default security context configured
@@ -350,18 +686,18 @@ deployment lamp-kitsu in default namespace is using the default security context
 
 - Resolution: To enhance security, it is strongly recommended not to rely on the default security context. Instead, it is advisable to explicitly define the required security parameters (such as runAsNonRoot, capabilities, readOnlyRootFilesystem, etc.) within the security context.
 - See: https://avd.aquasec.com/misconfig/ksv-0118
-- Location: `templates/deployment.yaml:25-54`
+- Location: `templates/deployment.yaml:25-69`
 
 ```
 25:     spec:
 26:       serviceAccountName: lamp-kitsu
-27:       containers:
-28:         - name: kitsu
+27:       initContainers:
+28:         - name: seed-postgres-data
 29:           image: "cgwire/cgwire:latest"
 30:           imagePullPolicy: Always
-31:           envFrom:
-32:             - secretRef:
-33:                 name: lamp-kitsu-secret-key
+31:           command:
+32:             - sh
+33:             - -c
 34:
 ```
 
@@ -371,17 +707,38 @@ Container kitsu in deployment lamp-kitsu (namespace: default) uses an image from
 
 - Resolution: Use images from trusted registries.
 - See: https://avd.aquasec.com/misconfig/ksv-0125
-- Location: `templates/deployment.yaml:28-50`
+- Location: `templates/deployment.yaml:43-65`
 
 ```
-28:         - name: kitsu
+43:         - name: kitsu
+44:           image: "cgwire/cgwire:latest"
+45:           imagePullPolicy: Always
+46:           envFrom:
+47:             - secretRef:
+48:                 name: lamp-kitsu-secret-key
+49:           ports:
+50:             - name: http
+51:               containerPort: 80
+52:
+```
+
+### KSV-0125 (MEDIUM): Restrict container images to trusted registries
+
+Container seed-postgres-data in deployment lamp-kitsu (namespace: default) uses an image from an untrusted registry.
+
+- Resolution: Use images from trusted registries.
+- See: https://avd.aquasec.com/misconfig/ksv-0125
+- Location: `templates/deployment.yaml:28-41`
+
+```
+28:         - name: seed-postgres-data
 29:           image: "cgwire/cgwire:latest"
 30:           imagePullPolicy: Always
-31:           envFrom:
-32:             - secretRef:
-33:                 name: lamp-kitsu-secret-key
-34:           ports:
-35:             - name: http
-36:               containerPort: 80
+31:           command:
+32:             - sh
+33:             - -c
+34:             - |
+35:               if [ -z "$(ls -A /mnt/pgdata-seed 2>/dev/null)" ]; then
+36:                 cp -a /var/lib/postgresql/. /mnt/pgdata-seed/
 37:
 ```
