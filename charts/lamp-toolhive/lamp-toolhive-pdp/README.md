@@ -1,6 +1,6 @@
 # lamp-toolhive-pdp
 
-![Version: 0.3.0](https://img.shields.io/badge/Version-0.3.0-informational?style=flat-square)
+![Version: 0.3.1](https://img.shields.io/badge/Version-0.3.1-informational?style=flat-square)
 
 Human-in-the-loop policy decision point for ToolHive httpv1 authorization - holds a tool call until a person approves or denies it through the Hermes hitl plugin
 
@@ -22,7 +22,7 @@ Human-in-the-loop policy decision point for ToolHive httpv1 authorization - hold
 | hermes.url | string | `""` |  |
 | image.name | string | `"registry.gitlab.com/from-the-lamp/infra/docker-images/lamp-toolhive-pdp"` |  |
 | image.pullPolicy | string | `"IfNotPresent"` |  |
-| image.tag | string | `"0.3.0"` |  |
+| image.tag | string | `"0.3.1"` |  |
 | maxPending | int | `5` |  |
 | name | string | `"toolhive-pdp"` |  |
 | resources.limits.memory | string | `"64Mi"` |  |

@@ -1,6 +1,6 @@
 # lamp-toolhive-mcps
 
-![Version: 0.0.102](https://img.shields.io/badge/Version-0.0.102-informational?style=flat-square)
+![Version: 0.0.103](https://img.shields.io/badge/Version-0.0.103-informational?style=flat-square)
 
 ## Values
 
@@ -264,7 +264,7 @@
 | templates/immich/mcpserver.yaml | helm | 0 |
 | templates/kubernetes/externalsecret.yaml | helm | 0 |
 | templates/kubernetes/mcpserver.yaml | helm | 0 |
-| templates/kubernetes/rbac.yaml | helm | 0 |
+| templates/kubernetes/rbac.yaml | helm | 1 |
 | templates/letsfg/mcpserver.yaml | helm | 0 |
 | templates/linkedin/mcpserver.yaml | helm | 0 |
 | templates/oracle/externalsecret.yaml | helm | 0 |
@@ -280,3 +280,19 @@
 | templates/ssh/mcpserver.yaml | helm | 0 |
 | templates/thegraph/externalsecret.yaml | helm | 0 |
 | templates/thegraph/mcpserver.yaml | helm | 0 |
+
+## templates/kubernetes/rbac.yaml
+
+### KSV-0053 (HIGH): Exec into Pods
+
+ClusterRole 'toolhive-mcp-pods-exec' should not have access to resource '["pods/exec"]' for verbs ["create", "update", "patch", "delete", "deletecollection", "impersonate", "*"]
+
+- Resolution: Remove write permission verbs for resource 'pods/exec'
+- See: https://avd.aquasec.com/misconfig/ksv-0053
+- Location: `templates/kubernetes/rbac.yaml:7-9`
+
+```
+7:   - apiGroups: [""]
+8:     resources: ["pods/exec"]
+9:     verbs: ["create"]
+```

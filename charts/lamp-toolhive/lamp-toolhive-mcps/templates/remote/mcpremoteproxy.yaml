@@ -17,6 +17,10 @@ spec:
   toolConfigRef:
     name: {{ $item.name }}-tool-config
   {{- end }}
+  {{- with $item.authzConfigRef }}
+  authzConfigRef:
+    name: {{ . }}
+  {{- end }}
   {{- with $item.headers }}
   headerForward:
     addHeadersFromSecret:

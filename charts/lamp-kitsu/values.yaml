@@ -1,0 +1,39 @@
+image:
+  repository: cgwire/cgwire
+  tag: ""
+  pullPolicy: Always
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 512Mi
+  limits:
+    memory: 2Gi
+
+persistence:
+  size: 20Gi
+  storageClass: local-path
+  accessMode: ReadWriteOnce
+
+secretKey:
+  remoteSecretKey: platform/kitsu
+  property: secret_key
+
+externalSecrets:
+  kind: ClusterSecretStore
+  name: vault
+  refreshInterval: 1h
+  creationPolicy: Owner
+
+service:
+  type: ClusterIP
+  port: 80
+  annotations: {}
+
+serviceAccount:
+  create: true
+  name: ""
+  annotations: {}
+
+nameOverride: ""
+fullnameOverride: ""
