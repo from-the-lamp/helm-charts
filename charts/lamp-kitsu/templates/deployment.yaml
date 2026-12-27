@@ -43,8 +43,12 @@ spec:
             - secretRef:
                 name: {{ include "kitsu.fullname" . }}-oidc
             {{- end }}
-          {{- if .Values.oidc.enabled }}
           env:
+            - name: DOMAIN_NAME
+              value: {{ .Values.domainName | quote }}
+            - name: DOMAIN_PROTOCOL
+              value: {{ .Values.domainProtocol | quote }}
+            {{- if .Values.oidc.enabled }}
             - name: OIDC_ENABLED
               value: "True"
             - name: OIDC_IDP_NAME
@@ -55,7 +59,7 @@ spec:
               value: {{ .Values.oidc.scopes | quote }}
             - name: OIDC_REQUIRE_EMAIL_VERIFIED
               value: {{ .Values.oidc.requireEmailVerified | quote }}
-          {{- end }}
+            {{- end }}
           ports:
             - name: http
               containerPort: 80

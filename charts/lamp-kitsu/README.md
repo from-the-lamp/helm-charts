@@ -1,6 +1,6 @@
 # lamp-kitsu
 
-![Version: 0.1.2](https://img.shields.io/badge/Version-0.1.2-informational?style=flat-square) ![AppVersion: latest](https://img.shields.io/badge/AppVersion-latest-informational?style=flat-square)
+![Version: 0.1.3](https://img.shields.io/badge/Version-0.1.3-informational?style=flat-square) ![AppVersion: latest](https://img.shields.io/badge/AppVersion-latest-informational?style=flat-square)
 
 CG-Wire Kitsu (production tracker for asset review) - official all-in-one image
 
@@ -8,6 +8,8 @@ CG-Wire Kitsu (production tracker for asset review) - official all-in-one image
 
 | Key | Type | Default | Description |
 |-----|------|---------|-------------|
+| domainName | string | `""` |  |
+| domainProtocol | string | `"https"` |  |
 | externalSecrets.creationPolicy | string | `"Owner"` |  |
 | externalSecrets.kind | string | `"ClusterSecretStore"` |  |
 | externalSecrets.name | string | `"vault"` |  |
@@ -59,7 +61,7 @@ Container 'kitsu' of Deployment 'lamp-kitsu' should set 'securityContext.allowPr
 
 - Resolution: Set 'set containers[].securityContext.allowPrivilegeEscalation' to 'false'.
 - See: https://avd.aquasec.com/misconfig/ksv-0001
-- Location: `templates/deployment.yaml:43-65`
+- Location: `templates/deployment.yaml:43-70`
 
 ```
 43:         - name: kitsu
@@ -68,9 +70,9 @@ Container 'kitsu' of Deployment 'lamp-kitsu' should set 'securityContext.allowPr
 46:           envFrom:
 47:             - secretRef:
 48:                 name: lamp-kitsu-secret-key
-49:           ports:
-50:             - name: http
-51:               containerPort: 80
+49:           env:
+50:             - name: DOMAIN_NAME
+51:               value: ""
 52:
 ```
 
@@ -101,7 +103,7 @@ Container 'kitsu' of Deployment 'lamp-kitsu' should add 'ALL' to 'securityContex
 
 - Resolution: Add 'ALL' to containers[].securityContext.capabilities.drop.
 - See: https://avd.aquasec.com/misconfig/ksv-0003
-- Location: `templates/deployment.yaml:43-65`
+- Location: `templates/deployment.yaml:43-70`
 
 ```
 43:         - name: kitsu
@@ -110,9 +112,9 @@ Container 'kitsu' of Deployment 'lamp-kitsu' should add 'ALL' to 'securityContex
 46:           envFrom:
 47:             - secretRef:
 48:                 name: lamp-kitsu-secret-key
-49:           ports:
-50:             - name: http
-51:               containerPort: 80
+49:           env:
+50:             - name: DOMAIN_NAME
+51:               value: ""
 52:
 ```
 
@@ -143,7 +145,7 @@ Container 'kitsu' of 'deployment' 'lamp-kitsu' in 'default' namespace should set
 
 - Resolution: Specify at least one unneeded capability in 'containers[].securityContext.capabilities.drop'
 - See: https://avd.aquasec.com/misconfig/ksv-0004
-- Location: `templates/deployment.yaml:43-65`
+- Location: `templates/deployment.yaml:43-70`
 
 ```
 43:         - name: kitsu
@@ -152,9 +154,9 @@ Container 'kitsu' of 'deployment' 'lamp-kitsu' in 'default' namespace should set
 46:           envFrom:
 47:             - secretRef:
 48:                 name: lamp-kitsu-secret-key
-49:           ports:
-50:             - name: http
-51:               containerPort: 80
+49:           env:
+50:             - name: DOMAIN_NAME
+51:               value: ""
 52:
 ```
 
@@ -185,7 +187,7 @@ Container 'kitsu' of Deployment 'lamp-kitsu' should set 'resources.limits.cpu'
 
 - Resolution: Set a limit value under 'containers[].resources.limits.cpu'.
 - See: https://avd.aquasec.com/misconfig/ksv-0011
-- Location: `templates/deployment.yaml:43-65`
+- Location: `templates/deployment.yaml:43-70`
 
 ```
 43:         - name: kitsu
@@ -194,9 +196,9 @@ Container 'kitsu' of Deployment 'lamp-kitsu' should set 'resources.limits.cpu'
 46:           envFrom:
 47:             - secretRef:
 48:                 name: lamp-kitsu-secret-key
-49:           ports:
-50:             - name: http
-51:               containerPort: 80
+49:           env:
+50:             - name: DOMAIN_NAME
+51:               value: ""
 52:
 ```
 
@@ -227,7 +229,7 @@ Container 'kitsu' of Deployment 'lamp-kitsu' should set 'securityContext.runAsNo
 
 - Resolution: Set 'containers[].securityContext.runAsNonRoot' to true.
 - See: https://avd.aquasec.com/misconfig/ksv-0012
-- Location: `templates/deployment.yaml:43-65`
+- Location: `templates/deployment.yaml:43-70`
 
 ```
 43:         - name: kitsu
@@ -236,9 +238,9 @@ Container 'kitsu' of Deployment 'lamp-kitsu' should set 'securityContext.runAsNo
 46:           envFrom:
 47:             - secretRef:
 48:                 name: lamp-kitsu-secret-key
-49:           ports:
-50:             - name: http
-51:               containerPort: 80
+49:           env:
+50:             - name: DOMAIN_NAME
+51:               value: ""
 52:
 ```
 
@@ -269,7 +271,7 @@ Container 'kitsu' of Deployment 'lamp-kitsu' should specify an image tag
 
 - Resolution: Use a specific container image tag that is not 'latest'.
 - See: https://avd.aquasec.com/misconfig/ksv-0013
-- Location: `templates/deployment.yaml:43-65`
+- Location: `templates/deployment.yaml:43-70`
 
 ```
 43:         - name: kitsu
@@ -278,9 +280,9 @@ Container 'kitsu' of Deployment 'lamp-kitsu' should specify an image tag
 46:           envFrom:
 47:             - secretRef:
 48:                 name: lamp-kitsu-secret-key
-49:           ports:
-50:             - name: http
-51:               containerPort: 80
+49:           env:
+50:             - name: DOMAIN_NAME
+51:               value: ""
 52:
 ```
 
@@ -311,7 +313,7 @@ Container 'kitsu' of Deployment 'lamp-kitsu' should set 'securityContext.readOnl
 
 - Resolution: Change 'containers[].securityContext.readOnlyRootFilesystem' to 'true'.
 - See: https://avd.aquasec.com/misconfig/ksv-0014
-- Location: `templates/deployment.yaml:43-65`
+- Location: `templates/deployment.yaml:43-70`
 
 ```
 43:         - name: kitsu
@@ -320,9 +322,9 @@ Container 'kitsu' of Deployment 'lamp-kitsu' should set 'securityContext.readOnl
 46:           envFrom:
 47:             - secretRef:
 48:                 name: lamp-kitsu-secret-key
-49:           ports:
-50:             - name: http
-51:               containerPort: 80
+49:           env:
+50:             - name: DOMAIN_NAME
+51:               value: ""
 52:
 ```
 
@@ -416,7 +418,7 @@ Container 'kitsu' of Deployment 'lamp-kitsu' should set 'securityContext.runAsUs
 
 - Resolution: Set 'containers[].securityContext.runAsUser' to an integer > 10000.
 - See: https://avd.aquasec.com/misconfig/ksv-0020
-- Location: `templates/deployment.yaml:43-65`
+- Location: `templates/deployment.yaml:43-70`
 
 ```
 43:         - name: kitsu
@@ -425,9 +427,9 @@ Container 'kitsu' of Deployment 'lamp-kitsu' should set 'securityContext.runAsUs
 46:           envFrom:
 47:             - secretRef:
 48:                 name: lamp-kitsu-secret-key
-49:           ports:
-50:             - name: http
-51:               containerPort: 80
+49:           env:
+50:             - name: DOMAIN_NAME
+51:               value: ""
 52:
 ```
 
@@ -458,7 +460,7 @@ Container 'kitsu' of Deployment 'lamp-kitsu' should set 'securityContext.runAsGr
 
 - Resolution: Set 'containers[].securityContext.runAsGroup' to an integer > 10000.
 - See: https://avd.aquasec.com/misconfig/ksv-0021
-- Location: `templates/deployment.yaml:43-65`
+- Location: `templates/deployment.yaml:43-70`
 
 ```
 43:         - name: kitsu
@@ -467,9 +469,9 @@ Container 'kitsu' of Deployment 'lamp-kitsu' should set 'securityContext.runAsGr
 46:           envFrom:
 47:             - secretRef:
 48:                 name: lamp-kitsu-secret-key
-49:           ports:
-50:             - name: http
-51:               containerPort: 80
+49:           env:
+50:             - name: DOMAIN_NAME
+51:               value: ""
 52:
 ```
 
@@ -521,7 +523,7 @@ Either Pod or Container should set 'securityContext.seccompProfile.type' to 'Run
 
 - Resolution: Set 'spec.securityContext.seccompProfile.type', 'spec.containers[*].securityContext.seccompProfile' and 'spec.initContainers[*].securityContext.seccompProfile' to 'RuntimeDefault' or undefined.
 - See: https://avd.aquasec.com/misconfig/ksv-0030
-- Location: `templates/deployment.yaml:43-65`
+- Location: `templates/deployment.yaml:43-70`
 
 ```
 43:         - name: kitsu
@@ -530,9 +532,9 @@ Either Pod or Container should set 'securityContext.seccompProfile.type' to 'Run
 46:           envFrom:
 47:             - secretRef:
 48:                 name: lamp-kitsu-secret-key
-49:           ports:
-50:             - name: http
-51:               containerPort: 80
+49:           env:
+50:             - name: DOMAIN_NAME
+51:               value: ""
 52:
 ```
 
@@ -542,7 +544,7 @@ container "kitsu" of deployment "lamp-kitsu" in "default" namespace should speci
 
 - Resolution: Specify seccomp either by annotation or by seccomp profile type having allowed values as per pod security standards
 - See: https://avd.aquasec.com/misconfig/ksv-0104
-- Location: `templates/deployment.yaml:43-65`
+- Location: `templates/deployment.yaml:43-70`
 
 ```
 43:         - name: kitsu
@@ -551,9 +553,9 @@ container "kitsu" of deployment "lamp-kitsu" in "default" namespace should speci
 46:           envFrom:
 47:             - secretRef:
 48:                 name: lamp-kitsu-secret-key
-49:           ports:
-50:             - name: http
-51:               containerPort: 80
+49:           env:
+50:             - name: DOMAIN_NAME
+51:               value: ""
 52:
 ```
 
@@ -605,7 +607,7 @@ container should drop all
 
 - Resolution: Set 'spec.containers[*].securityContext.capabilities.drop' to 'ALL' and only add 'NET_BIND_SERVICE' to 'spec.containers[*].securityContext.capabilities.add'.
 - See: https://avd.aquasec.com/misconfig/ksv-0106
-- Location: `templates/deployment.yaml:43-65`
+- Location: `templates/deployment.yaml:43-70`
 
 ```
 43:         - name: kitsu
@@ -614,9 +616,9 @@ container should drop all
 46:           envFrom:
 47:             - secretRef:
 48:                 name: lamp-kitsu-secret-key
-49:           ports:
-50:             - name: http
-51:               containerPort: 80
+49:           env:
+50:             - name: DOMAIN_NAME
+51:               value: ""
 52:
 ```
 
@@ -632,7 +634,7 @@ deployment lamp-kitsu in default namespace should set metadata.namespace to a no
 4: metadata:
 5:   name: lamp-kitsu
 6:   labels:
-7:     helm.sh/chart: lamp-kitsu-0.1.2
+7:     helm.sh/chart: lamp-kitsu-0.1.3
 8:     app.kubernetes.io/name: lamp-kitsu
 9:     app.kubernetes.io/instance: lamp-kitsu
 10:     app.kubernetes.io/version: "latest"
@@ -673,7 +675,7 @@ container lamp-kitsu in default namespace is using the default security context
 
 - Resolution: To enhance security, it is strongly recommended not to rely on the default security context. Instead, it is advisable to explicitly define the required security parameters (such as runAsNonRoot, capabilities, readOnlyRootFilesystem, etc.) within the security context.
 - See: https://avd.aquasec.com/misconfig/ksv-0118
-- Location: `templates/deployment.yaml:43-65`
+- Location: `templates/deployment.yaml:43-70`
 
 ```
 43:         - name: kitsu
@@ -682,9 +684,9 @@ container lamp-kitsu in default namespace is using the default security context
 46:           envFrom:
 47:             - secretRef:
 48:                 name: lamp-kitsu-secret-key
-49:           ports:
-50:             - name: http
-51:               containerPort: 80
+49:           env:
+50:             - name: DOMAIN_NAME
+51:               value: ""
 52:
 ```
 
@@ -694,7 +696,7 @@ deployment lamp-kitsu in default namespace is using the default security context
 
 - Resolution: To enhance security, it is strongly recommended not to rely on the default security context. Instead, it is advisable to explicitly define the required security parameters (such as runAsNonRoot, capabilities, readOnlyRootFilesystem, etc.) within the security context.
 - See: https://avd.aquasec.com/misconfig/ksv-0118
-- Location: `templates/deployment.yaml:25-69`
+- Location: `templates/deployment.yaml:25-74`
 
 ```
 25:     spec:
@@ -715,7 +717,7 @@ Container kitsu in deployment lamp-kitsu (namespace: default) uses an image from
 
 - Resolution: Use images from trusted registries.
 - See: https://avd.aquasec.com/misconfig/ksv-0125
-- Location: `templates/deployment.yaml:43-65`
+- Location: `templates/deployment.yaml:43-70`
 
 ```
 43:         - name: kitsu
@@ -724,9 +726,9 @@ Container kitsu in deployment lamp-kitsu (namespace: default) uses an image from
 46:           envFrom:
 47:             - secretRef:
 48:                 name: lamp-kitsu-secret-key
-49:           ports:
-50:             - name: http
-51:               containerPort: 80
+49:           env:
+50:             - name: DOMAIN_NAME
+51:               value: ""
 52:
 ```
 

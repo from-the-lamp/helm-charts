@@ -19,6 +19,9 @@ secretKey:
   remoteSecretKey: platform/kitsu
   property: secret_key
 
+domainName: ""
+domainProtocol: https
+
 oidc:
   enabled: false
   idpName: GitLab
