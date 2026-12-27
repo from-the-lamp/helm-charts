@@ -486,6 +486,11 @@ mcp:
     # - name: example-remote
     #   groupRef: mcp-tools            # optional, defaults to mcp.defaults.groupRef
     #   remoteUrl: https://example-mcp.internal.example.com
+    #   allowPrivateEndpoint: false    # optional; set true only when remoteUrl is a
+    #                                  # deliberate in-cluster/private target (e.g. a
+    #                                  # ClusterIP Service DNS name) - the operator
+    #                                  # otherwise rejects *.svc.cluster.local hosts
+    #                                  # and RFC1918/CGNAT IPs as an SSRF guard
     #   transport: streamable-http     # streamable-http | sse
     #   toolConfig:                    # optional, renders an MCPToolConfig + toolConfigRef
     #     toolsFilter:

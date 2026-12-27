@@ -7,6 +7,9 @@ metadata:
   name: {{ $item.name }}
 spec:
   remoteUrl: {{ $item.remoteUrl }}
+  {{- if $item.allowPrivateEndpoint }}
+  allowPrivateEndpoint: true
+  {{- end }}
   transport: {{ $item.transport | default "streamable-http" }}
   groupRef:
     name: {{ $item.groupRef | default $.Values.mcp.defaults.groupRef }}
