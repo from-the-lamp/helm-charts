@@ -1,5 +1,5 @@
 apiVersion: v2
 name: lamp-blender
 description: Headless Blender optimization/export service (decimate + material sanity pass, GLB in/out)
-version: 0.1.0
-appVersion: "0.1.0"
+version: 0.1.1
+appVersion: "0.1.1"
