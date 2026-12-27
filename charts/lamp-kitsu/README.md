@@ -1,6 +1,6 @@
 # lamp-kitsu
 
-![Version: 0.1.1](https://img.shields.io/badge/Version-0.1.1-informational?style=flat-square) ![AppVersion: latest](https://img.shields.io/badge/AppVersion-latest-informational?style=flat-square)
+![Version: 0.1.2](https://img.shields.io/badge/Version-0.1.2-informational?style=flat-square) ![AppVersion: latest](https://img.shields.io/badge/AppVersion-latest-informational?style=flat-square)
 
 CG-Wire Kitsu (production tracker for asset review) - official all-in-one image
 
@@ -17,6 +17,14 @@ CG-Wire Kitsu (production tracker for asset review) - official all-in-one image
 | image.repository | string | `"cgwire/cgwire"` |  |
 | image.tag | string | `""` |  |
 | nameOverride | string | `""` |  |
+| oidc.clientIdProperty | string | `"oauth.client-id"` |  |
+| oidc.clientSecretProperty | string | `"oauth.client-secret"` |  |
+| oidc.discoveryUrl | string | `"https://gitlab.com/.well-known/openid-configuration"` |  |
+| oidc.enabled | bool | `false` |  |
+| oidc.idpName | string | `"GitLab"` |  |
+| oidc.remoteSecretKey | string | `"platform/kitsu"` |  |
+| oidc.requireEmailVerified | bool | `true` |  |
+| oidc.scopes | string | `"openid email profile"` |  |
 | persistence.accessMode | string | `"ReadWriteOnce"` |  |
 | persistence.size | string | `"20Gi"` |  |
 | persistence.storageClass | string | `"local-path"` |  |
@@ -624,7 +632,7 @@ deployment lamp-kitsu in default namespace should set metadata.namespace to a no
 4: metadata:
 5:   name: lamp-kitsu
 6:   labels:
-7:     helm.sh/chart: lamp-kitsu-0.1.1
+7:     helm.sh/chart: lamp-kitsu-0.1.2
 8:     app.kubernetes.io/name: lamp-kitsu
 9:     app.kubernetes.io/instance: lamp-kitsu
 10:     app.kubernetes.io/version: "latest"

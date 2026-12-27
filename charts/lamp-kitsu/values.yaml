@@ -19,6 +19,16 @@ secretKey:
   remoteSecretKey: platform/kitsu
   property: secret_key
 
+oidc:
+  enabled: false
+  idpName: GitLab
+  discoveryUrl: https://gitlab.com/.well-known/openid-configuration
+  scopes: "openid email profile"
+  requireEmailVerified: true
+  remoteSecretKey: platform/kitsu
+  clientIdProperty: oauth.client-id
+  clientSecretProperty: oauth.client-secret
+
 externalSecrets:
   kind: ClusterSecretStore
   name: vault

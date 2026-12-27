@@ -39,6 +39,23 @@ spec:
           envFrom:
             - secretRef:
                 name: {{ include "kitsu.fullname" . }}-secret-key
+            {{- if .Values.oidc.enabled }}
+            - secretRef:
+                name: {{ include "kitsu.fullname" . }}-oidc
+            {{- end }}
+          {{- if .Values.oidc.enabled }}
+          env:
+            - name: OIDC_ENABLED
+              value: "True"
+            - name: OIDC_IDP_NAME
+              value: {{ .Values.oidc.idpName | quote }}
+            - name: OIDC_DISCOVERY_URL
+              value: {{ .Values.oidc.discoveryUrl | quote }}
+            - name: OIDC_SCOPES
+              value: {{ .Values.oidc.scopes | quote }}
+            - name: OIDC_REQUIRE_EMAIL_VERIFIED
+              value: {{ .Values.oidc.requireEmailVerified | quote }}
+          {{- end }}
           ports:
             - name: http
               containerPort: 80
