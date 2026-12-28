@@ -1,6 +1,6 @@
 # lamp-kitsu
 
-![Version: 0.2.1](https://img.shields.io/badge/Version-0.2.1-informational?style=flat-square) ![AppVersion: 1.2.1](https://img.shields.io/badge/AppVersion-1.2.1-informational?style=flat-square)
+![Version: 0.2.2](https://img.shields.io/badge/Version-0.2.2-informational?style=flat-square) ![AppVersion: 1.2.1](https://img.shields.io/badge/AppVersion-1.2.1-informational?style=flat-square)
 
 CG-Wire Kitsu (production tracker for asset review) - own zou/frontend images, external CNPG Postgres, own Redis
 
@@ -226,7 +226,7 @@ Container 'frontend' of Deployment 'lamp-kitsu-frontend' should set 'resources.l
 
 - Resolution: Set a limit value under 'containers[].resources.limits.cpu'.
 - See: https://avd.aquasec.com/misconfig/ksv-0011
-- Location: `templates/deployment-frontend.yaml:29-56`
+- Location: `templates/deployment-frontend.yaml:29-57`
 
 ```
 29:         - name: frontend
@@ -247,7 +247,7 @@ Container 'frontend' of Deployment 'lamp-kitsu-frontend' should set 'securityCon
 
 - Resolution: Change 'containers[].securityContext.readOnlyRootFilesystem' to 'true'.
 - See: https://avd.aquasec.com/misconfig/ksv-0014
-- Location: `templates/deployment-frontend.yaml:29-56`
+- Location: `templates/deployment-frontend.yaml:29-57`
 
 ```
 29:         - name: frontend
@@ -268,7 +268,7 @@ Container 'frontend' of Deployment 'lamp-kitsu-frontend' should set 'securityCon
 
 - Resolution: Set 'containers[].securityContext.runAsUser' to an integer > 10000.
 - See: https://avd.aquasec.com/misconfig/ksv-0020
-- Location: `templates/deployment-frontend.yaml:29-56`
+- Location: `templates/deployment-frontend.yaml:29-57`
 
 ```
 29:         - name: frontend
@@ -289,7 +289,7 @@ Container 'frontend' of Deployment 'lamp-kitsu-frontend' should set 'securityCon
 
 - Resolution: Set 'containers[].securityContext.runAsGroup' to an integer > 10000.
 - See: https://avd.aquasec.com/misconfig/ksv-0021
-- Location: `templates/deployment-frontend.yaml:29-56`
+- Location: `templates/deployment-frontend.yaml:29-57`
 
 ```
 29:         - name: frontend
@@ -310,7 +310,7 @@ Either Pod or Container should set 'securityContext.seccompProfile.type' to 'Run
 
 - Resolution: Set 'spec.securityContext.seccompProfile.type', 'spec.containers[*].securityContext.seccompProfile' and 'spec.initContainers[*].securityContext.seccompProfile' to 'RuntimeDefault' or undefined.
 - See: https://avd.aquasec.com/misconfig/ksv-0030
-- Location: `templates/deployment-frontend.yaml:29-56`
+- Location: `templates/deployment-frontend.yaml:29-57`
 
 ```
 29:         - name: frontend
@@ -331,7 +331,7 @@ container "frontend" of deployment "lamp-kitsu-frontend" in "default" namespace 
 
 - Resolution: Specify seccomp either by annotation or by seccomp profile type having allowed values as per pod security standards
 - See: https://avd.aquasec.com/misconfig/ksv-0104
-- Location: `templates/deployment-frontend.yaml:29-56`
+- Location: `templates/deployment-frontend.yaml:29-57`
 
 ```
 29:         - name: frontend
@@ -358,7 +358,7 @@ deployment lamp-kitsu-frontend in default namespace should set metadata.namespac
 4: metadata:
 5:   name: lamp-kitsu-frontend
 6:   labels:
-7:     helm.sh/chart: lamp-kitsu-0.2.1
+7:     helm.sh/chart: lamp-kitsu-0.2.2
 8:     app.kubernetes.io/name: lamp-kitsu
 9:     app.kubernetes.io/instance: lamp-kitsu
 10:     app.kubernetes.io/version: "1.2.1"
@@ -372,7 +372,7 @@ deployment lamp-kitsu-frontend in default namespace is using the default securit
 
 - Resolution: To enhance security, it is strongly recommended not to rely on the default security context. Instead, it is advisable to explicitly define the required security parameters (such as runAsNonRoot, capabilities, readOnlyRootFilesystem, etc.) within the security context.
 - See: https://avd.aquasec.com/misconfig/ksv-0118
-- Location: `templates/deployment-frontend.yaml:26-56`
+- Location: `templates/deployment-frontend.yaml:26-57`
 
 ```
 26:     spec:
@@ -393,7 +393,7 @@ Container frontend in deployment lamp-kitsu-frontend (namespace: default) uses a
 
 - Resolution: Use images from trusted registries.
 - See: https://avd.aquasec.com/misconfig/ksv-0125
-- Location: `templates/deployment-frontend.yaml:29-56`
+- Location: `templates/deployment-frontend.yaml:29-57`
 
 ```
 29:         - name: frontend
@@ -654,7 +654,7 @@ deployment lamp-kitsu-zou-api in default namespace should set metadata.namespace
 4: metadata:
 5:   name: lamp-kitsu-zou-api
 6:   labels:
-7:     helm.sh/chart: lamp-kitsu-0.2.1
+7:     helm.sh/chart: lamp-kitsu-0.2.2
 8:     app.kubernetes.io/name: lamp-kitsu
 9:     app.kubernetes.io/instance: lamp-kitsu
 10:     app.kubernetes.io/version: "1.2.1"
@@ -971,7 +971,7 @@ deployment lamp-kitsu-zou-event in default namespace should set metadata.namespa
 4: metadata:
 5:   name: lamp-kitsu-zou-event
 6:   labels:
-7:     helm.sh/chart: lamp-kitsu-0.2.1
+7:     helm.sh/chart: lamp-kitsu-0.2.2
 8:     app.kubernetes.io/name: lamp-kitsu
 9:     app.kubernetes.io/instance: lamp-kitsu
 10:     app.kubernetes.io/version: "1.2.1"
