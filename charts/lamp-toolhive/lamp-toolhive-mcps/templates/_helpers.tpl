@@ -38,7 +38,12 @@ resourceOverrides:
               topologyKey: kubernetes.io/hostname
               labelSelector:
                 matchLabels:
-                  app: {{ . }}
+                  app: {{ .name }}
+    {{- with .proxyRequestTimeout }}
+    env:
+      - name: TOOLHIVE_PROXY_REQUEST_TIMEOUT
+        value: {{ . | quote }}
+    {{- end }}
 {{- end -}}
 
 {{- define "lamp-toolhive-mcps.commonSpec" -}}
@@ -50,7 +55,7 @@ permissionProfile:
 {{- with (include "lamp-toolhive-mcps.telemetryConfigRef" .root) }}
 {{ . }}
 {{- end }}
-{{ include "lamp-toolhive-mcps.proxySpread" "mcpserver" }}
+{{ include "lamp-toolhive-mcps.proxySpread" (dict "name" "mcpserver" "proxyRequestTimeout" .item.proxyRequestTimeout) }}
 audit:
   enabled: true
 {{- end -}}

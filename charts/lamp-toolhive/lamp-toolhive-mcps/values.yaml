@@ -241,6 +241,12 @@ mcp:
       #   token:
       #     key: litellm
       #     property: image_gen_api_key
+      #   # Go duration for the stdio proxy-runner's own request/response
+      #   # correlation timeout (TOOLHIVE_PROXY_REQUEST_TIMEOUT), separate
+      #   # from and shorter by default (60s) than any vmcp-level
+      #   # operational.timeouts override - set it when the backend's own
+      #   # call can legitimately take longer than that default.
+      #   proxyRequestTimeout: 85s
 
   sheets:
     enabled: true
