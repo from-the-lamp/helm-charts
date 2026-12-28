@@ -1,0 +1,17 @@
+{{- if .Values.metrics.serviceMonitor.enabled }}
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: {{ include "asset-pipeline.fullname" . }}
+  labels:
+    {{- include "asset-pipeline.labels" . | nindent 4 }}
+spec:
+  selector:
+    matchLabels:
+      {{- include "asset-pipeline.selectorLabels" . | nindent 6 }}
+  endpoints:
+    - port: http
+      path: /metrics
+      scheme: http
+      interval: {{ .Values.metrics.serviceMonitor.interval }}
+{{- end }}

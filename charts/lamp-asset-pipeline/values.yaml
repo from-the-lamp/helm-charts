@@ -1,0 +1,68 @@
+image:
+  repository: registry.gitlab.com/from-the-lamp/infra/docker-images/lamp-asset-pipeline
+  tag: ""
+  pullPolicy: IfNotPresent
+
+resources:
+  requests:
+    cpu: 200m
+    memory: 1Gi
+  limits:
+    cpu: "6"
+    memory: 6Gi
+
+kitsu:
+  host: ""
+  project: ""
+  taskType: Modeling
+  token:
+    remoteSecretKey: ""
+    property: kitsu_bot_token
+
+comfyui:
+  url: ""
+
+storage:
+  endpoint: ""
+  region: ""
+  bucket: ""
+  prefix: games/assets
+  accessKey:
+    remoteSecretKey: ""
+    property: access_key_id
+  secretKey:
+    remoteSecretKey: ""
+    property: secret_access_key
+
+worker:
+  pollSeconds: 20
+  maxAttempts: 3
+  blenderTimeoutS: 1800
+
+persistence:
+  size: 10Gi
+  storageClass: local-path
+  accessMode: ReadWriteOnce
+
+externalSecrets:
+  kind: ClusterSecretStore
+  name: vault
+  refreshInterval: 1h
+
+service:
+  type: ClusterIP
+  port: 8000
+  annotations: {}
+
+metrics:
+  serviceMonitor:
+    enabled: false
+    interval: 30s
+
+serviceAccount:
+  create: true
+  name: ""
+  annotations: {}
+
+nameOverride: ""
+fullnameOverride: ""
