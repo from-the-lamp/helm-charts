@@ -1,6 +1,6 @@
 # lamp-toolhive-mcps
 
-![Version: 0.0.105](https://img.shields.io/badge/Version-0.0.105-informational?style=flat-square)
+![Version: 0.0.106](https://img.shields.io/badge/Version-0.0.106-informational?style=flat-square)
 
 ## Values
 
@@ -129,6 +129,9 @@
 | mcp.kelosConsole.enabled | bool | `false` |  |
 | mcp.kelosConsole.image | string | `""` |  |
 | mcp.kelosConsole.mcps | list | `[]` |  |
+| mcp.kitsu.enabled | bool | `false` |  |
+| mcp.kitsu.image | string | `"ghcr.io/estienneg/kitsu-mcp:0.6.0"` |  |
+| mcp.kitsu.mcps | list | `[]` |  |
 | mcp.kubernetes.enabled | bool | `true` |  |
 | mcp.kubernetes.image | string | `"quay.io/containers/kubernetes_mcp_server:v0.1.3"` |  |
 | mcp.kubernetes.mcpPort | int | `8080` |  |

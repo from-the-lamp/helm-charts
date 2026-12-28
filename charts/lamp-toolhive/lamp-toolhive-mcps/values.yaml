@@ -479,6 +479,11 @@ mcp:
           key: toolhive
           property: immich_api_key
 
+  kitsu:
+    enabled: false
+    image: ghcr.io/estienneg/kitsu-mcp:0.6.0
+    mcps: []
+
   gcloud:
     enabled: false
     image: europe-central2-docker.pkg.dev/common-infra-4585/docker-images/gcloud-mcp:0.1.0

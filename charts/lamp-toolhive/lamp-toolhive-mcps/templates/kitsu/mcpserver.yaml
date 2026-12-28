@@ -1,0 +1,42 @@
+{{- if .Values.mcp.kitsu.enabled }}
+{{- range $item := .Values.mcp.kitsu.mcps }}
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: {{ $item.name }}-mcp-secret
+spec:
+  refreshInterval: {{ $.Values.externalSecrets.refreshInterval }}
+  secretStoreRef:
+    kind: {{ $.Values.externalSecrets.kind }}
+    name: {{ $.Values.externalSecrets.name }}
+  target:
+    name: {{ $item.name }}-mcp-secret
+    creationPolicy: {{ $.Values.externalSecrets.creationPolicy }}
+  data:
+    - secretKey: password
+      remoteRef:
+        key: {{ $item.token.key }}
+        {{- with $item.token.property }}
+        property: {{ . }}
+        {{- end }}
+{{- end }}
+{{- end }}
+{{- define "lamp-toolhive-mcps.kitsu" -}}
+spec:
+  image: {{ .type.image }}
+  args:
+    - /app/.venv/bin/kitsu-mcp
+  env:
+    - name: KITSU_HOST
+      value: {{ .item.host }}
+    - name: KITSU_USER
+      value: {{ .item.username }}
+    - name: KITSU_ALLOW_WRITE
+      value: {{ .item.allowWrite | default false | quote }}
+  secrets:
+    - name: {{ .item.name }}-mcp-secret
+      key: password
+      targetEnvName: KITSU_PASSWORD
+{{- end -}}
+{{ include "lamp-toolhive-mcps.servers" (dict "root" $ "type" "kitsu") }}
