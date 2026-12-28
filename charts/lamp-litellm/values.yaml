@@ -56,6 +56,18 @@ chatgptModels:
   - gpt-5.6-terra
   - gpt-5.6-luna
 
+# Image-generation models served through the same ChatGPT Plus/Pro OAuth
+# session as chatgptModels above, via litellm's chatgpt/ provider's
+# /images/generations support (native since v1.109.0, BerriAI/litellm#40366
+# + #48522 - no separate API key, reuses chatgptAccounts' primary authFile).
+# Each entry becomes `chatgpt/<model>` tagged model_info.mode: image_generation,
+# same shape as geminiImageModels below. Whether a given model id is actually
+# in this ChatGPT account's accessible catalog is unverified until tried
+# live - chatgptModels above has precedent for a model being unconditionally
+# rejected (model_not_in_accessible_catalog) regardless of account/cooldown.
+chatgptImageModels:
+  - gpt-image-2
+
 # Cheap delegation/worker models served directly off the DeepSeek API. To
 # enable: point deepseekApiKey.remoteRef at wherever the key lives in Vault
 # and list the model ids here - each becomes `deepseek/<model>` in litellm's
@@ -101,21 +113,20 @@ claudeModels:
 # project (the zero-billing free tier grants no quota for image-capable
 # models). litellm's native gemini/ provider (AI-Studio-backed, not
 # vertex_ai/) wires gemini-2.5-flash-image straight into
-# /v1/images/generations; it is the only configured provider in this chart
-# that can serve an image request - chatgptModels' chatgpt/ provider only
-# exposes /chat/completions and /responses, and none of
-# claudeModels/deepseekModels do image generation at all. Same shape as
-# deepseekApiKey/deepseekModels, but each entry becomes `gemini/<model>` tagged
-# model_info.mode: image_generation so litellm only ever routes an image
-# request to it, never a chat completion.
+# /v1/images/generations. Same shape as deepseekApiKey/deepseekModels, but
+# each entry becomes `gemini/<model>` tagged model_info.mode: image_generation
+# so litellm only ever routes an image request to it, never a chat
+# completion. geminiImageModels is deliberately empty for now - parked in
+# favor of chatgptImageModels above (no separate paid API key needed), kept
+# reversible by leaving geminiApiKey/the ExternalSecret wired rather than
+# removed. Re-add model ids here if chatgptImageModels turns out to lack
+# entitlement for actual image generation on this ChatGPT account.
 geminiApiKey:
   secretName: litellm-gemini
   remoteRef:
     key: litellm
     property: gemini_api_key
-geminiImageModels:
-  - gemini-2.5-flash-image
-  - gemini-3-pro-image
+geminiImageModels: []
 
 # Explicit cross-provider fallbacks, additive to the chatgptModels sibling
 # fallback below - litellm's router tries each listed target, in order, if
@@ -242,7 +253,7 @@ litellm-helm:
 
   image:
     repository: registry.gitlab.com/from-the-lamp/infra/docker-images/lamp-litellm
-    tag: "1.0.17"
+    tag: "1.0.18"
     pullPolicy: Always
 
   imagePullSecrets:

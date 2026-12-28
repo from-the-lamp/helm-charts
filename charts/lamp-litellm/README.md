@@ -1,6 +1,6 @@
 # lamp-litellm
 
-![Version: 0.9.7](https://img.shields.io/badge/Version-0.9.7-informational?style=flat-square)
+![Version: 0.9.8](https://img.shields.io/badge/Version-0.9.8-informational?style=flat-square)
 
 ## Requirements
 
@@ -20,6 +20,7 @@
 | chatgptAuthPersistence.pvcName | string | `"litellm-codex-auth-persistent"` |  |
 | chatgptAuthPersistence.size | string | `"64Mi"` |  |
 | chatgptAuthPersistence.storageClass | string | `"hcloud-volumes"` |  |
+| chatgptImageModels[0] | string | `"gpt-image-2"` |  |
 | chatgptModels[0] | string | `"gpt-5.6-terra"` |  |
 | chatgptModels[1] | string | `"gpt-5.6-luna"` |  |
 | claudeApiKeys[0].envVar | string | `"ANTHROPIC_API_KEY"` |  |
@@ -48,8 +49,7 @@
 | geminiApiKey.remoteRef.key | string | `"litellm"` |  |
 | geminiApiKey.remoteRef.property | string | `"gemini_api_key"` |  |
 | geminiApiKey.secretName | string | `"litellm-gemini"` |  |
-| geminiImageModels[0] | string | `"gemini-2.5-flash-image"` |  |
-| geminiImageModels[1] | string | `"gemini-3-pro-image"` |  |
+| geminiImageModels | list | `[]` |  |
 | groqApiKey.remoteRef.key | string | `"litellm"` |  |
 | groqApiKey.remoteRef.property | string | `"groq_api_key"` |  |
 | groqApiKey.secretName | string | `"litellm-groq"` |  |
@@ -86,7 +86,7 @@
 | litellm-helm.environmentSecrets[8] | string | `"litellm-langfuse"` |  |
 | litellm-helm.extraInitContainers[0].command[0] | string | `"python3"` |  |
 | litellm-helm.extraInitContainers[0].command[1] | string | `"/scripts/migrate-chatgpt-auth.py"` |  |
-| litellm-helm.extraInitContainers[0].image | string | `"ghcr.io/berriai/litellm@sha256:83ead050a8e93842f3468a6cad3c43a0abb267915cdc84a0db8354cfd42dfd7c"` |  |
+| litellm-helm.extraInitContainers[0].image | string | `"ghcr.io/berriai/litellm@sha256:316c6ca078b508527a05db43293262aef49b13b1e018259c7628bfc9f5c25799"` |  |
 | litellm-helm.extraInitContainers[0].name | string | `"migrate-chatgpt-auth"` |  |
 | litellm-helm.extraInitContainers[0].volumeMounts[0].mountPath | string | `"/var/lib/litellm/chatgpt-auth"` |  |
 | litellm-helm.extraInitContainers[0].volumeMounts[0].name | string | `"chatgpt-auth-persistent"` |  |
@@ -94,7 +94,7 @@
 | litellm-helm.extraInitContainers[0].volumeMounts[1].name | string | `"chatgpt-migrate-script"` |  |
 | litellm-helm.image.pullPolicy | string | `"Always"` |  |
 | litellm-helm.image.repository | string | `"registry.gitlab.com/from-the-lamp/infra/docker-images/lamp-litellm"` |  |
-| litellm-helm.image.tag | string | `"1.0.17"` |  |
+| litellm-helm.image.tag | string | `"1.0.18"` |  |
 | litellm-helm.imagePullSecrets[0].name | string | `"litellm-image-pull"` |  |
 | litellm-helm.livenessProbe.timeoutSeconds | int | `5` |  |
 | litellm-helm.masterkeySecretKey | string | `"masterkey"` |  |

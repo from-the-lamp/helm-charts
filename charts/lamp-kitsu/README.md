@@ -100,7 +100,7 @@ CG-Wire Kitsu (production tracker for asset review) - own zou/frontend images, e
 | charts/redis/templates/master/serviceaccount.yaml | helm | 0 |
 | charts/redis/templates/networkpolicy.yaml | helm | 0 |
 | charts/redis/templates/scripts-configmap.yaml | helm | 0 |
-| templates/deployment-frontend.yaml | helm | 16 |
+| templates/deployment-frontend.yaml | helm | 9 |
 | templates/deployment-zou-api.yaml | helm | 15 |
 | templates/deployment-zou-event.yaml | helm | 15 |
 | templates/postgres-secret.yaml | helm | 0 |
@@ -220,97 +220,13 @@ Container redis in statefulset kitsu-redis-master (namespace: ) uses an image fr
 
 ## templates/deployment-frontend.yaml
 
-### KSV-0001 (MEDIUM): Can elevate its own privileges
-
-Container 'frontend' of Deployment 'lamp-kitsu-frontend' should set 'securityContext.allowPrivilegeEscalation' to false
-
-- Resolution: Set 'set containers[].securityContext.allowPrivilegeEscalation' to 'false'.
-- See: https://avd.aquasec.com/misconfig/ksv-0001
-- Location: `templates/deployment-frontend.yaml:29-50`
-
-```
-29:         - name: frontend
-30:           image: "registry.gitlab.com/from-the-lamp/infra/docker-images/lamp-kitsu-frontend:1.2.1"
-31:           imagePullPolicy: IfNotPresent
-32:           env:
-33:             - name: ZOU_API_HOST
-34:               value: lamp-kitsu-zou-api
-35:             - name: ZOU_API_PORT
-36:               value: "5000"
-37:             - name: ZOU_EVENT_HOST
-38:
-```
-
-### KSV-0003 (LOW): Default capabilities: some containers do not drop all
-
-Container 'frontend' of Deployment 'lamp-kitsu-frontend' should add 'ALL' to 'securityContext.capabilities.drop'
-
-- Resolution: Add 'ALL' to containers[].securityContext.capabilities.drop.
-- See: https://avd.aquasec.com/misconfig/ksv-0003
-- Location: `templates/deployment-frontend.yaml:29-50`
-
-```
-29:         - name: frontend
-30:           image: "registry.gitlab.com/from-the-lamp/infra/docker-images/lamp-kitsu-frontend:1.2.1"
-31:           imagePullPolicy: IfNotPresent
-32:           env:
-33:             - name: ZOU_API_HOST
-34:               value: lamp-kitsu-zou-api
-35:             - name: ZOU_API_PORT
-36:               value: "5000"
-37:             - name: ZOU_EVENT_HOST
-38:
-```
-
-### KSV-0004 (LOW): Default capabilities: some containers do not drop any
-
-Container 'frontend' of 'deployment' 'lamp-kitsu-frontend' in 'default' namespace should set securityContext.capabilities.drop
-
-- Resolution: Specify at least one unneeded capability in 'containers[].securityContext.capabilities.drop'
-- See: https://avd.aquasec.com/misconfig/ksv-0004
-- Location: `templates/deployment-frontend.yaml:29-50`
-
-```
-29:         - name: frontend
-30:           image: "registry.gitlab.com/from-the-lamp/infra/docker-images/lamp-kitsu-frontend:1.2.1"
-31:           imagePullPolicy: IfNotPresent
-32:           env:
-33:             - name: ZOU_API_HOST
-34:               value: lamp-kitsu-zou-api
-35:             - name: ZOU_API_PORT
-36:               value: "5000"
-37:             - name: ZOU_EVENT_HOST
-38:
-```
-
 ### KSV-0011 (LOW): CPU not limited
 
 Container 'frontend' of Deployment 'lamp-kitsu-frontend' should set 'resources.limits.cpu'
 
 - Resolution: Set a limit value under 'containers[].resources.limits.cpu'.
 - See: https://avd.aquasec.com/misconfig/ksv-0011
-- Location: `templates/deployment-frontend.yaml:29-50`
-
-```
-29:         - name: frontend
-30:           image: "registry.gitlab.com/from-the-lamp/infra/docker-images/lamp-kitsu-frontend:1.2.1"
-31:           imagePullPolicy: IfNotPresent
-32:           env:
-33:             - name: ZOU_API_HOST
-34:               value: lamp-kitsu-zou-api
-35:             - name: ZOU_API_PORT
-36:               value: "5000"
-37:             - name: ZOU_EVENT_HOST
-38:
-```
-
-### KSV-0012 (MEDIUM): Runs as root user
-
-Container 'frontend' of Deployment 'lamp-kitsu-frontend' should set 'securityContext.runAsNonRoot' to true
-
-- Resolution: Set 'containers[].securityContext.runAsNonRoot' to true.
-- See: https://avd.aquasec.com/misconfig/ksv-0012
-- Location: `templates/deployment-frontend.yaml:29-50`
+- Location: `templates/deployment-frontend.yaml:29-56`
 
 ```
 29:         - name: frontend
@@ -331,7 +247,7 @@ Container 'frontend' of Deployment 'lamp-kitsu-frontend' should set 'securityCon
 
 - Resolution: Change 'containers[].securityContext.readOnlyRootFilesystem' to 'true'.
 - See: https://avd.aquasec.com/misconfig/ksv-0014
-- Location: `templates/deployment-frontend.yaml:29-50`
+- Location: `templates/deployment-frontend.yaml:29-56`
 
 ```
 29:         - name: frontend
@@ -352,7 +268,7 @@ Container 'frontend' of Deployment 'lamp-kitsu-frontend' should set 'securityCon
 
 - Resolution: Set 'containers[].securityContext.runAsUser' to an integer > 10000.
 - See: https://avd.aquasec.com/misconfig/ksv-0020
-- Location: `templates/deployment-frontend.yaml:29-50`
+- Location: `templates/deployment-frontend.yaml:29-56`
 
 ```
 29:         - name: frontend
@@ -373,7 +289,7 @@ Container 'frontend' of Deployment 'lamp-kitsu-frontend' should set 'securityCon
 
 - Resolution: Set 'containers[].securityContext.runAsGroup' to an integer > 10000.
 - See: https://avd.aquasec.com/misconfig/ksv-0021
-- Location: `templates/deployment-frontend.yaml:29-50`
+- Location: `templates/deployment-frontend.yaml:29-56`
 
 ```
 29:         - name: frontend
@@ -394,7 +310,7 @@ Either Pod or Container should set 'securityContext.seccompProfile.type' to 'Run
 
 - Resolution: Set 'spec.securityContext.seccompProfile.type', 'spec.containers[*].securityContext.seccompProfile' and 'spec.initContainers[*].securityContext.seccompProfile' to 'RuntimeDefault' or undefined.
 - See: https://avd.aquasec.com/misconfig/ksv-0030
-- Location: `templates/deployment-frontend.yaml:29-50`
+- Location: `templates/deployment-frontend.yaml:29-56`
 
 ```
 29:         - name: frontend
@@ -415,28 +331,7 @@ container "frontend" of deployment "lamp-kitsu-frontend" in "default" namespace 
 
 - Resolution: Specify seccomp either by annotation or by seccomp profile type having allowed values as per pod security standards
 - See: https://avd.aquasec.com/misconfig/ksv-0104
-- Location: `templates/deployment-frontend.yaml:29-50`
-
-```
-29:         - name: frontend
-30:           image: "registry.gitlab.com/from-the-lamp/infra/docker-images/lamp-kitsu-frontend:1.2.1"
-31:           imagePullPolicy: IfNotPresent
-32:           env:
-33:             - name: ZOU_API_HOST
-34:               value: lamp-kitsu-zou-api
-35:             - name: ZOU_API_PORT
-36:               value: "5000"
-37:             - name: ZOU_EVENT_HOST
-38:
-```
-
-### KSV-0106 (LOW): Container capabilities must only include NET_BIND_SERVICE
-
-container should drop all
-
-- Resolution: Set 'spec.containers[*].securityContext.capabilities.drop' to 'ALL' and only add 'NET_BIND_SERVICE' to 'spec.containers[*].securityContext.capabilities.add'.
-- See: https://avd.aquasec.com/misconfig/ksv-0106
-- Location: `templates/deployment-frontend.yaml:29-50`
+- Location: `templates/deployment-frontend.yaml:29-56`
 
 ```
 29:         - name: frontend
@@ -471,41 +366,13 @@ deployment lamp-kitsu-frontend in default namespace should set metadata.namespac
 12:     app.kubernetes.io/component: frontend
 ```
 
-### KSV-0117 (MEDIUM): Prevent binding to privileged ports
-
-deployment lamp-kitsu-frontend in default namespace should not set spec.template.spec.containers.ports.containerPort to less than 1024
-
-- Resolution: Do not map the container ports to privileged host ports when starting a container.
-- See: https://avd.aquasec.com/misconfig/ksv-0117
-
-### KSV-0118 (HIGH): Default security context configured
-
-container lamp-kitsu-frontend in default namespace is using the default security context
-
-- Resolution: To enhance security, it is strongly recommended not to rely on the default security context. Instead, it is advisable to explicitly define the required security parameters (such as runAsNonRoot, capabilities, readOnlyRootFilesystem, etc.) within the security context.
-- See: https://avd.aquasec.com/misconfig/ksv-0118
-- Location: `templates/deployment-frontend.yaml:29-50`
-
-```
-29:         - name: frontend
-30:           image: "registry.gitlab.com/from-the-lamp/infra/docker-images/lamp-kitsu-frontend:1.2.1"
-31:           imagePullPolicy: IfNotPresent
-32:           env:
-33:             - name: ZOU_API_HOST
-34:               value: lamp-kitsu-zou-api
-35:             - name: ZOU_API_PORT
-36:               value: "5000"
-37:             - name: ZOU_EVENT_HOST
-38:
-```
-
 ### KSV-0118 (HIGH): Default security context configured
 
 deployment lamp-kitsu-frontend in default namespace is using the default security context, which allows root privileges
 
 - Resolution: To enhance security, it is strongly recommended not to rely on the default security context. Instead, it is advisable to explicitly define the required security parameters (such as runAsNonRoot, capabilities, readOnlyRootFilesystem, etc.) within the security context.
 - See: https://avd.aquasec.com/misconfig/ksv-0118
-- Location: `templates/deployment-frontend.yaml:26-50`
+- Location: `templates/deployment-frontend.yaml:26-56`
 
 ```
 26:     spec:
@@ -526,7 +393,7 @@ Container frontend in deployment lamp-kitsu-frontend (namespace: default) uses a
 
 - Resolution: Use images from trusted registries.
 - See: https://avd.aquasec.com/misconfig/ksv-0125
-- Location: `templates/deployment-frontend.yaml:29-50`
+- Location: `templates/deployment-frontend.yaml:29-56`
 
 ```
 29:         - name: frontend

@@ -33,7 +33,13 @@ spec:
               value: "5001"
           ports:
             - name: http
-              containerPort: 80
+              containerPort: 8080
               protocol: TCP
+          securityContext:
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: false
+            capabilities:
+              drop: ["ALL"]
           resources:
             {{- toYaml .Values.frontend.resources | nindent 12 }}

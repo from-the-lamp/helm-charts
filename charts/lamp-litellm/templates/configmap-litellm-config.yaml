@@ -39,6 +39,18 @@ data:
       {{- end }}
       {{- end }}
       {{- end }}
+      {{- range $model := .Values.chatgptImageModels }}
+      - model_name: {{ $model }}
+        litellm_params:
+          model: chatgpt/{{ $model }}
+          # Always the primary account (first in chatgptAccounts) - image
+          # requests are low-volume (litellm key image-gen is budget-capped),
+          # so the balancer/fallback mesh chatgptModels gets above is
+          # deliberately not replicated here.
+          chatgpt_auth_file: {{ (index $accounts 0).authFile }}
+        model_info:
+          mode: image_generation
+      {{- end }}
       {{- range $model := .Values.deepseekModels }}
       - model_name: {{ $model }}
         litellm_params:
