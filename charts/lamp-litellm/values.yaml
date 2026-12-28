@@ -28,12 +28,15 @@ saltKey:
     property: salt_key
 
 # Backs litellm's native chatgpt/ provider (litellm/llms/chatgpt, in-tree
-# since v1.105.0 - no custom provider code needed). The PVC name is kept
-# identical to the previous custom-bridge setup's PVC on purpose: the
-# already-authenticated ChatGPT OAuth session living on that volume carries
-# forward, so switching providers doesn't require a fresh device-code login.
+# since v1.105.0 - no custom provider code needed). The PVC's name is NOT
+# set here - it comes from litellm-helm.volumes below (the entry named
+# "chatgpt-auth-persistent"), which is the single source of truth this
+# chart's own pvc-codex-auth.yaml reads via the chatgptAuthPvcName helper.
+# litellm-helm.volumes is a subchart value, so it's plain YAML data, not a
+# Helm template - it cannot reference this block, only the other way
+# around. A consumer that wants a different PVC name only has ONE place to
+# change: litellm-helm.volumes[].persistentVolumeClaim.claimName.
 chatgptAuthPersistence:
-  pvcName: litellm-codex-auth-persistent
   size: 64Mi
   storageClass: hcloud-volumes
 
