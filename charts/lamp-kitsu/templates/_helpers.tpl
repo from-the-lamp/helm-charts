@@ -58,3 +58,37 @@ Create the name of the service account to use
 {{- default "default" .Values.serviceAccount.name }}
 {{- end }}
 {{- end }}
+
+{{/*
+Env vars every zou process (API, events, migrate/bootstrap Jobs) needs to
+reach Postgres and Redis and to sign tokens. SECRET_KEY/DB_PASSWORD/KV
+password come from envFrom in the Deployment/Job itself - this only covers
+the plain values.
+*/}}
+{{- define "kitsu.zouEnv" -}}
+- name: DB_HOST
+  value: {{ .Values.postgres.host | quote }}
+- name: DB_PORT
+  value: {{ .Values.postgres.port | quote }}
+- name: DB_USERNAME
+  value: {{ .Values.postgres.user | quote }}
+- name: DB_DATABASE
+  value: {{ .Values.postgres.database | quote }}
+{{- if .Values.redis.enabled }}
+- name: KV_HOST
+  value: {{ .Values.redis.fullnameOverride }}-master
+- name: KV_PORT
+  value: "6379"
+{{- end }}
+- name: DOMAIN_NAME
+  value: {{ .Values.domainName | quote }}
+- name: DOMAIN_PROTOCOL
+  value: {{ .Values.domainProtocol | quote }}
+{{- if .Values.redis.enabled }}
+- name: KV_PASSWORD
+  valueFrom:
+    secretKeyRef:
+      name: {{ .Values.redis.auth.existingSecret }}
+      key: {{ .Values.redis.auth.existingSecretPasswordKey }}
+{{- end }}
+{{- end }}

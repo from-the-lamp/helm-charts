@@ -1,0 +1,55 @@
+{{- if .Values.bootstrap.adminEmail }}
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ include "kitsu.fullname" . }}-bootstrap
+  labels:
+    {{- include "kitsu.labels" . | nindent 4 }}
+    app.kubernetes.io/component: bootstrap
+  annotations:
+    "helm.sh/hook": post-install
+    "helm.sh/hook-weight": "2"
+    "helm.sh/hook-delete-policy": before-hook-creation
+spec:
+  backoffLimit: 0
+  template:
+    metadata:
+      labels:
+        {{- include "kitsu.selectorLabels" . | nindent 8 }}
+        app.kubernetes.io/component: bootstrap
+    spec:
+      restartPolicy: Never
+      serviceAccountName: {{ include "kitsu.serviceAccountName" . }}
+      containers:
+        - name: bootstrap
+          image: "{{ .Values.zouImage.repository }}:{{ .Values.zouImage.tag | default .Chart.AppVersion }}"
+          imagePullPolicy: {{ .Values.zouImage.pullPolicy }}
+          command:
+            - sh
+            - -c
+            - |
+              set -e
+              zou create-admin "$ADMIN_EMAIL" --password "$ADMIN_PASSWORD"
+              {{- if .Values.bootstrap.botEmail }}
+              zou create-bot --email "$BOT_EMAIL" --name "$BOT_NAME" --role "$BOT_ROLE"
+              {{- end }}
+          envFrom:
+            - secretRef:
+                name: {{ include "kitsu.fullname" . }}-secret-key
+            - secretRef:
+                name: {{ include "kitsu.fullname" . }}-postgres
+            - secretRef:
+                name: {{ include "kitsu.fullname" . }}-bootstrap
+          env:
+            {{- include "kitsu.zouEnv" . | nindent 12 }}
+            - name: ADMIN_EMAIL
+              value: {{ .Values.bootstrap.adminEmail | quote }}
+            {{- if .Values.bootstrap.botEmail }}
+            - name: BOT_EMAIL
+              value: {{ .Values.bootstrap.botEmail | quote }}
+            - name: BOT_NAME
+              value: {{ .Values.bootstrap.botName | quote }}
+            - name: BOT_ROLE
+              value: {{ .Values.bootstrap.botRole | quote }}
+            {{- end }}
+{{- end }}

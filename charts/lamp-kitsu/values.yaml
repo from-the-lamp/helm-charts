@@ -1,23 +1,101 @@
-image:
-  repository: cgwire/cgwire
+zouImage:
+  repository: registry.gitlab.com/from-the-lamp/infra/docker-images/lamp-zou
   tag: ""
-  pullPolicy: Always
+  pullPolicy: IfNotPresent
 
-resources:
-  requests:
-    cpu: 100m
-    memory: 512Mi
-  limits:
-    memory: 2Gi
+frontendImage:
+  repository: registry.gitlab.com/from-the-lamp/infra/docker-images/lamp-kitsu-frontend
+  tag: ""
+  pullPolicy: IfNotPresent
+
+api:
+  replicas: 1
+  resources:
+    requests:
+      cpu: 50m
+      memory: 256Mi
+    limits:
+      memory: 1Gi
+
+event:
+  replicas: 1
+  resources:
+    requests:
+      cpu: 20m
+      memory: 128Mi
+    limits:
+      memory: 256Mi
+
+frontend:
+  replicas: 1
+  resources:
+    requests:
+      cpu: 10m
+      memory: 32Mi
+    limits:
+      memory: 128Mi
 
 persistence:
   size: 20Gi
   storageClass: local-path
   accessMode: ReadWriteOnce
 
+# Same shared CNPG cluster every other app on this stand uses (see
+# apps/the-lamp/platform/postgres) - the database/role itself is declared
+# there, not here. remoteSecretKey/passwordProperty point at this app's own
+# entry in that same Vault path, same pattern as lamp-open-webui.
+postgres:
+  host: postgres-rw.postgres.svc.cluster.local
+  port: 5432
+  database: kitsu
+  user: kitsu
+  remoteSecretKey: postgres
+  passwordProperty: users.kitsu.password
+
+# No shared Redis on this stand - every chart that needs one brings its own
+# (see lamp-toolhive-vmcps). storageClass is longhorn, not local-path: a
+# local-path PV is pinned to the node it was first provisioned on, so a
+# single-replica Redis on it got stuck Pending during a node outage twice
+# (see toolhive/values.yaml). Longhorn replicates, so the pod can reschedule
+# and reattach the same volume anywhere.
+redis:
+  enabled: true
+  architecture: standalone
+  fullnameOverride: kitsu-redis
+  auth:
+    enabled: true
+    existingSecret: kitsu-redis-password
+    existingSecretPasswordKey: password
+  master:
+    persistence:
+      enabled: true
+      size: 1Gi
+      storageClass: longhorn
+    resources:
+      requests:
+        cpu: 10m
+        memory: 16Mi
+      limits:
+        memory: 128Mi
+  replica:
+    replicaCount: 0
+
+redisPasswordSecret:
+  remoteSecretKey: platform/kitsu
+  property: redis_password
+
 secretKey:
   remoteSecretKey: platform/kitsu
   property: secret_key
+
+bootstrap:
+  adminEmail: ""
+  adminPasswordSecret:
+    remoteSecretKey: platform/kitsu
+    property: admin_password
+  botEmail: ""
+  botName: ""
+  botRole: manager
 
 domainName: ""
 domainProtocol: https
@@ -40,7 +118,6 @@ externalSecrets:
 
 service:
   type: ClusterIP
-  port: 80
   annotations: {}
 
 serviceAccount:

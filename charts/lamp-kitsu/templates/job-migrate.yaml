@@ -1,0 +1,36 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ include "kitsu.fullname" . }}-migrate-{{ .Release.Revision }}
+  labels:
+    {{- include "kitsu.labels" . | nindent 4 }}
+    app.kubernetes.io/component: migrate
+  annotations:
+    "helm.sh/hook": post-install,post-upgrade
+    "helm.sh/hook-weight": "1"
+    "helm.sh/hook-delete-policy": before-hook-creation,hook-succeeded
+spec:
+  backoffLimit: 2
+  template:
+    metadata:
+      labels:
+        {{- include "kitsu.selectorLabels" . | nindent 8 }}
+        app.kubernetes.io/component: migrate
+    spec:
+      restartPolicy: Never
+      serviceAccountName: {{ include "kitsu.serviceAccountName" . }}
+      containers:
+        - name: migrate
+          image: "{{ .Values.zouImage.repository }}:{{ .Values.zouImage.tag | default .Chart.AppVersion }}"
+          imagePullPolicy: {{ .Values.zouImage.pullPolicy }}
+          command:
+            - sh
+            - -c
+            - zou upgrade-db && zou init-data
+          envFrom:
+            - secretRef:
+                name: {{ include "kitsu.fullname" . }}-secret-key
+            - secretRef:
+                name: {{ include "kitsu.fullname" . }}-postgres
+          env:
+            {{- include "kitsu.zouEnv" . | nindent 12 }}

@@ -1,53 +1,47 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: {{ include "kitsu.fullname" . }}
+  name: {{ include "kitsu.fullname" . }}-zou-api
   labels:
     {{- include "kitsu.labels" . | nindent 4 }}
+    app.kubernetes.io/component: zou-api
 spec:
-  replicas: 1
-  strategy:
-    type: Recreate
+  replicas: {{ .Values.api.replicas }}
   selector:
     matchLabels:
       {{- include "kitsu.selectorLabels" . | nindent 6 }}
+      app.kubernetes.io/component: zou-api
   template:
     metadata:
       labels:
         {{- include "kitsu.selectorLabels" . | nindent 8 }}
+        app.kubernetes.io/component: zou-api
     spec:
       serviceAccountName: {{ include "kitsu.serviceAccountName" . }}
-      initContainers:
-        - name: seed-postgres-data
-          image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
-          imagePullPolicy: {{ .Values.image.pullPolicy }}
-          command:
-            - sh
-            - -c
-            - |
-              if [ -z "$(ls -A /mnt/pgdata-seed 2>/dev/null)" ]; then
-                cp -a /var/lib/postgresql/. /mnt/pgdata-seed/
-              fi
-          volumeMounts:
-            - name: storage
-              mountPath: /mnt/pgdata-seed
-              subPath: postgresql
       containers:
-        - name: kitsu
-          image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
-          imagePullPolicy: {{ .Values.image.pullPolicy }}
+        - name: zou-api
+          image: "{{ .Values.zouImage.repository }}:{{ .Values.zouImage.tag | default .Chart.AppVersion }}"
+          imagePullPolicy: {{ .Values.zouImage.pullPolicy }}
+          command:
+            - gunicorn
+            - -w
+            - "3"
+            - -k
+            - gevent
+            - -b
+            - 0.0.0.0:5000
+            - zou.app:app
           envFrom:
             - secretRef:
                 name: {{ include "kitsu.fullname" . }}-secret-key
+            - secretRef:
+                name: {{ include "kitsu.fullname" . }}-postgres
             {{- if .Values.oidc.enabled }}
             - secretRef:
                 name: {{ include "kitsu.fullname" . }}-oidc
             {{- end }}
           env:
-            - name: DOMAIN_NAME
-              value: {{ .Values.domainName | quote }}
-            - name: DOMAIN_PROTOCOL
-              value: {{ .Values.domainProtocol | quote }}
+            {{- include "kitsu.zouEnv" . | nindent 12 }}
             {{- if .Values.oidc.enabled }}
             - name: OIDC_ENABLED
               value: "True"
@@ -62,18 +56,14 @@ spec:
             {{- end }}
           ports:
             - name: http
-              containerPort: 80
+              containerPort: 5000
               protocol: TCP
           volumeMounts:
-            - name: storage
-              mountPath: /var/lib/postgresql
-              subPath: postgresql
-            - name: storage
+            - name: previews
               mountPath: /opt/zou/previews
-              subPath: previews
           resources:
-            {{- toYaml .Values.resources | nindent 12 }}
+            {{- toYaml .Values.api.resources | nindent 12 }}
       volumes:
-        - name: storage
+        - name: previews
           persistentVolumeClaim:
-            claimName: {{ include "kitsu.fullname" . }}-storage
+            claimName: {{ include "kitsu.fullname" . }}-previews

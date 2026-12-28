@@ -1,0 +1,46 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "kitsu.fullname" . }}-zou-event
+  labels:
+    {{- include "kitsu.labels" . | nindent 4 }}
+    app.kubernetes.io/component: zou-event
+spec:
+  replicas: {{ .Values.event.replicas }}
+  selector:
+    matchLabels:
+      {{- include "kitsu.selectorLabels" . | nindent 6 }}
+      app.kubernetes.io/component: zou-event
+  template:
+    metadata:
+      labels:
+        {{- include "kitsu.selectorLabels" . | nindent 8 }}
+        app.kubernetes.io/component: zou-event
+    spec:
+      serviceAccountName: {{ include "kitsu.serviceAccountName" . }}
+      containers:
+        - name: zou-event
+          image: "{{ .Values.zouImage.repository }}:{{ .Values.zouImage.tag | default .Chart.AppVersion }}"
+          imagePullPolicy: {{ .Values.zouImage.pullPolicy }}
+          command:
+            - gunicorn
+            - -w
+            - "1"
+            - -k
+            - geventwebsocket.gunicorn.workers.GeventWebSocketWorker
+            - -b
+            - 0.0.0.0:5001
+            - zou.event_stream:app
+          envFrom:
+            - secretRef:
+                name: {{ include "kitsu.fullname" . }}-secret-key
+            - secretRef:
+                name: {{ include "kitsu.fullname" . }}-postgres
+          env:
+            {{- include "kitsu.zouEnv" . | nindent 12 }}
+          ports:
+            - name: http
+              containerPort: 5001
+              protocol: TCP
+          resources:
+            {{- toYaml .Values.event.resources | nindent 12 }}

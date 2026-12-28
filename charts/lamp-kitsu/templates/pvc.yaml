@@ -1,7 +1,7 @@
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: {{ include "kitsu.fullname" . }}-storage
+  name: {{ include "kitsu.fullname" . }}-previews
   labels:
     {{- include "kitsu.labels" . | nindent 4 }}
 spec:
