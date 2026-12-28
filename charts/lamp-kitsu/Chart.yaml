@@ -1,7 +1,7 @@
 apiVersion: v2
 name: lamp-kitsu
 description: CG-Wire Kitsu (production tracker for asset review) - own zou/frontend images, external CNPG Postgres, own Redis
-version: 0.2.0
+version: 0.2.1
 appVersion: "1.2.1"
 
 dependencies:

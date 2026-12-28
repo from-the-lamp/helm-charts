@@ -1,6 +1,6 @@
 # lamp-kitsu
 
-![Version: 0.2.0](https://img.shields.io/badge/Version-0.2.0-informational?style=flat-square) ![AppVersion: 1.2.1](https://img.shields.io/badge/AppVersion-1.2.1-informational?style=flat-square)
+![Version: 0.2.1](https://img.shields.io/badge/Version-0.2.1-informational?style=flat-square) ![AppVersion: 1.2.1](https://img.shields.io/badge/AppVersion-1.2.1-informational?style=flat-square)
 
 CG-Wire Kitsu (production tracker for asset review) - own zou/frontend images, external CNPG Postgres, own Redis
 
@@ -358,7 +358,7 @@ deployment lamp-kitsu-frontend in default namespace should set metadata.namespac
 4: metadata:
 5:   name: lamp-kitsu-frontend
 6:   labels:
-7:     helm.sh/chart: lamp-kitsu-0.2.0
+7:     helm.sh/chart: lamp-kitsu-0.2.1
 8:     app.kubernetes.io/name: lamp-kitsu
 9:     app.kubernetes.io/instance: lamp-kitsu
 10:     app.kubernetes.io/version: "1.2.1"
@@ -654,7 +654,7 @@ deployment lamp-kitsu-zou-api in default namespace should set metadata.namespace
 4: metadata:
 5:   name: lamp-kitsu-zou-api
 6:   labels:
-7:     helm.sh/chart: lamp-kitsu-0.2.0
+7:     helm.sh/chart: lamp-kitsu-0.2.1
 8:     app.kubernetes.io/name: lamp-kitsu
 9:     app.kubernetes.io/instance: lamp-kitsu
 10:     app.kubernetes.io/version: "1.2.1"
@@ -971,7 +971,7 @@ deployment lamp-kitsu-zou-event in default namespace should set metadata.namespa
 4: metadata:
 5:   name: lamp-kitsu-zou-event
 6:   labels:
-7:     helm.sh/chart: lamp-kitsu-0.2.0
+7:     helm.sh/chart: lamp-kitsu-0.2.1
 8:     app.kubernetes.io/name: lamp-kitsu
 9:     app.kubernetes.io/instance: lamp-kitsu
 10:     app.kubernetes.io/version: "1.2.1"

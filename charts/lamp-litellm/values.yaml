@@ -318,6 +318,14 @@ litellm-helm:
         - name: chatgpt-migrate-script
           mountPath: /scripts
 
+  # 10001 is the uid/gid the main container (and migrate-chatgpt-auth
+  # above) already run as (see the image's own Dockerfile) - fsGroup makes
+  # kubelet itself own the mounted volume as that group on every mount, so
+  # the auth files stay readable/writable without a privileged chown from a
+  # non-root init container.
+  podSecurityContext:
+    fsGroup: 10001
+
   volumes:
     - name: chatgpt-auth-persistent
       persistentVolumeClaim:

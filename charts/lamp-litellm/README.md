@@ -1,6 +1,6 @@
 # lamp-litellm
 
-![Version: 0.9.9](https://img.shields.io/badge/Version-0.9.9-informational?style=flat-square)
+![Version: 0.9.10](https://img.shields.io/badge/Version-0.9.10-informational?style=flat-square)
 
 ## Requirements
 
@@ -99,6 +99,7 @@
 | litellm-helm.masterkeySecretKey | string | `"masterkey"` |  |
 | litellm-helm.masterkeySecretName | string | `"litellm-masterkey"` |  |
 | litellm-helm.migrationJob.enabled | bool | `false` |  |
+| litellm-helm.podSecurityContext.fsGroup | int | `10001` |  |
 | litellm-helm.proxyConfigMap.create | bool | `false` |  |
 | litellm-helm.proxyConfigMap.key | string | `"config.yaml"` |  |
 | litellm-helm.proxyConfigMap.name | string | `"litellm-proxy-config"` |  |
@@ -150,7 +151,7 @@
 
 | Target | Type | Misconfigurations |
 | --- | --- | --- |
-| charts/litellm-helm/templates/deployment.yaml | helm | 31 |
+| charts/litellm-helm/templates/deployment.yaml | helm | 30 |
 | charts/litellm-helm/templates/service.yaml | helm | 0 |
 | templates/configmap-chatgpt-migrate.yaml | kubernetes | 0 |
 | templates/configmap-litellm-config.yaml | helm | 1 |
@@ -754,27 +755,6 @@ container lamp-litellm in default namespace is using the default security contex
 59:               value: "0.0.0.0"
 60:             - name: PORT
 61:
-```
-
-### KSV-0118 (HIGH): Default security context configured
-
-deployment lamp-litellm in default namespace is using the default security context, which allows root privileges
-
-- Resolution: To enhance security, it is strongly recommended not to rely on the default security context. Instead, it is advisable to explicitly define the required security parameters (such as runAsNonRoot, capabilities, readOnlyRootFilesystem, etc.) within the security context.
-- See: https://avd.aquasec.com/misconfig/ksv-0118
-- Location: `charts/litellm-helm/templates/deployment.yaml:34-162`
-
-```
-34:     spec:
-35:       imagePullSecrets:
-36:         - name: litellm-image-pull
-37:       serviceAccountName: default
-38:       securityContext:
-39:         {}
-40:       initContainers:
-41:         - command:
-42:           - python3
-43:
 ```
 
 ### KSV-0125 (MEDIUM): Restrict container images to trusted registries
