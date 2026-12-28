@@ -1,6 +1,6 @@
 # lamp-hermes
 
-![Version: 0.0.13](https://img.shields.io/badge/Version-0.0.13-informational?style=flat-square)
+![Version: 0.0.14](https://img.shields.io/badge/Version-0.0.14-informational?style=flat-square)
 
 ## Values
 
@@ -97,6 +97,12 @@
 | persistence.size | string | `"20Gi"` |  |
 | persistence.storageClass | string | `"local-path"` |  |
 | persistence.subPath | string | `"hermes-state"` |  |
+| pmGc.enabled | bool | `false` |  |
+| pmGc.image | string | `"registry.k8s.io/kubectl:v1.37.3"` |  |
+| pmGc.resources.limits.memory | string | `"256Mi"` |  |
+| pmGc.resources.requests.cpu | string | `"50m"` |  |
+| pmGc.resources.requests.memory | string | `"128Mi"` |  |
+| pmGc.schedule | string | `"0 */6 * * *"` |  |
 | podAnnotations | object | `{}` |  |
 | podSecurityContext | object | `{}` |  |
 | priorityClassName | string | `"hermes-critical"` |  |
@@ -408,7 +414,7 @@ statefulset lamp-hermes in default namespace should set metadata.namespace to a 
 4: metadata:
 5:   name: lamp-hermes
 6:   labels:
-7:     helm.sh/chart: lamp-hermes-0.0.13
+7:     helm.sh/chart: lamp-hermes-0.0.14
 8:     app.kubernetes.io/name: lamp-hermes
 9:     app.kubernetes.io/instance: lamp-hermes
 10:     app.kubernetes.io/managed-by: Helm

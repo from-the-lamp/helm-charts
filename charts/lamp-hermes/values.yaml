@@ -28,6 +28,22 @@ backup:
     limits:
       memory: 256Mi
 
+# Periodic `hermes pm gc`, via `kubectl exec` into the running hermes pod - same
+# dedicated-CronJob-with-its-own-RBAC pattern as `backup` above, so hermes-agent's
+# Python-dependency generations under /opt/data/installs/*/environments don't
+# accumulate unbounded (hermes-agent never prunes them on its own).
+pmGc:
+  enabled: false
+  schedule: "0 */6 * * *"
+  # renovate: datasource=docker depName=registry.k8s.io/kubectl
+  image: registry.k8s.io/kubectl:v1.37.3
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      memory: 256Mi
+
 replicaCount: 1
 args:
   - gateway
