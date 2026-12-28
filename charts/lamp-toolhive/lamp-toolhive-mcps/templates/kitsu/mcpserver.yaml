@@ -14,5 +14,13 @@ spec:
     - name: {{ .item.name }}-mcp-secret
       key: password
       targetEnvName: KITSU_PASSWORD
+container:
+  volumeMounts:
+    - name: tmp
+      mountPath: /tmp
+pod:
+  volumes:
+    - name: tmp
+      emptyDir: {}
 {{- end -}}
 {{ include "lamp-toolhive-mcps.servers" (dict "root" $ "type" "kitsu") }}
