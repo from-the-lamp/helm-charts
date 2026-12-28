@@ -42,6 +42,8 @@ spec:
                 name: {{ include "kitsu.fullname" . }}-bootstrap
           env:
             {{- include "kitsu.zouEnv" . | nindent 12 }}
+            - name: MAIL_CHECK_DELIVERABILITY
+              value: "false"
             - name: ADMIN_EMAIL
               value: {{ .Values.bootstrap.adminEmail | quote }}
             {{- if .Values.bootstrap.botEmail }}
