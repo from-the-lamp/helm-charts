@@ -26,7 +26,7 @@ spec:
           command:
             - sh
             - -c
-            - zou upgrade-db && zou init-data
+            - zou upgrade-db && zou init-data && python3 /scripts/provision-bootstrap.py
           envFrom:
             - secretRef:
                 name: {{ include "kitsu.fullname" . }}-secret-key
@@ -34,3 +34,15 @@ spec:
                 name: {{ include "kitsu.fullname" . }}-postgres
           env:
             {{- include "kitsu.zouEnv" . | nindent 12 }}
+            - name: TASK_STATUSES
+              value: {{ .Values.bootstrap.taskStatuses | toJson | quote }}
+            - name: PROJECT_TEAM_MEMBERS
+              value: {{ .Values.bootstrap.projectTeamMembers | toJson | quote }}
+          volumeMounts:
+            - name: bootstrap-script
+              mountPath: /scripts
+              readOnly: true
+      volumes:
+        - name: bootstrap-script
+          configMap:
+            name: {{ include "kitsu.fullname" . }}-provision-bootstrap

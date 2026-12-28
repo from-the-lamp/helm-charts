@@ -96,6 +96,19 @@ bootstrap:
   botEmail: ""
   botName: ""
   botRole: manager
+  # Provisioned idempotently by the migrate Job (direct ORM access inside
+  # Zou's own Flask app context, same mechanism create-admin/create-bot use
+  # to bypass the HTTP API's admin-only permission checks) - not through the
+  # HTTP API, so a bot with a non-admin role can still get the custom task
+  # statuses and project membership it needs without being granted admin.
+  taskStatuses: []
+  # - name: Generate
+  #   shortName: gen
+  #   color: "#8e44ad"
+  projectTeamMembers: []
+  # - project: Some Project
+  #   personEmail: some-bot@example.com
+  #   role: manager
 
 domainName: ""
 domainProtocol: https

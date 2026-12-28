@@ -1,0 +1,48 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "kitsu.fullname" . }}-provision-bootstrap
+  labels:
+    {{- include "kitsu.labels" . | nindent 4 }}
+    app.kubernetes.io/component: migrate
+data:
+  provision-bootstrap.py: |
+    import json
+    import os
+
+    from zou.app import app
+    from zou.app.exceptions import ProjectNotFoundException
+    from zou.app.models.person import Person
+    from zou.app.models.task_status import TaskStatus
+    from zou.app.services.projects_service import add_team_member, get_project_by_name
+
+    task_statuses = json.loads(os.environ.get("TASK_STATUSES", "[]"))
+    team_members = json.loads(os.environ.get("PROJECT_TEAM_MEMBERS", "[]"))
+
+    with app.app_context():
+        for status in task_statuses:
+            if TaskStatus.get_by(short_name=status["shortName"]):
+                print(f"task status {status['shortName']} already exists, skipping")
+            else:
+                TaskStatus.create(
+                    name=status["name"],
+                    short_name=status["shortName"],
+                    color=status["color"],
+                )
+                print(f"created task status {status['shortName']}")
+
+        for member in team_members:
+            try:
+                project = get_project_by_name(member["project"])
+            except ProjectNotFoundException:
+                print(
+                    f"project '{member['project']}' not found yet, "
+                    f"skipping team membership for {member['personEmail']}"
+                )
+                continue
+            person = Person.get_by(email=member["personEmail"])
+            if person is None:
+                print(f"person '{member['personEmail']}' not found, skipping team membership")
+                continue
+            add_team_member(project["id"], person.id, role=member.get("role"))
+            print(f"ensured {member['personEmail']} is on team of project '{member['project']}'")

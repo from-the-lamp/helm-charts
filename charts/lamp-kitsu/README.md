@@ -1,6 +1,6 @@
 # lamp-kitsu
 
-![Version: 0.2.3](https://img.shields.io/badge/Version-0.2.3-informational?style=flat-square) ![AppVersion: 1.2.1](https://img.shields.io/badge/AppVersion-1.2.1-informational?style=flat-square)
+![Version: 0.2.4](https://img.shields.io/badge/Version-0.2.4-informational?style=flat-square) ![AppVersion: 1.2.1](https://img.shields.io/badge/AppVersion-1.2.1-informational?style=flat-square)
 
 CG-Wire Kitsu (production tracker for asset review) - own zou/frontend images, external CNPG Postgres, own Redis
 
@@ -24,6 +24,8 @@ CG-Wire Kitsu (production tracker for asset review) - own zou/frontend images, e
 | bootstrap.botEmail | string | `""` |  |
 | bootstrap.botName | string | `""` |  |
 | bootstrap.botRole | string | `"manager"` |  |
+| bootstrap.projectTeamMembers | list | `[]` |  |
+| bootstrap.taskStatuses | list | `[]` |  |
 | domainName | string | `""` |  |
 | domainProtocol | string | `"https"` |  |
 | event.replicas | int | `1` |  |
@@ -100,6 +102,7 @@ CG-Wire Kitsu (production tracker for asset review) - own zou/frontend images, e
 | charts/redis/templates/master/serviceaccount.yaml | helm | 0 |
 | charts/redis/templates/networkpolicy.yaml | helm | 0 |
 | charts/redis/templates/scripts-configmap.yaml | helm | 0 |
+| templates/configmap-provision-bootstrap.yaml | helm | 1 |
 | templates/deployment-frontend.yaml | helm | 9 |
 | templates/deployment-zou-api.yaml | helm | 15 |
 | templates/deployment-zou-event.yaml | helm | 15 |
@@ -216,6 +219,16 @@ Container redis in statefulset kitsu-redis-master (namespace: ) uses an image fr
 73:             readOnlyRootFilesystem: true
 74:
 ```
+
+
+## templates/configmap-provision-bootstrap.yaml
+
+### KSV-01010 (MEDIUM): ConfigMap with sensitive content
+
+ConfigMap 'lamp-kitsu-provision-bootstrap' in 'default' namespace stores sensitive contents in key(s) or value(s) '{"        person "}'
+
+- Resolution: Remove sensitive content from configMap data value
+- See: https://avd.aquasec.com/misconfig/ksv-01010
 
 
 ## templates/deployment-frontend.yaml
@@ -358,7 +371,7 @@ deployment lamp-kitsu-frontend in default namespace should set metadata.namespac
 4: metadata:
 5:   name: lamp-kitsu-frontend
 6:   labels:
-7:     helm.sh/chart: lamp-kitsu-0.2.3
+7:     helm.sh/chart: lamp-kitsu-0.2.4
 8:     app.kubernetes.io/name: lamp-kitsu
 9:     app.kubernetes.io/instance: lamp-kitsu
 10:     app.kubernetes.io/version: "1.2.1"
@@ -654,7 +667,7 @@ deployment lamp-kitsu-zou-api in default namespace should set metadata.namespace
 4: metadata:
 5:   name: lamp-kitsu-zou-api
 6:   labels:
-7:     helm.sh/chart: lamp-kitsu-0.2.3
+7:     helm.sh/chart: lamp-kitsu-0.2.4
 8:     app.kubernetes.io/name: lamp-kitsu
 9:     app.kubernetes.io/instance: lamp-kitsu
 10:     app.kubernetes.io/version: "1.2.1"
@@ -971,7 +984,7 @@ deployment lamp-kitsu-zou-event in default namespace should set metadata.namespa
 4: metadata:
 5:   name: lamp-kitsu-zou-event
 6:   labels:
-7:     helm.sh/chart: lamp-kitsu-0.2.3
+7:     helm.sh/chart: lamp-kitsu-0.2.4
 8:     app.kubernetes.io/name: lamp-kitsu
 9:     app.kubernetes.io/instance: lamp-kitsu
 10:     app.kubernetes.io/version: "1.2.1"
