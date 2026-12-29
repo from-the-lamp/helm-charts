@@ -41,7 +41,7 @@ sidecars:
       - |
         mkdir -p /data/in
         while true; do
-          rclone sync "s3:${S3_SYNC_BUCKET}/${S3_SYNC_PREFIX}/in" /data/in \
+          rclone sync "s3:${S3_SYNC_BUCKET}/${S3_SYNC_PREFIX}/in/" /data/in \
             || echo "rclone: pulling ${S3_SYNC_PREFIX}/in failed, retrying in ${S3_SYNC_INTERVAL}s" >&2
           sleep "${S3_SYNC_INTERVAL}"
         done
