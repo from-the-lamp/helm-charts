@@ -1,6 +1,6 @@
 # lamp-toolhive-mcps
 
-![Version: 0.0.107](https://img.shields.io/badge/Version-0.0.107-informational?style=flat-square)
+![Version: 0.0.109](https://img.shields.io/badge/Version-0.0.109-informational?style=flat-square)
 
 ## Values
 
@@ -132,6 +132,7 @@
 | mcp.kitsu.enabled | bool | `false` |  |
 | mcp.kitsu.image | string | `"ghcr.io/estienneg/kitsu-mcp:0.6.0"` |  |
 | mcp.kitsu.mcps | list | `[]` |  |
+| mcp.kitsu.rclone.image | string | `"rclone/rclone:1.76"` |  |
 | mcp.kubernetes.enabled | bool | `true` |  |
 | mcp.kubernetes.image | string | `"quay.io/containers/kubernetes_mcp_server:v0.1.3"` |  |
 | mcp.kubernetes.mcpPort | int | `8080` |  |
