@@ -42,6 +42,7 @@ spec:
             {{- end }}
           env:
             {{- include "kitsu.zouEnv" . | nindent 12 }}
+            {{- include "kitsu.jobQueueEnv" . | nindent 12 }}
             {{- if .Values.oidc.enabled }}
             - name: OIDC_ENABLED
               value: "True"

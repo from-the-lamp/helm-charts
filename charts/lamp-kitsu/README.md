@@ -1,6 +1,6 @@
 # lamp-kitsu
 
-![Version: 0.2.4](https://img.shields.io/badge/Version-0.2.4-informational?style=flat-square) ![AppVersion: 1.2.1](https://img.shields.io/badge/AppVersion-1.2.1-informational?style=flat-square)
+![Version: 0.2.5](https://img.shields.io/badge/Version-0.2.5-informational?style=flat-square) ![AppVersion: 1.2.1](https://img.shields.io/badge/AppVersion-1.2.1-informational?style=flat-square)
 
 CG-Wire Kitsu (production tracker for asset review) - own zou/frontend images, external CNPG Postgres, own Redis
 
@@ -84,6 +84,10 @@ CG-Wire Kitsu (production tracker for asset review) - own zou/frontend images, e
 | serviceAccount.annotations | object | `{}` |  |
 | serviceAccount.create | bool | `true` |  |
 | serviceAccount.name | string | `""` |  |
+| worker.replicas | int | `1` |  |
+| worker.resources.limits.memory | string | `"2Gi"` |  |
+| worker.resources.requests.cpu | string | `"50m"` |  |
+| worker.resources.requests.memory | string | `"256Mi"` |  |
 | zouImage.pullPolicy | string | `"IfNotPresent"` |  |
 | zouImage.repository | string | `"registry.gitlab.com/from-the-lamp/infra/docker-images/lamp-zou"` |  |
 | zouImage.tag | string | `""` |  |
@@ -106,6 +110,7 @@ CG-Wire Kitsu (production tracker for asset review) - own zou/frontend images, e
 | templates/deployment-frontend.yaml | helm | 9 |
 | templates/deployment-zou-api.yaml | helm | 15 |
 | templates/deployment-zou-event.yaml | helm | 15 |
+| templates/deployment-zou-worker.yaml | helm | 15 |
 | templates/postgres-secret.yaml | helm | 0 |
 | templates/pvc.yaml | helm | 0 |
 | templates/redis-secret.yaml | helm | 0 |
@@ -371,7 +376,7 @@ deployment lamp-kitsu-frontend in default namespace should set metadata.namespac
 4: metadata:
 5:   name: lamp-kitsu-frontend
 6:   labels:
-7:     helm.sh/chart: lamp-kitsu-0.2.4
+7:     helm.sh/chart: lamp-kitsu-0.2.5
 8:     app.kubernetes.io/name: lamp-kitsu
 9:     app.kubernetes.io/instance: lamp-kitsu
 10:     app.kubernetes.io/version: "1.2.1"
@@ -430,7 +435,7 @@ Container 'zou-api' of Deployment 'lamp-kitsu-zou-api' should set 'securityConte
 
 - Resolution: Set 'set containers[].securityContext.allowPrivilegeEscalation' to 'false'.
 - See: https://avd.aquasec.com/misconfig/ksv-0001
-- Location: `templates/deployment-zou-api.yaml:29-80`
+- Location: `templates/deployment-zou-api.yaml:29-84`
 
 ```
 29:         - name: zou-api
@@ -451,7 +456,7 @@ Container 'zou-api' of Deployment 'lamp-kitsu-zou-api' should add 'ALL' to 'secu
 
 - Resolution: Add 'ALL' to containers[].securityContext.capabilities.drop.
 - See: https://avd.aquasec.com/misconfig/ksv-0003
-- Location: `templates/deployment-zou-api.yaml:29-80`
+- Location: `templates/deployment-zou-api.yaml:29-84`
 
 ```
 29:         - name: zou-api
@@ -472,7 +477,7 @@ Container 'zou-api' of 'deployment' 'lamp-kitsu-zou-api' in 'default' namespace 
 
 - Resolution: Specify at least one unneeded capability in 'containers[].securityContext.capabilities.drop'
 - See: https://avd.aquasec.com/misconfig/ksv-0004
-- Location: `templates/deployment-zou-api.yaml:29-80`
+- Location: `templates/deployment-zou-api.yaml:29-84`
 
 ```
 29:         - name: zou-api
@@ -493,7 +498,7 @@ Container 'zou-api' of Deployment 'lamp-kitsu-zou-api' should set 'resources.lim
 
 - Resolution: Set a limit value under 'containers[].resources.limits.cpu'.
 - See: https://avd.aquasec.com/misconfig/ksv-0011
-- Location: `templates/deployment-zou-api.yaml:29-80`
+- Location: `templates/deployment-zou-api.yaml:29-84`
 
 ```
 29:         - name: zou-api
@@ -514,7 +519,7 @@ Container 'zou-api' of Deployment 'lamp-kitsu-zou-api' should set 'securityConte
 
 - Resolution: Set 'containers[].securityContext.runAsNonRoot' to true.
 - See: https://avd.aquasec.com/misconfig/ksv-0012
-- Location: `templates/deployment-zou-api.yaml:29-80`
+- Location: `templates/deployment-zou-api.yaml:29-84`
 
 ```
 29:         - name: zou-api
@@ -535,7 +540,7 @@ Container 'zou-api' of Deployment 'lamp-kitsu-zou-api' should set 'securityConte
 
 - Resolution: Change 'containers[].securityContext.readOnlyRootFilesystem' to 'true'.
 - See: https://avd.aquasec.com/misconfig/ksv-0014
-- Location: `templates/deployment-zou-api.yaml:29-80`
+- Location: `templates/deployment-zou-api.yaml:29-84`
 
 ```
 29:         - name: zou-api
@@ -556,7 +561,7 @@ Container 'zou-api' of Deployment 'lamp-kitsu-zou-api' should set 'securityConte
 
 - Resolution: Set 'containers[].securityContext.runAsUser' to an integer > 10000.
 - See: https://avd.aquasec.com/misconfig/ksv-0020
-- Location: `templates/deployment-zou-api.yaml:29-80`
+- Location: `templates/deployment-zou-api.yaml:29-84`
 
 ```
 29:         - name: zou-api
@@ -577,7 +582,7 @@ Container 'zou-api' of Deployment 'lamp-kitsu-zou-api' should set 'securityConte
 
 - Resolution: Set 'containers[].securityContext.runAsGroup' to an integer > 10000.
 - See: https://avd.aquasec.com/misconfig/ksv-0021
-- Location: `templates/deployment-zou-api.yaml:29-80`
+- Location: `templates/deployment-zou-api.yaml:29-84`
 
 ```
 29:         - name: zou-api
@@ -598,7 +603,7 @@ Either Pod or Container should set 'securityContext.seccompProfile.type' to 'Run
 
 - Resolution: Set 'spec.securityContext.seccompProfile.type', 'spec.containers[*].securityContext.seccompProfile' and 'spec.initContainers[*].securityContext.seccompProfile' to 'RuntimeDefault' or undefined.
 - See: https://avd.aquasec.com/misconfig/ksv-0030
-- Location: `templates/deployment-zou-api.yaml:29-80`
+- Location: `templates/deployment-zou-api.yaml:29-84`
 
 ```
 29:         - name: zou-api
@@ -619,7 +624,7 @@ container "zou-api" of deployment "lamp-kitsu-zou-api" in "default" namespace sh
 
 - Resolution: Specify seccomp either by annotation or by seccomp profile type having allowed values as per pod security standards
 - See: https://avd.aquasec.com/misconfig/ksv-0104
-- Location: `templates/deployment-zou-api.yaml:29-80`
+- Location: `templates/deployment-zou-api.yaml:29-84`
 
 ```
 29:         - name: zou-api
@@ -640,7 +645,7 @@ container should drop all
 
 - Resolution: Set 'spec.containers[*].securityContext.capabilities.drop' to 'ALL' and only add 'NET_BIND_SERVICE' to 'spec.containers[*].securityContext.capabilities.add'.
 - See: https://avd.aquasec.com/misconfig/ksv-0106
-- Location: `templates/deployment-zou-api.yaml:29-80`
+- Location: `templates/deployment-zou-api.yaml:29-84`
 
 ```
 29:         - name: zou-api
@@ -667,7 +672,7 @@ deployment lamp-kitsu-zou-api in default namespace should set metadata.namespace
 4: metadata:
 5:   name: lamp-kitsu-zou-api
 6:   labels:
-7:     helm.sh/chart: lamp-kitsu-0.2.4
+7:     helm.sh/chart: lamp-kitsu-0.2.5
 8:     app.kubernetes.io/name: lamp-kitsu
 9:     app.kubernetes.io/instance: lamp-kitsu
 10:     app.kubernetes.io/version: "1.2.1"
@@ -681,7 +686,7 @@ container lamp-kitsu-zou-api in default namespace is using the default security 
 
 - Resolution: To enhance security, it is strongly recommended not to rely on the default security context. Instead, it is advisable to explicitly define the required security parameters (such as runAsNonRoot, capabilities, readOnlyRootFilesystem, etc.) within the security context.
 - See: https://avd.aquasec.com/misconfig/ksv-0118
-- Location: `templates/deployment-zou-api.yaml:29-80`
+- Location: `templates/deployment-zou-api.yaml:29-84`
 
 ```
 29:         - name: zou-api
@@ -702,7 +707,7 @@ deployment lamp-kitsu-zou-api in default namespace is using the default security
 
 - Resolution: To enhance security, it is strongly recommended not to rely on the default security context. Instead, it is advisable to explicitly define the required security parameters (such as runAsNonRoot, capabilities, readOnlyRootFilesystem, etc.) within the security context.
 - See: https://avd.aquasec.com/misconfig/ksv-0118
-- Location: `templates/deployment-zou-api.yaml:26-84`
+- Location: `templates/deployment-zou-api.yaml:26-88`
 
 ```
 26:     spec:
@@ -723,7 +728,7 @@ Container zou-api in deployment lamp-kitsu-zou-api (namespace: default) uses an 
 
 - Resolution: Use images from trusted registries.
 - See: https://avd.aquasec.com/misconfig/ksv-0125
-- Location: `templates/deployment-zou-api.yaml:29-80`
+- Location: `templates/deployment-zou-api.yaml:29-84`
 
 ```
 29:         - name: zou-api
@@ -984,7 +989,7 @@ deployment lamp-kitsu-zou-event in default namespace should set metadata.namespa
 4: metadata:
 5:   name: lamp-kitsu-zou-event
 6:   labels:
-7:     helm.sh/chart: lamp-kitsu-0.2.4
+7:     helm.sh/chart: lamp-kitsu-0.2.5
 8:     app.kubernetes.io/name: lamp-kitsu
 9:     app.kubernetes.io/instance: lamp-kitsu
 10:     app.kubernetes.io/version: "1.2.1"
@@ -1052,5 +1057,322 @@ Container zou-event in deployment lamp-kitsu-zou-event (namespace: default) uses
 35:             - "1"
 36:             - -k
 37:             - geventwebsocket.gunicorn.workers.GeventWebSocketWorker
+38:
+```
+
+
+## templates/deployment-zou-worker.yaml
+
+### KSV-0001 (MEDIUM): Can elevate its own privileges
+
+Container 'zou-worker' of Deployment 'lamp-kitsu-zou-worker' should set 'securityContext.allowPrivilegeEscalation' to false
+
+- Resolution: Set 'set containers[].securityContext.allowPrivilegeEscalation' to 'false'.
+- See: https://avd.aquasec.com/misconfig/ksv-0001
+- Location: `templates/deployment-zou-worker.yaml:29-79`
+
+```
+29:         - name: zou-worker
+30:           image: "registry.gitlab.com/from-the-lamp/infra/docker-images/lamp-zou:1.2.1"
+31:           imagePullPolicy: IfNotPresent
+32:           command:
+33:             - rq
+34:             - worker
+35:             - --with-scheduler
+36:             - -w
+37:             - zou.app.utils.job_worker.ZouWorker
+38:
+```
+
+### KSV-0003 (LOW): Default capabilities: some containers do not drop all
+
+Container 'zou-worker' of Deployment 'lamp-kitsu-zou-worker' should add 'ALL' to 'securityContext.capabilities.drop'
+
+- Resolution: Add 'ALL' to containers[].securityContext.capabilities.drop.
+- See: https://avd.aquasec.com/misconfig/ksv-0003
+- Location: `templates/deployment-zou-worker.yaml:29-79`
+
+```
+29:         - name: zou-worker
+30:           image: "registry.gitlab.com/from-the-lamp/infra/docker-images/lamp-zou:1.2.1"
+31:           imagePullPolicy: IfNotPresent
+32:           command:
+33:             - rq
+34:             - worker
+35:             - --with-scheduler
+36:             - -w
+37:             - zou.app.utils.job_worker.ZouWorker
+38:
+```
+
+### KSV-0004 (LOW): Default capabilities: some containers do not drop any
+
+Container 'zou-worker' of 'deployment' 'lamp-kitsu-zou-worker' in 'default' namespace should set securityContext.capabilities.drop
+
+- Resolution: Specify at least one unneeded capability in 'containers[].securityContext.capabilities.drop'
+- See: https://avd.aquasec.com/misconfig/ksv-0004
+- Location: `templates/deployment-zou-worker.yaml:29-79`
+
+```
+29:         - name: zou-worker
+30:           image: "registry.gitlab.com/from-the-lamp/infra/docker-images/lamp-zou:1.2.1"
+31:           imagePullPolicy: IfNotPresent
+32:           command:
+33:             - rq
+34:             - worker
+35:             - --with-scheduler
+36:             - -w
+37:             - zou.app.utils.job_worker.ZouWorker
+38:
+```
+
+### KSV-0011 (LOW): CPU not limited
+
+Container 'zou-worker' of Deployment 'lamp-kitsu-zou-worker' should set 'resources.limits.cpu'
+
+- Resolution: Set a limit value under 'containers[].resources.limits.cpu'.
+- See: https://avd.aquasec.com/misconfig/ksv-0011
+- Location: `templates/deployment-zou-worker.yaml:29-79`
+
+```
+29:         - name: zou-worker
+30:           image: "registry.gitlab.com/from-the-lamp/infra/docker-images/lamp-zou:1.2.1"
+31:           imagePullPolicy: IfNotPresent
+32:           command:
+33:             - rq
+34:             - worker
+35:             - --with-scheduler
+36:             - -w
+37:             - zou.app.utils.job_worker.ZouWorker
+38:
+```
+
+### KSV-0012 (MEDIUM): Runs as root user
+
+Container 'zou-worker' of Deployment 'lamp-kitsu-zou-worker' should set 'securityContext.runAsNonRoot' to true
+
+- Resolution: Set 'containers[].securityContext.runAsNonRoot' to true.
+- See: https://avd.aquasec.com/misconfig/ksv-0012
+- Location: `templates/deployment-zou-worker.yaml:29-79`
+
+```
+29:         - name: zou-worker
+30:           image: "registry.gitlab.com/from-the-lamp/infra/docker-images/lamp-zou:1.2.1"
+31:           imagePullPolicy: IfNotPresent
+32:           command:
+33:             - rq
+34:             - worker
+35:             - --with-scheduler
+36:             - -w
+37:             - zou.app.utils.job_worker.ZouWorker
+38:
+```
+
+### KSV-0014 (HIGH): Root file system is not read-only
+
+Container 'zou-worker' of Deployment 'lamp-kitsu-zou-worker' should set 'securityContext.readOnlyRootFilesystem' to true
+
+- Resolution: Change 'containers[].securityContext.readOnlyRootFilesystem' to 'true'.
+- See: https://avd.aquasec.com/misconfig/ksv-0014
+- Location: `templates/deployment-zou-worker.yaml:29-79`
+
+```
+29:         - name: zou-worker
+30:           image: "registry.gitlab.com/from-the-lamp/infra/docker-images/lamp-zou:1.2.1"
+31:           imagePullPolicy: IfNotPresent
+32:           command:
+33:             - rq
+34:             - worker
+35:             - --with-scheduler
+36:             - -w
+37:             - zou.app.utils.job_worker.ZouWorker
+38:
+```
+
+### KSV-0020 (LOW): Runs with UID <= 10000
+
+Container 'zou-worker' of Deployment 'lamp-kitsu-zou-worker' should set 'securityContext.runAsUser' > 10000
+
+- Resolution: Set 'containers[].securityContext.runAsUser' to an integer > 10000.
+- See: https://avd.aquasec.com/misconfig/ksv-0020
+- Location: `templates/deployment-zou-worker.yaml:29-79`
+
+```
+29:         - name: zou-worker
+30:           image: "registry.gitlab.com/from-the-lamp/infra/docker-images/lamp-zou:1.2.1"
+31:           imagePullPolicy: IfNotPresent
+32:           command:
+33:             - rq
+34:             - worker
+35:             - --with-scheduler
+36:             - -w
+37:             - zou.app.utils.job_worker.ZouWorker
+38:
+```
+
+### KSV-0021 (LOW): Runs with GID <= 10000
+
+Container 'zou-worker' of Deployment 'lamp-kitsu-zou-worker' should set 'securityContext.runAsGroup' > 10000
+
+- Resolution: Set 'containers[].securityContext.runAsGroup' to an integer > 10000.
+- See: https://avd.aquasec.com/misconfig/ksv-0021
+- Location: `templates/deployment-zou-worker.yaml:29-79`
+
+```
+29:         - name: zou-worker
+30:           image: "registry.gitlab.com/from-the-lamp/infra/docker-images/lamp-zou:1.2.1"
+31:           imagePullPolicy: IfNotPresent
+32:           command:
+33:             - rq
+34:             - worker
+35:             - --with-scheduler
+36:             - -w
+37:             - zou.app.utils.job_worker.ZouWorker
+38:
+```
+
+### KSV-0030 (LOW): Runtime/Default Seccomp profile not set
+
+Either Pod or Container should set 'securityContext.seccompProfile.type' to 'RuntimeDefault'
+
+- Resolution: Set 'spec.securityContext.seccompProfile.type', 'spec.containers[*].securityContext.seccompProfile' and 'spec.initContainers[*].securityContext.seccompProfile' to 'RuntimeDefault' or undefined.
+- See: https://avd.aquasec.com/misconfig/ksv-0030
+- Location: `templates/deployment-zou-worker.yaml:29-79`
+
+```
+29:         - name: zou-worker
+30:           image: "registry.gitlab.com/from-the-lamp/infra/docker-images/lamp-zou:1.2.1"
+31:           imagePullPolicy: IfNotPresent
+32:           command:
+33:             - rq
+34:             - worker
+35:             - --with-scheduler
+36:             - -w
+37:             - zou.app.utils.job_worker.ZouWorker
+38:
+```
+
+### KSV-0104 (MEDIUM): Seccomp policies disabled
+
+container "zou-worker" of deployment "lamp-kitsu-zou-worker" in "default" namespace should specify a seccomp profile
+
+- Resolution: Specify seccomp either by annotation or by seccomp profile type having allowed values as per pod security standards
+- See: https://avd.aquasec.com/misconfig/ksv-0104
+- Location: `templates/deployment-zou-worker.yaml:29-79`
+
+```
+29:         - name: zou-worker
+30:           image: "registry.gitlab.com/from-the-lamp/infra/docker-images/lamp-zou:1.2.1"
+31:           imagePullPolicy: IfNotPresent
+32:           command:
+33:             - rq
+34:             - worker
+35:             - --with-scheduler
+36:             - -w
+37:             - zou.app.utils.job_worker.ZouWorker
+38:
+```
+
+### KSV-0106 (LOW): Container capabilities must only include NET_BIND_SERVICE
+
+container should drop all
+
+- Resolution: Set 'spec.containers[*].securityContext.capabilities.drop' to 'ALL' and only add 'NET_BIND_SERVICE' to 'spec.containers[*].securityContext.capabilities.add'.
+- See: https://avd.aquasec.com/misconfig/ksv-0106
+- Location: `templates/deployment-zou-worker.yaml:29-79`
+
+```
+29:         - name: zou-worker
+30:           image: "registry.gitlab.com/from-the-lamp/infra/docker-images/lamp-zou:1.2.1"
+31:           imagePullPolicy: IfNotPresent
+32:           command:
+33:             - rq
+34:             - worker
+35:             - --with-scheduler
+36:             - -w
+37:             - zou.app.utils.job_worker.ZouWorker
+38:
+```
+
+### KSV-0110 (LOW): Workloads in the default namespace
+
+deployment lamp-kitsu-zou-worker in default namespace should set metadata.namespace to a non-default namespace
+
+- Resolution: Set 'metadata.namespace' to a non-default namespace.
+- See: https://avd.aquasec.com/misconfig/ksv-0110
+- Location: `templates/deployment-zou-worker.yaml:4-12`
+
+```
+4: metadata:
+5:   name: lamp-kitsu-zou-worker
+6:   labels:
+7:     helm.sh/chart: lamp-kitsu-0.2.5
+8:     app.kubernetes.io/name: lamp-kitsu
+9:     app.kubernetes.io/instance: lamp-kitsu
+10:     app.kubernetes.io/version: "1.2.1"
+11:     app.kubernetes.io/managed-by: Helm
+12:     app.kubernetes.io/component: zou-worker
+```
+
+### KSV-0118 (HIGH): Default security context configured
+
+container lamp-kitsu-zou-worker in default namespace is using the default security context
+
+- Resolution: To enhance security, it is strongly recommended not to rely on the default security context. Instead, it is advisable to explicitly define the required security parameters (such as runAsNonRoot, capabilities, readOnlyRootFilesystem, etc.) within the security context.
+- See: https://avd.aquasec.com/misconfig/ksv-0118
+- Location: `templates/deployment-zou-worker.yaml:29-79`
+
+```
+29:         - name: zou-worker
+30:           image: "registry.gitlab.com/from-the-lamp/infra/docker-images/lamp-zou:1.2.1"
+31:           imagePullPolicy: IfNotPresent
+32:           command:
+33:             - rq
+34:             - worker
+35:             - --with-scheduler
+36:             - -w
+37:             - zou.app.utils.job_worker.ZouWorker
+38:
+```
+
+### KSV-0118 (HIGH): Default security context configured
+
+deployment lamp-kitsu-zou-worker in default namespace is using the default security context, which allows root privileges
+
+- Resolution: To enhance security, it is strongly recommended not to rely on the default security context. Instead, it is advisable to explicitly define the required security parameters (such as runAsNonRoot, capabilities, readOnlyRootFilesystem, etc.) within the security context.
+- See: https://avd.aquasec.com/misconfig/ksv-0118
+- Location: `templates/deployment-zou-worker.yaml:26-83`
+
+```
+26:     spec:
+27:       serviceAccountName: lamp-kitsu
+28:       containers:
+29:         - name: zou-worker
+30:           image: "registry.gitlab.com/from-the-lamp/infra/docker-images/lamp-zou:1.2.1"
+31:           imagePullPolicy: IfNotPresent
+32:           command:
+33:             - rq
+34:             - worker
+35:
+```
+
+### KSV-0125 (MEDIUM): Restrict container images to trusted registries
+
+Container zou-worker in deployment lamp-kitsu-zou-worker (namespace: default) uses an image from an untrusted registry.
+
+- Resolution: Use images from trusted registries.
+- See: https://avd.aquasec.com/misconfig/ksv-0125
+- Location: `templates/deployment-zou-worker.yaml:29-79`
+
+```
+29:         - name: zou-worker
+30:           image: "registry.gitlab.com/from-the-lamp/infra/docker-images/lamp-zou:1.2.1"
+31:           imagePullPolicy: IfNotPresent
+32:           command:
+33:             - rq
+34:             - worker
+35:             - --with-scheduler
+36:             - -w
+37:             - zou.app.utils.job_worker.ZouWorker
 38:
 ```

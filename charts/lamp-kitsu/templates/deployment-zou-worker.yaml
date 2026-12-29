@@ -1,0 +1,49 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "kitsu.fullname" . }}-zou-worker
+  labels:
+    {{- include "kitsu.labels" . | nindent 4 }}
+    app.kubernetes.io/component: zou-worker
+spec:
+  replicas: {{ .Values.worker.replicas }}
+  selector:
+    matchLabels:
+      {{- include "kitsu.selectorLabels" . | nindent 6 }}
+      app.kubernetes.io/component: zou-worker
+  template:
+    metadata:
+      labels:
+        {{- include "kitsu.selectorLabels" . | nindent 8 }}
+        app.kubernetes.io/component: zou-worker
+    spec:
+      serviceAccountName: {{ include "kitsu.serviceAccountName" . }}
+      containers:
+        - name: zou-worker
+          image: "{{ .Values.zouImage.repository }}:{{ .Values.zouImage.tag | default .Chart.AppVersion }}"
+          imagePullPolicy: {{ .Values.zouImage.pullPolicy }}
+          command:
+            - rq
+            - worker
+            - --with-scheduler
+            - -w
+            - zou.app.utils.job_worker.ZouWorker
+            - -c
+            - zou.job_settings
+          envFrom:
+            - secretRef:
+                name: {{ include "kitsu.fullname" . }}-secret-key
+            - secretRef:
+                name: {{ include "kitsu.fullname" . }}-postgres
+          env:
+            {{- include "kitsu.zouEnv" . | nindent 12 }}
+            {{- include "kitsu.jobQueueEnv" . | nindent 12 }}
+          volumeMounts:
+            - name: previews
+              mountPath: /opt/zou/previews
+          resources:
+            {{- toYaml .Values.worker.resources | nindent 12 }}
+      volumes:
+        - name: previews
+          persistentVolumeClaim:
+            claimName: {{ include "kitsu.fullname" . }}-previews

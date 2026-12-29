@@ -92,3 +92,10 @@ the plain values.
       key: {{ .Values.redis.auth.existingSecretPasswordKey }}
 {{- end }}
 {{- end }}
+
+{{- define "kitsu.jobQueueEnv" -}}
+- name: ENABLE_JOB_QUEUE
+  value: "True"
+- name: TMP_DIR
+  value: /opt/zou/previews/tmp
+{{- end }}
