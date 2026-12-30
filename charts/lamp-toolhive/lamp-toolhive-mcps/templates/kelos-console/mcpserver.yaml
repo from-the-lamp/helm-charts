@@ -10,5 +10,9 @@ container:
         secretKeyRef:
           name: {{ .item.name }}-mcp-secret
           key: token
+    {{- with .item.messageSessions }}
+    - name: MESSAGE_SESSIONS
+      value: {{ . | quote }}
+    {{- end }}
 {{- end -}}
 {{ include "lamp-toolhive-mcps.servers" (dict "root" $ "type" "kelosConsole") }}

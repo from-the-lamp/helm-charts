@@ -222,6 +222,7 @@ mcp:
       #   token:
       #     key: kelos
       #     property: console_token
+      #   messageSessions: kelos-tasks/my-session
 
   # Generates an image from a text prompt via our own lamp-litellm proxy's
   # /images/generations endpoint (geminiImageModels - gemini-2.5-flash-image).
