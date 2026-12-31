@@ -47,7 +47,7 @@ oauth:
   remoteSecretKey: platform/kaneo
   clientIdProperty: oauth-client-id
   clientSecretProperty: oauth-client-secret
-  discoveryUrl: "https://gitlab.com"
+  discoveryUrl: "https://gitlab.com/.well-known/openid-configuration"
   name: "GitLab"
   scopes: "openid,profile,email"
 
