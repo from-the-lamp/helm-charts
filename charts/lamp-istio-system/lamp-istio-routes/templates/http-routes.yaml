@@ -12,7 +12,7 @@ spec:
   {{- end }}
   hostnames:
   {{- range .hosts }}
-    - {{ . }}
+    - {{ . | quote }}
   {{- end }}
   {{- if .redirect }}
   rules:
