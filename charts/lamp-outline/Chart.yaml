@@ -1,7 +1,7 @@
 apiVersion: v2
 name: lamp-outline
 description: Outline (team wiki) deployment chart; thin wrapper around the community-charts outline chart
-version: 0.1.0
+version: 0.1.1
 
 dependencies:
   - name: outline

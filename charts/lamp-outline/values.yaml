@@ -12,6 +12,9 @@ outline:
 
   redis:
     enabled: true
+    auth:
+      existingSecret: outline-redis-password
+      existingSecretPasswordKey: redis-password
     master:
       persistence:
         # local-path pins the PV to the node it was first provisioned on -
@@ -19,6 +22,11 @@ outline:
         # down (see lamp-kitsu/values.yaml for the same fix). Longhorn
         # replicates, so the pod can reschedule and reattach anywhere.
         storageClass: longhorn
+
+  externalRedis:
+    existingSecret: outline-redis-password
+    usernameSecretKey: redis-username
+    passwordSecretKey: redis-password
 
   # Same shared CNPG cluster every other app on this stand uses (see
   # apps/the-lamp/platform/postgres) - the database/role itself is declared
@@ -90,6 +98,10 @@ secrets:
   remoteSecretKey: platform/outline
   secretKeyProperty: secret_key
   utilsSecretProperty: utils_secret
+
+redisPasswordSecret:
+  remoteSecretKey: platform/outline
+  property: redis_password
 
 # Consumed by templates/oauth-secret.yaml. Disabled by default, same gate
 # as outline.auth.gitlab.enabled above - keep both in step at the

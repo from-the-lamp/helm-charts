@@ -1,6 +1,6 @@
 # lamp-outline
 
-![Version: 0.1.0](https://img.shields.io/badge/Version-0.1.0-informational?style=flat-square)
+![Version: 0.1.1](https://img.shields.io/badge/Version-0.1.1-informational?style=flat-square)
 
 Outline (team wiki) deployment chart; thin wrapper around the community-charts outline chart
 
@@ -32,6 +32,9 @@ Outline (team wiki) deployment chart; thin wrapper around the community-charts o
 | outline.externalPostgresql.passwordSecretKey | string | `"postgres-password"` |  |
 | outline.externalPostgresql.port | int | `5432` |  |
 | outline.externalPostgresql.username | string | `"outline"` |  |
+| outline.externalRedis.existingSecret | string | `"outline-redis-password"` |  |
+| outline.externalRedis.passwordSecretKey | string | `"redis-password"` |  |
+| outline.externalRedis.usernameSecretKey | string | `"redis-username"` |  |
 | outline.fileStorage.local.persistence.enabled | bool | `true` |  |
 | outline.fileStorage.local.persistence.size | string | `"10Gi"` |  |
 | outline.fileStorage.local.persistence.storageClass | string | `"local-path"` |  |
@@ -40,6 +43,8 @@ Outline (team wiki) deployment chart; thin wrapper around the community-charts o
 | outline.ingress.enabled | bool | `false` |  |
 | outline.minio.enabled | bool | `false` |  |
 | outline.postgresql.enabled | bool | `false` |  |
+| outline.redis.auth.existingSecret | string | `"outline-redis-password"` |  |
+| outline.redis.auth.existingSecretPasswordKey | string | `"redis-password"` |  |
 | outline.redis.enabled | bool | `true` |  |
 | outline.redis.master.persistence.storageClass | string | `"longhorn"` |  |
 | outline.secretKeyExternalSecret.key | string | `"secret-key"` |  |
@@ -53,6 +58,8 @@ Outline (team wiki) deployment chart; thin wrapper around the community-charts o
 | postgres.port | int | `5432` |  |
 | postgres.remoteSecretKey | string | `"postgres"` |  |
 | postgres.user | string | `"outline"` |  |
+| redisPasswordSecret.property | string | `"redis_password"` |  |
+| redisPasswordSecret.remoteSecretKey | string | `"platform/outline"` |  |
 | secrets.remoteSecretKey | string | `"platform/outline"` |  |
 | secrets.secretKeyProperty | string | `"secret_key"` |  |
 | secrets.utilsSecretProperty | string | `"utils_secret"` |  |
