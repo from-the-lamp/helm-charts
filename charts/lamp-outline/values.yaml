@@ -1,0 +1,106 @@
+outline:
+  fullnameOverride: outline
+
+  # No bundled Postgres/MinIO - same shared CNPG cluster and Backblaze S3
+  # every other app on this stand uses. Redis stays bundled (the chart has
+  # no "external Redis" story worth fighting), but its persistence moves
+  # off local-path - see the comment on redis.master below.
+  postgresql:
+    enabled: false
+  minio:
+    enabled: false
+
+  redis:
+    enabled: true
+    master:
+      persistence:
+        # local-path pins the PV to the node it was first provisioned on -
+        # a single-replica Redis on it gets stuck Pending if that node goes
+        # down (see lamp-kitsu/values.yaml for the same fix). Longhorn
+        # replicates, so the pod can reschedule and reattach anywhere.
+        storageClass: longhorn
+
+  # Same shared CNPG cluster every other app on this stand uses (see
+  # apps/the-lamp/platform/postgres) - the database/role itself is declared
+  # there, not here. existingSecret/passwordSecretKey point at the Secret
+  # templates/postgres-secret.yaml below materializes from Vault.
+  externalPostgresql:
+    host: postgres-rw.postgres.svc.cluster.local
+    port: 5432
+    database: outline
+    username: outline
+    existingSecret: outline-postgres
+    passwordSecretKey: postgres-password
+
+  # Public URL of the instance - set at the consuming (argo-apps) layer.
+  url: ""
+
+  # SECRET_KEY/UTILS_SECRET pinned from Vault instead of the chart's own
+  # auto-generated-on-first-boot default - otherwise every pod restart (or
+  # a second replica) would get its own key and invalidate every session/
+  # encrypted column. templates/app-secrets.yaml materializes both keys
+  # into one Secret.
+  secretKeyExternalSecret:
+    name: outline-app-secrets
+    key: secret-key
+  utilsSecretExternalSecret:
+    name: outline-app-secrets
+    key: utils-secret
+
+  # Local disk for uploads/avatars - YAGNI for v1, same call as every other
+  # app on this stand before S3 wiring was added (see Kestra for that
+  # pattern if this needs to move to Backblaze later).
+  fileStorage:
+    mode: local
+    local:
+      persistence:
+        enabled: true
+        size: 10Gi
+        storageClass: local-path
+
+  # Native GitLab auth provider (not generic OIDC) - the one declarative
+  # SSO path this chart actually has, unlike Wiki.js. clientId isn't
+  # sensitive (it's visible in the OAuth redirect flow anyway) so it's set
+  # directly in values, not pulled from Vault; only clientSecret goes
+  # through existingSecret. Disabled by default; a consumer flips it on
+  # once the GitLab OAuth Application exists.
+  auth:
+    gitlab:
+      enabled: false
+      clientId: ""
+      baseUrl: "https://gitlab.com"
+      existingSecret:
+        name: outline-oauth
+        clientSecretKey: client-secret
+
+  ingress:
+    enabled: false
+
+# Consumed by templates/postgres-secret.yaml.
+postgres:
+  host: postgres-rw.postgres.svc.cluster.local
+  port: 5432
+  database: outline
+  user: outline
+  remoteSecretKey: postgres
+  passwordProperty: users.outline.password
+
+# Consumed by templates/app-secrets.yaml.
+secrets:
+  remoteSecretKey: platform/outline
+  secretKeyProperty: secret_key
+  utilsSecretProperty: utils_secret
+
+# Consumed by templates/oauth-secret.yaml. Disabled by default, same gate
+# as outline.auth.gitlab.enabled above - keep both in step at the
+# consuming layer.
+oauth:
+  enabled: false
+  remoteSecretKey: platform/outline
+  clientSecretProperty: oauth-client-secret
+
+externalSecrets:
+  kind: ClusterSecretStore
+  name: vault
+  refreshInterval: 1h
+  creationPolicy: Orphan

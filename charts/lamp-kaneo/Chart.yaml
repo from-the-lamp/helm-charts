@@ -1,0 +1,5 @@
+apiVersion: v2
+name: lamp-kaneo
+description: Kaneo (project management) deployment chart - own image, external CNPG Postgres, GitLab generic-OAuth. Self-authored because the upstream chart repo (charts.kaneo.app) returns 502 as of writing.
+version: 0.1.0
+appVersion: "2.53.0"

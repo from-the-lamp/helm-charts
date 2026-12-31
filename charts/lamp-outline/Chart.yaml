@@ -1,0 +1,9 @@
+apiVersion: v2
+name: lamp-outline
+description: Outline (team wiki) deployment chart; thin wrapper around the community-charts outline chart
+version: 0.1.0
+
+dependencies:
+  - name: outline
+    version: 0.9.5
+    repository: https://community-charts.github.io/helm-charts

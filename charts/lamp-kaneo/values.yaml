@@ -1,0 +1,58 @@
+image:
+  repository: ghcr.io/usekaneo/kaneo
+  tag: "" # defaults to appVersion
+  pullPolicy: IfNotPresent
+
+replicas: 1
+
+resources:
+  requests:
+    cpu: 20m
+    memory: 128Mi
+  limits:
+    memory: 512Mi
+
+service:
+  port: 5173
+
+# Public URL of the instance - KANEO_API_URL/CORS_ORIGINS are derived from
+# this by the app itself when left unset, same single-domain setup as
+# every other lamp-* app.
+clientUrl: ""
+
+# Same shared CNPG cluster every other app on this stand uses (see
+# apps/the-lamp/platform/postgres) - the database/role itself is declared
+# there, not here. remoteSecretKey/passwordProperty point at this app's own
+# entry in that same Vault path, same pattern as lamp-open-webui/lamp-kitsu.
+postgres:
+  host: postgres-rw.postgres.svc.cluster.local
+  port: 5432
+  database: kaneo
+  user: kaneo
+  remoteSecretKey: postgres
+  passwordProperty: users.kaneo.password
+
+# AUTH_SECRET must be >=32 chars and stable across restarts - generated
+# once and stored in Vault, not left to the image's own ephemeral default.
+authSecret:
+  remoteSecretKey: platform/kaneo
+  property: auth_secret
+
+# Kaneo's generic CUSTOM_OAUTH_* env vars - the same GitLab-OIDC pattern as
+# lamp-pgadmin/lamp-kitsu/lamp-actualbudget. Disabled by default; a
+# consumer enables it once the GitLab OAuth Application exists and the
+# client id/secret resolve in Vault.
+oauth:
+  enabled: false
+  remoteSecretKey: platform/kaneo
+  clientIdProperty: oauth-client-id
+  clientSecretProperty: oauth-client-secret
+  discoveryUrl: "https://gitlab.com"
+  name: "GitLab"
+  scopes: "openid,profile,email"
+
+externalSecrets:
+  kind: ClusterSecretStore
+  name: vault
+  refreshInterval: 1h
+  creationPolicy: Orphan

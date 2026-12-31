@@ -1,0 +1,54 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "kaneo.fullname" . }}
+  labels:
+    {{- include "kaneo.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.replicas }}
+  selector:
+    matchLabels:
+      {{- include "kaneo.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "kaneo.selectorLabels" . | nindent 8 }}
+    spec:
+      containers:
+        - name: kaneo
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          envFrom:
+            - secretRef:
+                name: {{ include "kaneo.fullname" . }}-auth
+            - secretRef:
+                name: {{ include "kaneo.fullname" . }}-postgres
+            {{- if .Values.oauth.enabled }}
+            - secretRef:
+                name: {{ include "kaneo.fullname" . }}-oauth
+            {{- end }}
+          env:
+            - name: KANEO_CLIENT_URL
+              value: {{ .Values.clientUrl | quote }}
+            {{- if .Values.oauth.enabled }}
+            - name: CUSTOM_OAUTH_DISCOVERY_URL
+              value: {{ .Values.oauth.discoveryUrl | quote }}
+            - name: CUSTOM_OAUTH_NAME
+              value: {{ .Values.oauth.name | quote }}
+            - name: CUSTOM_OAUTH_SCOPES
+              value: {{ .Values.oauth.scopes | quote }}
+            {{- end }}
+          ports:
+            - name: http
+              containerPort: {{ .Values.service.port }}
+              protocol: TCP
+          livenessProbe:
+            httpGet:
+              path: /api/health
+              port: http
+          readinessProbe:
+            httpGet:
+              path: /api/health
+              port: http
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
