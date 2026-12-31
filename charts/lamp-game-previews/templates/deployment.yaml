@@ -78,6 +78,43 @@ spec:
           volumeMounts:
             - name: tmp
               mountPath: /tmp
+        {{- if .Values.hostRouting.enabled }}
+        - name: host-routing
+          image: "{{ .Values.hostRouting.image.repository }}:{{ .Values.hostRouting.image.tag }}"
+          imagePullPolicy: {{ .Values.hostRouting.image.pullPolicy }}
+          ports:
+            - name: router
+              containerPort: {{ .Values.hostRouting.port }}
+              protocol: TCP
+          livenessProbe:
+            tcpSocket:
+              port: router
+          readinessProbe:
+            tcpSocket:
+              port: router
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          {{- with .Values.hostRouting.resources }}
+          resources:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          volumeMounts:
+            - name: host-routing-tmp
+              mountPath: /tmp
+            - name: host-routing-config
+              mountPath: /etc/nginx/conf.d
+              readOnly: true
+        {{- end }}
       volumes:
         - name: tmp
           emptyDir: {}
+        {{- if .Values.hostRouting.enabled }}
+        - name: host-routing-tmp
+          emptyDir: {}
+        - name: host-routing-config
+          configMap:
+            name: {{ include "lamp-game-previews.fullname" . }}-host-routing
+        {{- end }}

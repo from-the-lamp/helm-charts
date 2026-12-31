@@ -1,0 +1,26 @@
+{{- if .Values.hostRouting.enabled }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "lamp-game-previews.fullname" . }}-host-routing
+  labels:
+    {{- include "lamp-game-previews.labels" . | nindent 4 }}
+data:
+  default.conf: |
+    server {
+      listen {{ .Values.hostRouting.port }} default_server;
+      location / {
+        proxy_pass http://127.0.0.1:8080;
+      }
+    }
+    server {
+      listen {{ .Values.hostRouting.port }};
+      server_name ~^(?<slug>[a-z0-9][a-z0-9-]*)\.{{ required "hostRouting.domain must be set" .Values.hostRouting.domain | replace "." "\\." }}$;
+      location = / {
+        proxy_pass http://127.0.0.1:8080/{{ required "hostRouting.project must be set" .Values.hostRouting.project }}/$slug/index.html;
+      }
+      location / {
+        proxy_pass http://127.0.0.1:8080/{{ .Values.hostRouting.project }}/$slug$request_uri;
+      }
+    }
+{{- end }}

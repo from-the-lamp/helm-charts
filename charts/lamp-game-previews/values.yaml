@@ -32,6 +32,23 @@ storage:
     path: ""
     key: ""
 
+hostRouting:
+  enabled: false
+  domain: ""
+  project: ""
+  port: 8081
+  image:
+    repository: nginxinc/nginx-unprivileged
+    pullPolicy: IfNotPresent
+    # renovate: datasource=docker depName=nginxinc/nginx-unprivileged
+    tag: "1.29-alpine"
+  resources:
+    requests:
+      cpu: 10m
+      memory: 32Mi
+    limits:
+      memory: 128Mi
+
 externalSecrets:
   kind: ClusterSecretStore
   name: vault
