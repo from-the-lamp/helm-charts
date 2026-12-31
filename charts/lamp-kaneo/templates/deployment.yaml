@@ -37,6 +37,10 @@ spec:
               value: {{ .Values.oauth.name | quote }}
             - name: CUSTOM_OAUTH_SCOPES
               value: {{ .Values.oauth.scopes | quote }}
+            {{- if .Values.oauth.disableLoginForm }}
+            - name: DISABLE_LOGIN_FORM
+              value: "true"
+            {{- end }}
             {{- end }}
           ports:
             - name: http

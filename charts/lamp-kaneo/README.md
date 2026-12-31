@@ -1,6 +1,6 @@
 # lamp-kaneo
 
-![Version: 0.1.1](https://img.shields.io/badge/Version-0.1.1-informational?style=flat-square) ![AppVersion: 2.53.0](https://img.shields.io/badge/AppVersion-2.53.0-informational?style=flat-square)
+![Version: 0.1.2](https://img.shields.io/badge/Version-0.1.2-informational?style=flat-square) ![AppVersion: 2.53.0](https://img.shields.io/badge/AppVersion-2.53.0-informational?style=flat-square)
 
 Kaneo (project management) deployment chart - own image, external CNPG Postgres, GitLab generic-OAuth. Self-authored because the upstream chart repo (charts.kaneo.app) returns 502 as of writing.
 
@@ -20,6 +20,7 @@ Kaneo (project management) deployment chart - own image, external CNPG Postgres,
 | image.tag | string | `""` |  |
 | oauth.clientIdProperty | string | `"oauth-client-id"` |  |
 | oauth.clientSecretProperty | string | `"oauth-client-secret"` |  |
+| oauth.disableLoginForm | bool | `false` |  |
 | oauth.discoveryUrl | string | `"https://gitlab.com/.well-known/openid-configuration"` |  |
 | oauth.enabled | bool | `false` |  |
 | oauth.name | string | `"GitLab"` |  |
@@ -292,7 +293,7 @@ deployment lamp-kaneo in default namespace should set metadata.namespace to a no
 4: metadata:
 5:   name: lamp-kaneo
 6:   labels:
-7:     helm.sh/chart: lamp-kaneo-0.1.1
+7:     helm.sh/chart: lamp-kaneo-0.1.2
 8:     app.kubernetes.io/name: lamp-kaneo
 9:     app.kubernetes.io/instance: lamp-kaneo
 10:     app.kubernetes.io/version: "2.53.0"

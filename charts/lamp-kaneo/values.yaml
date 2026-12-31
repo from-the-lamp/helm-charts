@@ -50,6 +50,11 @@ oauth:
   discoveryUrl: "https://gitlab.com/.well-known/openid-configuration"
   name: "GitLab"
   scopes: "openid,profile,email"
+  # Hides the local email/password sign-in form, leaving only the SSO
+  # button above. Only takes effect when oauth.enabled is true - make sure
+  # existing local accounts have verified emails before flipping this on
+  # an existing installation (see Kaneo's own DISABLE_LOGIN_FORM docs).
+  disableLoginForm: false
 
 externalSecrets:
   kind: ClusterSecretStore
