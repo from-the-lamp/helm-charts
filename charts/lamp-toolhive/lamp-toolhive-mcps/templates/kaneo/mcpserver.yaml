@@ -1,0 +1,22 @@
+{{- define "lamp-toolhive-mcps.kaneo" -}}
+spec:
+  image: {{ .type.image }}
+  secrets:
+    - name: {{ .item.name }}-mcp-secret
+      key: api-key
+      targetEnvName: KANEO_API_KEY
+  env:
+    - name: KANEO_API_URL
+      value: {{ required "mcp.kaneo.mcps[].apiUrl is required" .item.apiUrl | quote }}
+    - name: HOME
+      value: /tmp
+container:
+  volumeMounts:
+    - name: tmp
+      mountPath: /tmp
+pod:
+  volumes:
+    - name: tmp
+      emptyDir: {}
+{{- end -}}
+{{ include "lamp-toolhive-mcps.servers" (dict "root" $ "type" "kaneo") }}

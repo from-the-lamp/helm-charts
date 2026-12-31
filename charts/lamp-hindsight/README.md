@@ -1,6 +1,6 @@
 # lamp-hindsight
 
-![Version: 0.1.0](https://img.shields.io/badge/Version-0.1.0-informational?style=flat-square)
+![Version: 0.2.0](https://img.shields.io/badge/Version-0.2.0-informational?style=flat-square)
 
 ## Requirements
 
@@ -12,6 +12,7 @@
 
 | Key | Type | Default | Description |
 |-----|------|---------|-------------|
+| alerts.enabled | bool | `false` |  |
 | bankConfig.apiUrl | string | `""` |  |
 | bankConfig.banks | object | `{}` |  |
 | bankConfig.enabled | bool | `false` |  |

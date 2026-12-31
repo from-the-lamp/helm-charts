@@ -1,0 +1,89 @@
+{{- if .Values.alerts.enabled }}
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMRule
+metadata:
+  name: {{ .Release.Name }}-alerts
+spec:
+  groups:
+    - name: hindsight
+      rules:
+        - alert: HindsightOperationFailing
+          expr: |
+            (
+              sum by (cluster, namespace, operation) (increase(hindsight_operation_operations_total{success!="true"}[30m])) >= 5
+            )
+            and
+            (
+              sum by (cluster, namespace, operation) (increase(hindsight_operation_operations_total{success!="true"}[30m]))
+              /
+              sum by (cluster, namespace, operation) (increase(hindsight_operation_operations_total[30m]))
+              > 0.25
+            )
+          for: 0m
+          keep_firing_for: 1h
+          labels:
+            severity: warning
+          annotations:
+            summary: "Hindsight {{ "{{" }} $labels.operation {{ "}}" }} is failing or being cancelled"
+            description: >-
+              More than a quarter of Hindsight {{ "{{" }} $labels.operation {{ "}}" }} operations in the last
+              30 minutes did not succeed. For recall, "cancelled" means the caller gave up waiting
+              (the Claude Code hook stops at 5 seconds), which points at a slow reranker or
+              embeddings server in the llama-cpp namespace. For retain and consolidation, check the
+              llm_requests table in the hindsight database for the error text.
+
+        - alert: HindsightLLMCallsFailing
+          expr: |
+            sum by (cluster, namespace, model, scope) (increase(hindsight_llm_calls_total{success!="true"}[30m])) >= 3
+          for: 0m
+          keep_firing_for: 1h
+          labels:
+            severity: warning
+          annotations:
+            summary: "Hindsight LLM calls to {{ "{{" }} $labels.model {{ "}}" }} are failing ({{ "{{" }} $labels.scope {{ "}}" }})"
+            description: >-
+              Hindsight could not complete {{ "{{" }} $labels.scope {{ "}}" }} calls to {{ "{{" }} $labels.model {{ "}}" }}.
+              The usual cause is the litellm key being over budget ("Budget has been exceeded" in
+              the litellm proxy log), which Hindsight reports only as
+              "'NoneType' object has no attribute 'choices'".
+
+        - alert: HindsightConsolidationFailedFacts
+          expr: |
+            max by (cluster, namespace) (hindsight_consolidation_failed) > 0
+          for: 1h
+          labels:
+            severity: warning
+          annotations:
+            summary: "Hindsight has facts that failed consolidation"
+            description: >-
+              {{ "{{" }} $value {{ "}}" }} facts are stamped consolidation_failed_at and will never be
+              retried on their own. Fix the cause, then call
+              POST /v1/default/banks/<bank>/consolidation/recover on the Hindsight API.
+
+        - alert: HindsightConsolidationBacklogStuck
+          expr: |
+            max by (cluster, namespace) (hindsight_consolidation_backlog) > 0
+            and
+            max by (cluster, namespace) (delta(hindsight_consolidation_backlog[2h])) >= 0
+          for: 2h
+          labels:
+            severity: warning
+          annotations:
+            summary: "Hindsight consolidation backlog is not draining"
+            description: >-
+              {{ "{{" }} $value {{ "}}" }} facts have been waiting for consolidation for over two hours
+              without the queue shrinking. New facts are still stored and searchable, but no
+              observations are being built from them.
+
+        - alert: HindsightDown
+          expr: |
+            up{namespace="{{ .Release.Namespace }}", job=~".*hindsight.*"} == 0
+          for: 5m
+          labels:
+            severity: critical
+          annotations:
+            summary: "Hindsight {{ "{{" }} $labels.job {{ "}}" }} is down"
+            description: >-
+              {{ "{{" }} $labels.job {{ "}}" }} has not been scrapeable for 5 minutes. Claude Code's recall
+              hook fails open, so sessions keep working but get no memories, and nothing is retained.
+{{- end }}

@@ -369,6 +369,11 @@ mcp:
           key: toolhive
           property: alphavantage_api_key
 
+  kaneo:
+    enabled: true
+    image: registry.gitlab.com/from-the-lamp/infra/docker-images/lamp-kaneo-mcp:1.0.0
+    mcps: []
+
   googlemaps:
     enabled: true
     remoteUrl: https://mapstools.googleapis.com/mcp

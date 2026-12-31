@@ -1,6 +1,6 @@
 # lamp-toolhive-mcps
 
-![Version: 0.0.111](https://img.shields.io/badge/Version-0.0.111-informational?style=flat-square)
+![Version: 0.0.112](https://img.shields.io/badge/Version-0.0.112-informational?style=flat-square)
 
 ## Values
 
@@ -123,6 +123,9 @@
 | mcp.kafka.enabled | bool | `false` |  |
 | mcp.kafka.image | string | `"ghcr.io/tuannvm/kafka-mcp-server:2.0.2"` |  |
 | mcp.kafka.mcps | list | `[]` |  |
+| mcp.kaneo.enabled | bool | `true` |  |
+| mcp.kaneo.image | string | `"registry.gitlab.com/from-the-lamp/infra/docker-images/lamp-kaneo-mcp:1.0.0"` |  |
+| mcp.kaneo.mcps | list | `[]` |  |
 | mcp.kargo.enabled | bool | `false` |  |
 | mcp.kargo.image | string | `""` |  |
 | mcp.kargo.mcps | list | `[]` |  |
