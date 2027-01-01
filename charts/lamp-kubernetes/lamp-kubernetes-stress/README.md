@@ -1,6 +1,6 @@
 # lamp-kubernetes-stress
 
-![Version: 0.0.1](https://img.shields.io/badge/Version-0.0.1-informational?style=flat-square)
+![Version: 0.0.2](https://img.shields.io/badge/Version-0.0.2-informational?style=flat-square)
 
 Switchable stress tests for cluster nodes - stress-ng CPU burn and iperf3 inter-node network load over the host and pod networks
 

@@ -30,6 +30,8 @@ spec:
           image: {{ include "stress.image" $ }}
           command:
             - stress-ng
+            - --temp-path
+            - /tmp
             - --cpu
             - {{ $.Values.cpu.workers | quote }}
             - --cpu-method
@@ -77,6 +79,8 @@ spec:
           image: {{ include "stress.image" . }}
           command:
             - stress-ng
+            - --temp-path
+            - /tmp
             - --cpu
             - {{ .Values.cpu.workers | quote }}
             - --cpu-method
