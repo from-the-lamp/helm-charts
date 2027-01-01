@@ -16,11 +16,16 @@ mealie:
     tag: "v3.9.2"
 
   env:
-    # DB_ENGINE is not set here: the chart's own template already forces
-    # DB_ENGINE=postgres when postgresql.external.enabled is true (below) -
-    # setting it again here produced a duplicate env entry on the rendered
-    # Deployment and ArgoCD's server-side apply failed the sync outright
-    # (confirmed live: "duplicate entries for key [name=\"DB_ENGINE\"]").
+    # The upstream subchart's own default values.yaml already sets
+    # env.DB_ENGINE: "postgres", and the template separately injects another
+    # DB_ENGINE entry when postgresql.external.enabled is true (below) -
+    # Helm merges value maps rather than replacing them, so just omitting
+    # our own DB_ENGINE override still left the upstream default in place,
+    # producing two entries on the rendered Deployment and failing ArgoCD's
+    # server-side apply outright (confirmed live: "duplicate entries for key
+    # [name=\"DB_ENGINE\"]"). Setting it to null here actually removes the
+    # inherited key from the merged map (confirmed live via helm template).
+    DB_ENGINE: null
     ALLOW_SIGNUP: "false"
     # Public URL of the instance - set at the consuming (argo-apps) layer.
     BASE_URL: ""

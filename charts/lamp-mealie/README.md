@@ -1,6 +1,6 @@
 # lamp-mealie
 
-![Version: 0.1.1](https://img.shields.io/badge/Version-0.1.1-informational?style=flat-square)
+![Version: 0.1.2](https://img.shields.io/badge/Version-0.1.2-informational?style=flat-square)
 
 Mealie deployment chart; thin wrapper around the rtomik/helm-charts mealie chart
 
@@ -20,6 +20,7 @@ Mealie deployment chart; thin wrapper around the rtomik/helm-charts mealie chart
 | externalSecrets.refreshInterval | string | `"1h"` |  |
 | mealie.env.ALLOW_SIGNUP | string | `"false"` |  |
 | mealie.env.BASE_URL | string | `""` |  |
+| mealie.env.DB_ENGINE | string | `nil` |  |
 | mealie.image.tag | string | `"v3.9.2"` |  |
 | mealie.ingress.enabled | bool | `false` |  |
 | mealie.oidc.clientIdKey | string | `"oidc-client-id"` |  |
