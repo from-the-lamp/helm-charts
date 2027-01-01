@@ -41,8 +41,8 @@ spec:
   podTemplateSpec:
     {{- toYaml . | nindent 4 }}
   {{- end }}
-  {{- with .replicas }}
-  replicas: {{ . }}
+  {{- if hasKey . "replicas" }}
+  replicas: {{ .replicas }}
   {{- end }}
   {{- with .sessionAffinity }}
   sessionAffinity: {{ . }}
