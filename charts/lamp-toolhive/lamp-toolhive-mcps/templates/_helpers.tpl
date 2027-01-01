@@ -166,7 +166,7 @@ spec:
   toolConfigRef:
     name: {{ $item.name }}-tool-config
   {{- end }}
-  {{- with $item.authzConfigRef }}
+  {{- with ($item.authzConfigRef | default $root.Values.mcp.defaults.authzConfigRef) }}
   authzConfigRef:
     name: {{ . }}
   {{- end }}

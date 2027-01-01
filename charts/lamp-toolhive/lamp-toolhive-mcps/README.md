@@ -1,6 +1,6 @@
 # lamp-toolhive-mcps
 
-![Version: 0.0.112](https://img.shields.io/badge/Version-0.0.112-informational?style=flat-square)
+![Version: 0.0.113](https://img.shields.io/badge/Version-0.0.113-informational?style=flat-square)
 
 ## Values
 
@@ -58,6 +58,7 @@
 | mcp.coingecko.mcps[0].name | string | `"coingecko"` |  |
 | mcp.coingecko.mcps[0].token.key | string | `"toolhive"` |  |
 | mcp.coingecko.mcps[0].token.property | string | `"coingecko_demo_api_key"` |  |
+| mcp.defaults.authzConfigRef | string | `""` |  |
 | mcp.defaults.groupRef | string | `"mcp-tools"` |  |
 | mcp.defaults.permissionProfile | string | `"network"` |  |
 | mcp.defilamaFreeApi.enabled | bool | `true` |  |
@@ -154,6 +155,11 @@
 | mcp.linkedin.image | string | `"stickerdaniel/linkedin-mcp-server:latest"` |  |
 | mcp.linkedin.mcps[0].name | string | `"linkedin"` |  |
 | mcp.linkedin.mcps[0].sessionClaimSize | string | `"2Gi"` |  |
+| mcp.mealie.baseUrl | string | `"http://mealie.mealie.svc.cluster.local:9000"` |  |
+| mcp.mealie.enabled | bool | `false` |  |
+| mcp.mealie.image | string | `"registry.gitlab.com/from-the-lamp/infra/docker-images/lamp-mealie-mcp:1.0.0"` |  |
+| mcp.mealie.mcpPort | int | `8765` |  |
+| mcp.mealie.mcps | list | `[]` |  |
 | mcp.oracle.enabled | bool | `true` |  |
 | mcp.oracle.image | string | `"registry.gitlab.com/from-the-lamp/infra/docker-images/lamp-oracle-mcp:latest"` |  |
 | mcp.oracle.mcps[0].config.key | string | `"toolhive"` |  |

@@ -11,6 +11,10 @@ spec:
     name: {{ $item.groupRef | default $.Values.mcp.defaults.groupRef }}
   {{- include "lamp-toolhive-mcps.proxySpread" (dict "name" "mcpremoteproxy") | nindent 2 }}
   proxyPort: 8080
+  {{- with ($item.authzConfigRef | default $.Values.mcp.defaults.authzConfigRef) }}
+  authzConfigRef:
+    name: {{ . }}
+  {{- end }}
   headerForward:
     addHeadersFromSecret:
       - headerName: X-Goog-Api-Key

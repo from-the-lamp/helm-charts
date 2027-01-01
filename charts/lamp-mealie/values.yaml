@@ -27,13 +27,8 @@ mealie:
     # inherited key from the merged map (confirmed live via helm template).
     DB_ENGINE: null
     ALLOW_SIGNUP: "false"
-    # TEMPORARY: re-enabled to let the existing seed admin promote the
-    # already-created GitLab OIDC account to Admin (OIDC_ADMIN_GROUP does not
-    # retroactively re-evaluate an existing user's role). Flip back to
-    # "false" once that's done. OIDC_AUTO_REDIRECT below is rendered as its
-    # own standalone env entry (not through this map), so there's no
-    # duplicate-key risk here either way.
-    ALLOW_PASSWORD_LOGIN: "true"
+    # Only GitLab OIDC login is allowed - password auth is off.
+    ALLOW_PASSWORD_LOGIN: "false"
     # Public URL of the instance - set at the consuming (argo-apps) layer.
     BASE_URL: ""
 
@@ -60,10 +55,7 @@ mealie:
     enabled: false
     providerName: GitLab
     configurationUrl: "https://gitlab.com/.well-known/openid-configuration"
-    # TEMPORARY: off so the login page with the password form is reachable
-    # instead of redirecting straight to GitLab. Flip back to true together
-    # with ALLOW_PASSWORD_LOGIN above.
-    autoRedirect: false
+    autoRedirect: true
     # GitLab's own OIDC provider exposes a "groups" claim (full group paths)
     # via userinfo within the openid scope - same "from-the-lamp" group ->
     # admin mapping used for Vault's GitLab OIDC login.

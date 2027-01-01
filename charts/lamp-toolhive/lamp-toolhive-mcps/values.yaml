@@ -12,6 +12,7 @@ mcp:
   defaults:
     groupRef: mcp-tools
     permissionProfile: network
+    authzConfigRef: ""
 
   bambu:
     enabled: false
@@ -484,6 +485,13 @@ mcp:
         token:
           key: toolhive
           property: immich_api_key
+
+  mealie:
+    enabled: false
+    image: registry.gitlab.com/from-the-lamp/infra/docker-images/lamp-mealie-mcp:1.0.0
+    mcpPort: 8765
+    baseUrl: http://mealie.mealie.svc.cluster.local:9000
+    mcps: []
 
   kitsu:
     enabled: false

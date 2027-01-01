@@ -193,6 +193,8 @@ dashboards:
   # (job label, $pod variable, Memory/CPU panels repointed at cAdvisor).
   toolhive:
     enabled: false
+  tetragon:
+    enabled: false
 
 externalSecrets:
   kind: ClusterSecretStore
