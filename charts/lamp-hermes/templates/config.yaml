@@ -1,7 +1,7 @@
 {{- $config := deepCopy .Values.config.data -}}
 {{- if .Values.skillsSync.enabled -}}
 {{- $skills := get $config "skills" | default dict -}}
-{{- $_ := set $skills "external_dirs" (list (printf "%s/current" .Values.skillsSync.mountPath)) -}}
+{{- $_ := set $skills "external_dirs" (list (printf "%s/repo/current" .Values.skillsSync.mountPath)) -}}
 {{- $_ := set $config "skills" $skills -}}
 {{- end -}}
 apiVersion: v1

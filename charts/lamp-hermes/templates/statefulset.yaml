@@ -74,7 +74,7 @@ spec:
             - --repo={{ required "skillsSync.repo is required when skillsSync.enabled" .Values.skillsSync.repo }}
             - --ref={{ .Values.skillsSync.ref }}
             - --period={{ .Values.skillsSync.period }}
-            - --root=/git
+            - --root=/git/repo
             - --link=current
             - --http-bind=:{{ .Values.skillsSync.healthPort }}
           env:
