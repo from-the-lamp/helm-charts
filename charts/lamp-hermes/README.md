@@ -1,6 +1,6 @@
 # lamp-hermes
 
-![Version: 0.0.15](https://img.shields.io/badge/Version-0.0.15-informational?style=flat-square)
+![Version: 0.0.16](https://img.shields.io/badge/Version-0.0.16-informational?style=flat-square)
 
 ## Values
 
@@ -434,7 +434,7 @@ statefulset lamp-hermes in default namespace should set metadata.namespace to a 
 4: metadata:
 5:   name: lamp-hermes
 6:   labels:
-7:     helm.sh/chart: lamp-hermes-0.0.15
+7:     helm.sh/chart: lamp-hermes-0.0.16
 8:     app.kubernetes.io/name: lamp-hermes
 9:     app.kubernetes.io/instance: lamp-hermes
 10:     app.kubernetes.io/managed-by: Helm

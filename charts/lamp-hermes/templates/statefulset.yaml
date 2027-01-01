@@ -97,6 +97,8 @@ spec:
           volumeMounts:
             - name: skills-repo
               mountPath: /git
+            - name: skills-sync-tmp
+              mountPath: /tmp
           resources:
             {{- toYaml .Values.skillsSync.resources | nindent 12 }}
           securityContext:
@@ -172,6 +174,8 @@ spec:
         {{- end }}
         {{- if .Values.skillsSync.enabled }}
         - name: skills-repo
+          emptyDir: {}
+        - name: skills-sync-tmp
           emptyDir: {}
         {{- end }}
         {{- if .Values.toolhiveProxy.enabled }}
