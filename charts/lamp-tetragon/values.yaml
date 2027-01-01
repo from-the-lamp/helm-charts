@@ -10,14 +10,22 @@ tetragon:
 
   tetragon:
     enableProcessCred: true
-    enableProcessNs: true
+    enableProcessNs: false
     exportRateLimit: 1000
     exportAllowList: |-
       {"event_set":["PROCESS_EXEC", "PROCESS_KPROBE", "PROCESS_TRACEPOINT", "PROCESS_LSM"]}
     exportDenyList: |-
       {"health_check":true}
       {"namespace":["", "kube-system", "tetragon"]}
+      {"event_set":["PROCESS_EXEC"], "binary_regex":["^/proc/self/fd/[0-9]+$"], "parent_binary_regex":["^/usr/bin/runc$"]}
+    fieldFilters: |-
+      {"event_set":["PROCESS_EXEC"], "fields":"process.pod.pod_labels,process.pod.container.image.id,process.cap,parent.pod,parent.cap,parent.process_credentials", "action":"EXCLUDE"}
+    redactionFilters: |-
+      {"redact": ["(?i)--(?:password|passwd|token|secret|api[-_]?key|client[-_]secret|access[-_]token)(?:\\s+|=)(\"[^\"]*\"|'[^']*'|\\S+)"]}
+      {"redact": ["(?i)(?:PGPASSWORD|MYSQL_PWD|REDIS_PASSWORD|REDISCLI_AUTH)=(\"[^\"]*\"|'[^']*'|\\S+)"]}
+      {"redact": ["(?i)Bearer\\s+([^\\s\"']+)"]}
     prometheus:
+      metricsLabelFilter: "namespace,workload"
       serviceMonitor:
         enabled: true
     resources:
