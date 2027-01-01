@@ -58,6 +58,10 @@ mealie:
     providerName: GitLab
     configurationUrl: "https://gitlab.com/.well-known/openid-configuration"
     autoRedirect: true
+    # GitLab's own OIDC provider exposes a "groups" claim (full group paths)
+    # via userinfo without needing an extra scope - same "from-the-lamp"
+    # group -> admin mapping used for Vault's GitLab OIDC login.
+    adminGroup: "from-the-lamp"
     existingSecret: mealie-oauth
     clientIdKey: oidc-client-id
     clientSecretKey: oidc-client-secret
