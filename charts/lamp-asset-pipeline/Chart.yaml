@@ -1,5 +1,5 @@
 apiVersion: v2
 name: lamp-asset-pipeline
 description: Worker that turns Kitsu concept art into reviewed game assets (ComfyUI generation, headless Blender post-processing, B2 storage)
-version: 0.1.0
+version: 0.1.1
 appVersion: "0.1.0"

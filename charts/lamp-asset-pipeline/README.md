@@ -1,6 +1,6 @@
 # lamp-asset-pipeline
 
-![Version: 0.1.0](https://img.shields.io/badge/Version-0.1.0-informational?style=flat-square) ![AppVersion: 0.1.0](https://img.shields.io/badge/AppVersion-0.1.0-informational?style=flat-square)
+![Version: 0.1.1](https://img.shields.io/badge/Version-0.1.1-informational?style=flat-square) ![AppVersion: 0.1.0](https://img.shields.io/badge/AppVersion-0.1.0-informational?style=flat-square)
 
 Worker that turns Kitsu concept art into reviewed game assets (ComfyUI generation, headless Blender post-processing, B2 storage)
 
@@ -27,6 +27,7 @@ Worker that turns Kitsu concept art into reviewed game assets (ComfyUI generatio
 | persistence.accessMode | string | `"ReadWriteOnce"` |  |
 | persistence.size | string | `"10Gi"` |  |
 | persistence.storageClass | string | `"local-path"` |  |
+| replicaCount | int | `1` |  |
 | resources.limits.cpu | string | `"6"` |  |
 | resources.limits.memory | string | `"6Gi"` |  |
 | resources.requests.cpu | string | `"200m"` |  |
