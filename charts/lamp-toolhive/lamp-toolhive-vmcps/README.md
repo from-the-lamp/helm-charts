@@ -1,13 +1,13 @@
 # lamp-toolhive-vmcps
 
-![Version: 0.0.22](https://img.shields.io/badge/Version-0.0.22-informational?style=flat-square)
+![Version: 0.0.23](https://img.shields.io/badge/Version-0.0.23-informational?style=flat-square)
 
 ## Requirements
 
 | Repository | Name | Version |
 |------------|------|---------|
 | https://charts.dexidp.io | dex | 0.26.0 |
-| oci://registry-1.docker.io/bitnamicharts | redis | 28.3.12 |
+| oci://registry-1.docker.io/bitnamicharts | redis | 28.3.19 |
 
 ## Values
 

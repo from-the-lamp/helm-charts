@@ -1,6 +1,6 @@
 # lamp-mealie
 
-![Version: 0.1.5](https://img.shields.io/badge/Version-0.1.5-informational?style=flat-square)
+![Version: 0.1.6](https://img.shields.io/badge/Version-0.1.6-informational?style=flat-square)
 
 Mealie deployment chart; thin wrapper around the rtomik/helm-charts mealie chart
 
@@ -32,6 +32,7 @@ Mealie deployment chart; thin wrapper around the rtomik/helm-charts mealie chart
 | mealie.oidc.enabled | bool | `false` |  |
 | mealie.oidc.existingSecret | string | `"mealie-oauth"` |  |
 | mealie.oidc.providerName | string | `"GitLab"` |  |
+| mealie.oidc.scopesOverride | string | `"openid email profile"` |  |
 | mealie.persistence.enabled | bool | `true` |  |
 | mealie.persistence.size | string | `"10Gi"` |  |
 | mealie.persistence.storageClass | string | `"local-path"` |  |

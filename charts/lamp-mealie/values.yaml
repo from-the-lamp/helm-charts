@@ -65,9 +65,16 @@ mealie:
     # with ALLOW_PASSWORD_LOGIN above.
     autoRedirect: false
     # GitLab's own OIDC provider exposes a "groups" claim (full group paths)
-    # via userinfo without needing an extra scope - same "from-the-lamp"
-    # group -> admin mapping used for Vault's GitLab OIDC login.
+    # via userinfo within the openid scope - same "from-the-lamp" group ->
+    # admin mapping used for Vault's GitLab OIDC login.
     adminGroup: "from-the-lamp"
+    # Setting adminGroup makes Mealie request scope "openid email profile
+    # groups" by default (OIDC_GROUPS_CLAIM literally appended as a scope
+    # name). GitLab has no "groups" OAuth scope - the groups claim comes
+    # free via userinfo under openid - so that request fails with "The
+    # requested scope is invalid, unknown, or malformed." Override back to
+    # the scopes GitLab actually recognizes.
+    scopesOverride: "openid email profile"
     existingSecret: mealie-oauth
     clientIdKey: oidc-client-id
     clientSecretKey: oidc-client-secret

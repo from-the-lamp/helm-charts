@@ -1,0 +1,15 @@
+{{- range .Values.virtualMcpServers }}
+{{- if gt (int (.replicas | default 1)) 1 }}
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: vmcp-{{ .name }}
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: virtualmcpserver
+      toolhive-name: vmcp-{{ .name }}
+{{- end }}
+{{- end }}

@@ -41,6 +41,12 @@ spec:
   podTemplateSpec:
     {{- toYaml . | nindent 4 }}
   {{- end }}
+  {{- with .replicas }}
+  replicas: {{ . }}
+  {{- end }}
+  {{- with .sessionAffinity }}
+  sessionAffinity: {{ . }}
+  {{- end }}
   {{- with .sessionStorage }}
   sessionStorage:
     {{- toYaml . | nindent 4 }}
