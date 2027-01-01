@@ -1,7 +1,7 @@
 apiVersion: v2
 name: lamp-sparkyfitness
 description: SparkyFitness deployment chart; thin wrapper around the upstream sparkyfitness chart
-version: 0.1.1
+version: 0.1.2
 
 dependencies:
   - name: sparkyfitness

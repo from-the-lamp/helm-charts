@@ -42,11 +42,16 @@ sparkyfitness:
   config:
     # Public URL of the instance - set at the consuming (argo-apps) layer.
     frontendUrl: ""
-    # Basic/local-password login is disabled - GitLab OIDC is the only login
-    # path. forceEmailLogin is a fail-safe that overrides disableEmailLogin
-    # when left at its chart default (true), so both must be set here.
+    # Only GitLab OIDC login is allowed - password, passkey and magic-link are
+    # all disabled. Each force* flag is a fail-safe that overrides its
+    # disable* counterpart when left at its chart default, so both of each
+    # pair must be set here.
     disableEmailLogin: true
     forceEmailLogin: false
+    disablePasskeyLogin: true
+    forcePasskeyLogin: false
+    disableMagicLinkLogin: true
+    forceMagicLinkLogin: false
     oidc:
       # Flipped on at the consuming layer once the GitLab OAuth Application
       # exists - same gate as oauth.enabled below, keep both in step.
