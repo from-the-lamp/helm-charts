@@ -1,6 +1,6 @@
 # lamp-sparkyfitness
 
-![Version: 0.1.0](https://img.shields.io/badge/Version-0.1.0-informational?style=flat-square)
+![Version: 0.1.1](https://img.shields.io/badge/Version-0.1.1-informational?style=flat-square)
 
 SparkyFitness deployment chart; thin wrapper around the upstream sparkyfitness chart
 
@@ -24,6 +24,8 @@ SparkyFitness deployment chart; thin wrapper around the upstream sparkyfitness c
 | oauth.remoteSecretKey | string | `"platform/sparkyfitness"` |  |
 | postgres.passwordProperty | string | `"users.sparkyfitness.password"` |  |
 | postgres.remoteSecretKey | string | `"postgres"` |  |
+| sparkyfitness.config.disableEmailLogin | bool | `true` |  |
+| sparkyfitness.config.forceEmailLogin | bool | `false` |  |
 | sparkyfitness.config.frontendUrl | string | `""` |  |
 | sparkyfitness.config.oidc.enabled | bool | `false` |  |
 | sparkyfitness.config.oidc.issuerUrl | string | `"https://gitlab.com"` |  |

@@ -27,6 +27,10 @@ mealie:
     # inherited key from the merged map (confirmed live via helm template).
     DB_ENGINE: null
     ALLOW_SIGNUP: "false"
+    # Basic/local-password login is disabled - GitLab OIDC is the only login
+    # path. OIDC_AUTO_REDIRECT below is rendered as its own standalone env
+    # entry (not through this map), so there's no duplicate-key risk here.
+    ALLOW_PASSWORD_LOGIN: "false"
     # Public URL of the instance - set at the consuming (argo-apps) layer.
     BASE_URL: ""
 
@@ -53,6 +57,7 @@ mealie:
     enabled: false
     providerName: GitLab
     configurationUrl: "https://gitlab.com/.well-known/openid-configuration"
+    autoRedirect: true
     existingSecret: mealie-oauth
     clientIdKey: oidc-client-id
     clientSecretKey: oidc-client-secret

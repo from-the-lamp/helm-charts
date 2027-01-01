@@ -1,6 +1,6 @@
 # lamp-mealie
 
-![Version: 0.1.2](https://img.shields.io/badge/Version-0.1.2-informational?style=flat-square)
+![Version: 0.1.3](https://img.shields.io/badge/Version-0.1.3-informational?style=flat-square)
 
 Mealie deployment chart; thin wrapper around the rtomik/helm-charts mealie chart
 
@@ -18,11 +18,13 @@ Mealie deployment chart; thin wrapper around the rtomik/helm-charts mealie chart
 | externalSecrets.kind | string | `"ClusterSecretStore"` |  |
 | externalSecrets.name | string | `"vault"` |  |
 | externalSecrets.refreshInterval | string | `"1h"` |  |
+| mealie.env.ALLOW_PASSWORD_LOGIN | string | `"false"` |  |
 | mealie.env.ALLOW_SIGNUP | string | `"false"` |  |
 | mealie.env.BASE_URL | string | `""` |  |
 | mealie.env.DB_ENGINE | string | `nil` |  |
 | mealie.image.tag | string | `"v3.9.2"` |  |
 | mealie.ingress.enabled | bool | `false` |  |
+| mealie.oidc.autoRedirect | bool | `true` |  |
 | mealie.oidc.clientIdKey | string | `"oidc-client-id"` |  |
 | mealie.oidc.clientSecretKey | string | `"oidc-client-secret"` |  |
 | mealie.oidc.configurationUrl | string | `"https://gitlab.com/.well-known/openid-configuration"` |  |
