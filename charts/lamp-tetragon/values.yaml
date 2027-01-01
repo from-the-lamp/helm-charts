@@ -1,0 +1,47 @@
+policies:
+  privilegesRaise:
+    enabled: true
+  kernelModules:
+    enabled: true
+
+tetragon:
+  crds:
+    installMethod: helm
+
+  tetragon:
+    enableProcessCred: true
+    enableProcessNs: true
+    exportRateLimit: 1000
+    exportAllowList: |-
+      {"event_set":["PROCESS_EXEC", "PROCESS_KPROBE", "PROCESS_TRACEPOINT", "PROCESS_LSM"]}
+    exportDenyList: |-
+      {"health_check":true}
+      {"namespace":["", "kube-system", "tetragon"]}
+    prometheus:
+      serviceMonitor:
+        enabled: true
+    resources:
+      requests:
+        cpu: 50m
+        memory: 256Mi
+      limits:
+        memory: 1Gi
+
+  export:
+    resources:
+      requests:
+        cpu: 10m
+        memory: 32Mi
+      limits:
+        memory: 128Mi
+
+  tetragonOperator:
+    prometheus:
+      serviceMonitor:
+        enabled: true
+    resources:
+      requests:
+        cpu: 10m
+        memory: 64Mi
+      limits:
+        memory: 128Mi
