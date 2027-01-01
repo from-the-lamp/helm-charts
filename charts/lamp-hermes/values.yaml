@@ -90,6 +90,35 @@ toolhiveProxy:
     capabilities:
       drop:
         - ALL
+skillsSync:
+  enabled: false
+  image:
+    # renovate: datasource=docker depName=registry.k8s.io/git-sync/git-sync
+    name: registry.k8s.io/git-sync/git-sync
+    tag: v4.8.1
+    pullPolicy: IfNotPresent
+  repo: ""
+  ref: main
+  period: 5m
+  username: oauth2
+  token: {}
+  mountPath: /opt/skills
+  healthPort: 4486
+  resources:
+    requests:
+      cpu: 5m
+      memory: 32Mi
+    limits:
+      memory: 256Mi
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 65533
+    runAsGroup: 65533
+    allowPrivilegeEscalation: false
+    readOnlyRootFilesystem: true
+    capabilities:
+      drop:
+        - ALL
 config:
   data:
     timezone: Europe/Bucharest

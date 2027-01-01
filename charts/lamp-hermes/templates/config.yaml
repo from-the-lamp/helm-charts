@@ -1,3 +1,9 @@
+{{- $config := deepCopy .Values.config.data -}}
+{{- if .Values.skillsSync.enabled -}}
+{{- $skills := get $config "skills" | default dict -}}
+{{- $_ := set $skills "external_dirs" (list (printf "%s/current" .Values.skillsSync.mountPath)) -}}
+{{- $_ := set $config "skills" $skills -}}
+{{- end -}}
 apiVersion: v1
 kind: ConfigMap
 metadata:
@@ -6,4 +12,4 @@ metadata:
     {{- include "hermes.labels" . | nindent 4 }}
 data:
   config.yaml: |
-{{ .Values.config.data | toYaml | indent 4 }}
+{{ $config | toYaml | indent 4 }}

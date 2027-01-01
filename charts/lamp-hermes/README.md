@@ -1,6 +1,6 @@
 # lamp-hermes
 
-![Version: 0.0.14](https://img.shields.io/badge/Version-0.0.14-informational?style=flat-square)
+![Version: 0.0.15](https://img.shields.io/badge/Version-0.0.15-informational?style=flat-square)
 
 ## Values
 
@@ -129,6 +129,26 @@
 | serviceAccount.annotations | object | `{}` |  |
 | serviceAccount.create | bool | `true` |  |
 | serviceAccount.name | string | `""` |  |
+| skillsSync.enabled | bool | `false` |  |
+| skillsSync.healthPort | int | `4486` |  |
+| skillsSync.image.name | string | `"registry.k8s.io/git-sync/git-sync"` |  |
+| skillsSync.image.pullPolicy | string | `"IfNotPresent"` |  |
+| skillsSync.image.tag | string | `"v4.8.1"` |  |
+| skillsSync.mountPath | string | `"/opt/skills"` |  |
+| skillsSync.period | string | `"5m"` |  |
+| skillsSync.ref | string | `"main"` |  |
+| skillsSync.repo | string | `""` |  |
+| skillsSync.resources.limits.memory | string | `"256Mi"` |  |
+| skillsSync.resources.requests.cpu | string | `"5m"` |  |
+| skillsSync.resources.requests.memory | string | `"32Mi"` |  |
+| skillsSync.securityContext.allowPrivilegeEscalation | bool | `false` |  |
+| skillsSync.securityContext.capabilities.drop[0] | string | `"ALL"` |  |
+| skillsSync.securityContext.readOnlyRootFilesystem | bool | `true` |  |
+| skillsSync.securityContext.runAsGroup | int | `65533` |  |
+| skillsSync.securityContext.runAsNonRoot | bool | `true` |  |
+| skillsSync.securityContext.runAsUser | int | `65533` |  |
+| skillsSync.token | object | `{}` |  |
+| skillsSync.username | string | `"oauth2"` |  |
 | startupProbe.enabled | bool | `false` |  |
 | startupProbe.failureThreshold | int | `30` |  |
 | startupProbe.initialDelaySeconds | int | `10` |  |
@@ -414,7 +434,7 @@ statefulset lamp-hermes in default namespace should set metadata.namespace to a 
 4: metadata:
 5:   name: lamp-hermes
 6:   labels:
-7:     helm.sh/chart: lamp-hermes-0.0.14
+7:     helm.sh/chart: lamp-hermes-0.0.15
 8:     app.kubernetes.io/name: lamp-hermes
 9:     app.kubernetes.io/instance: lamp-hermes
 10:     app.kubernetes.io/managed-by: Helm
