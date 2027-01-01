@@ -1,0 +1,82 @@
+# SparkyFitness needs its own Postgres database - same shared CNPG cluster
+# every other app on this stand uses (see apps/the-lamp/platform/postgres).
+# The database/role itself is declared there; this chart only creates the
+# ExternalSecret that pulls the already-provisioned password into this
+# app's own namespace (the CNPG role's Secret lives in the postgres
+# namespace and can't be referenced across namespaces) - same pattern as
+# lamp-outline.
+sparkyfitness:
+  postgresql:
+    enabled: false
+
+  externalDatabase:
+    host: postgres-rw.postgres.svc.cluster.local
+    port: 5432
+    database: sparkyfitness
+    auth:
+      username: sparkyfitness
+      existingSecret: sparkyfitness-postgres
+      existingSecretKeys:
+        username: username
+        password: password
+
+  server:
+    # The chart models a second, lower-privilege "app" DB user on top of
+    # externalDatabase's own (migration) credentials - our CNPG role has no
+    # such second role, so this just points at the same Secret/role.
+    appDatabase:
+      username: sparkyfitness
+      existingSecret: sparkyfitness-postgres
+      existingSecretKeys:
+        username: username
+        password: password
+
+    persistence:
+      uploads:
+        size: 10Gi
+        storageClass: local-path
+      backup:
+        size: 5Gi
+        storageClass: local-path
+
+  config:
+    # Public URL of the instance - set at the consuming (argo-apps) layer.
+    frontendUrl: ""
+    oidc:
+      # Flipped on at the consuming layer once the GitLab OAuth Application
+      # exists - same gate as oauth.enabled below, keep both in step.
+      enabled: false
+      providerSlug: gitlab
+      providerName: GitLab
+      issuerUrl: https://gitlab.com
+      secrets:
+        existingSecret: sparkyfitness-oauth
+        existingSecretKeys:
+          clientId: client_id
+          clientSecret: client_secret
+
+  # Routing is handled by lamp-istio-routes in the consuming argo-apps app.
+  ingress:
+    enabled: false
+  httpRoute:
+    enabled: false
+
+# Consumed by templates/postgres-secret.yaml.
+postgres:
+  remoteSecretKey: postgres
+  passwordProperty: users.sparkyfitness.password
+
+# Consumed by templates/oauth-secret.yaml. Disabled by default, same gate as
+# sparkyfitness.config.oidc.enabled above - keep both in step at the
+# consuming layer.
+oauth:
+  enabled: false
+  remoteSecretKey: platform/sparkyfitness
+  clientIdProperty: client_id
+  clientSecretProperty: client_secret
+
+externalSecrets:
+  kind: ClusterSecretStore
+  name: vault
+  refreshInterval: 1h
+  creationPolicy: Orphan

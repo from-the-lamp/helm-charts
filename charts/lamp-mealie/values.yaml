@@ -1,0 +1,72 @@
+# Mealie needs its own Postgres database - same shared CNPG cluster every
+# other app on this stand uses (see apps/the-lamp/platform/postgres). The
+# database/role itself is declared there; this chart only creates the
+# ExternalSecret that pulls the already-provisioned password into this
+# app's own namespace - same pattern as lamp-outline/lamp-sparkyfitness.
+#
+# rtomik/helm-charts was picked over the more actively updated
+# deimosfr/deimosfr-charts because it has existingSecret support for both
+# the database and OIDC credentials (deimosfr's chart only takes them
+# inline in values, which would put the Postgres password and OIDC client
+# secret in git in plaintext).
+mealie:
+  image:
+    # The chart's own appVersion (v3.2.1) lags well behind upstream Mealie -
+    # pin a current release explicitly instead.
+    tag: "v3.9.2"
+
+  env:
+    DB_ENGINE: postgres
+    ALLOW_SIGNUP: "false"
+    # Public URL of the instance - set at the consuming (argo-apps) layer.
+    BASE_URL: ""
+
+  postgresql:
+    enabled: false
+    external:
+      enabled: true
+      host: postgres-rw.postgres.svc.cluster.local
+      port: 5432
+      database: mealie
+      user: mealie
+      existingSecret: mealie-postgres
+      userKey: username
+      passwordKey: password
+
+  persistence:
+    enabled: true
+    storageClass: local-path
+    size: 10Gi
+
+  oidc:
+    # Flipped on at the consuming layer once the GitLab OAuth Application
+    # exists - same gate as oauth.enabled below, keep both in step.
+    enabled: false
+    providerName: GitLab
+    configurationUrl: "https://gitlab.com/.well-known/openid-configuration"
+    existingSecret: mealie-oauth
+    clientIdKey: oidc-client-id
+    clientSecretKey: oidc-client-secret
+
+  # Routing is handled by lamp-istio-routes in the consuming argo-apps app.
+  ingress:
+    enabled: false
+
+# Consumed by templates/postgres-secret.yaml.
+postgres:
+  remoteSecretKey: postgres
+  passwordProperty: users.mealie.password
+
+# Consumed by templates/oauth-secret.yaml. Disabled by default, same gate as
+# mealie.oidc.enabled above - keep both in step at the consuming layer.
+oauth:
+  enabled: false
+  remoteSecretKey: platform/mealie
+  clientIdProperty: client_id
+  clientSecretProperty: client_secret
+
+externalSecrets:
+  kind: ClusterSecretStore
+  name: vault
+  refreshInterval: 1h
+  creationPolicy: Orphan

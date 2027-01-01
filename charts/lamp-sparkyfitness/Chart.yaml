@@ -1,0 +1,9 @@
+apiVersion: v2
+name: lamp-sparkyfitness
+description: SparkyFitness deployment chart; thin wrapper around the upstream sparkyfitness chart
+version: 0.1.0
+
+dependencies:
+  - name: sparkyfitness
+    version: 1.14.1
+    repository: oci://ghcr.io/codewithcj/charts

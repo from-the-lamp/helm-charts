@@ -1,0 +1,9 @@
+apiVersion: v2
+name: lamp-mealie
+description: Mealie deployment chart; thin wrapper around the rtomik/helm-charts mealie chart
+version: 0.1.0
+
+dependencies:
+  - name: mealie
+    version: 0.0.2
+    repository: https://rtomik.github.io/helm-charts
