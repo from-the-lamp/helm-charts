@@ -1,0 +1,10 @@
+{{- include "stress.validate" . }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: stress-scripts
+  labels:
+    app: stress
+data:
+  net-client.sh: |
+    {{- .Files.Get "files/net-client.sh" | nindent 4 }}

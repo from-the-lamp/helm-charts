@@ -1,0 +1,150 @@
+{{- if .Values.network.enabled }}
+{{- $nodeNames := include "stress.nodeNames" . | fromJsonArray }}
+{{- if has "host" .Values.network.paths }}
+---
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: stress-net-host-server
+  labels:
+    app: stress
+    component: net-host-server
+  annotations:
+    argocd.argoproj.io/sync-wave: "-10"
+spec:
+  selector:
+    matchLabels:
+      app: stress
+      component: net-host-server
+  template:
+    metadata:
+      labels:
+        app: stress
+        component: net-host-server
+    spec:
+      hostNetwork: true
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 5
+      affinity:
+        {{- include "stress.nodeAffinity" $nodeNames | nindent 8 }}
+      securityContext:
+        {{- include "stress.podSecurityContext" . | nindent 8 }}
+      containers:
+        - name: iperf3
+          image: {{ include "stress.image" . }}
+          command:
+            - iperf3
+            - -s
+            - -B
+            - $(HOST_IP)
+            - -p
+            - {{ .Values.network.port | quote }}
+          env:
+            - name: HOST_IP
+              valueFrom:
+                fieldRef:
+                  fieldPath: status.hostIP
+          ports:
+            - name: iperf3
+              containerPort: {{ .Values.network.port }}
+              hostPort: {{ .Values.network.port }}
+          securityContext:
+            {{- include "stress.containerSecurityContext" . | nindent 12 }}
+          resources:
+            {{- toYaml .Values.network.resources | nindent 12 }}
+{{- end }}
+{{- if has "pod" .Values.network.paths }}
+{{- range .Values.nodes }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: stress-net-pod-{{ .name }}
+  labels:
+    app: stress
+    component: net-pod-server
+  annotations:
+    argocd.argoproj.io/sync-wave: "-10"
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: stress
+      component: net-pod-server
+      stress/node: {{ .name }}
+  template:
+    metadata:
+      labels:
+        app: stress
+        component: net-pod-server
+        stress/node: {{ .name }}
+    spec:
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 5
+      nodeSelector:
+        kubernetes.io/hostname: {{ .name }}
+      securityContext:
+        {{- include "stress.podSecurityContext" $ | nindent 8 }}
+      containers:
+        - name: iperf3
+          image: {{ include "stress.image" $ }}
+          command:
+            - iperf3
+            - -s
+            - -p
+            - {{ $.Values.network.port | quote }}
+          ports:
+            - name: iperf3
+              containerPort: {{ $.Values.network.port }}
+          securityContext:
+            {{- include "stress.containerSecurityContext" $ | nindent 12 }}
+          resources:
+            {{- toYaml $.Values.network.resources | nindent 12 }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: stress-net-pod-{{ .name }}
+  labels:
+    app: stress
+    component: net-pod-server
+  annotations:
+    argocd.argoproj.io/sync-wave: "-10"
+spec:
+  clusterIP: None
+  selector:
+    app: stress
+    component: net-pod-server
+    stress/node: {{ .name }}
+  ports:
+    - name: iperf3
+      port: {{ $.Values.network.port }}
+      targetPort: iperf3
+{{- end }}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: stress-net-pod-server
+  labels:
+    app: stress
+    component: net-pod-server
+  annotations:
+    argocd.argoproj.io/sync-wave: "-10"
+spec:
+  podSelector:
+    matchLabels:
+      app: stress
+      component: net-pod-server
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - podSelector: {}
+      ports:
+        - protocol: TCP
+          port: {{ .Values.network.port }}
+{{- end }}
+{{- end }}

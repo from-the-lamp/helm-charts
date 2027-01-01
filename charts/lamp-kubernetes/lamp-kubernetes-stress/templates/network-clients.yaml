@@ -1,0 +1,107 @@
+{{- if .Values.network.enabled }}
+{{- $nodes := .Values.nodes }}
+{{- $nodeNames := include "stress.nodeNames" . | fromJsonArray }}
+{{- if eq .Values.network.mode "once" }}
+{{- $bitrate := include "stress.bitrate" (list .Values.network.bitrateMbps .Values.network.streams) }}
+{{- $perTest := add (int .Values.network.durationSeconds) (int .Values.network.warmupSeconds) 15 }}
+{{- $deadline := add (mul 2 (int .Values.network.repetitions) $perTest) 60 }}
+{{- $state := dict "wave" 0 }}
+{{- range $path := .Values.network.paths }}
+{{- range $i, $a := $nodes }}
+{{- range $j, $b := $nodes }}
+{{- if lt $i $j }}
+{{- $_ := set $state "wave" (add (get $state "wave") 10) }}
+{{- $addr := $b.ip }}
+{{- if eq $path "pod" }}
+{{- $addr = printf "stress-net-pod-%s" $b.name }}
+{{- end }}
+{{- $extraEnv := list (dict "name" "TARGET" "value" $b.name) (dict "name" "TARGET_ADDR" "value" $addr) }}
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: stress-net-{{ $path }}-{{ $a.name }}-{{ $b.name }}-{{ $.Values.network.runId }}
+  labels:
+    app: stress
+    component: net-client
+  annotations:
+    argocd.argoproj.io/sync-wave: {{ get $state "wave" | quote }}
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: {{ $deadline }}
+  template:
+    metadata:
+      labels:
+        app: stress
+        component: net-client
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 5
+      {{- if eq $path "host" }}
+      hostNetwork: true
+      {{- end }}
+      nodeSelector:
+        kubernetes.io/hostname: {{ $a.name }}
+      securityContext:
+        {{- include "stress.podSecurityContext" $ | nindent 8 }}
+      containers:
+        {{- include "stress.netClientContainer" (dict "root" $ "path" $path "bitrate" $bitrate "extraEnv" $extraEnv) | nindent 8 }}
+      volumes:
+        - name: scripts
+          configMap:
+            name: stress-scripts
+{{- end }}
+{{- end }}
+{{- end }}
+{{- end }}
+{{- else }}
+{{- $bitrate := include "stress.bitrate" (list .Values.network.sustainedBitrateMbps .Values.network.streams) }}
+{{- range $path := .Values.network.paths }}
+{{- $ring := list }}
+{{- range $i, $a := $nodes }}
+{{- $b := index $nodes (int (mod (add $i 1) (len $nodes))) }}
+{{- $addr := $b.ip }}
+{{- if eq $path "pod" }}
+{{- $addr = printf "stress-net-pod-%s" $b.name }}
+{{- end }}
+{{- $ring = append $ring (printf "%s=%s=%s" $a.name $b.name $addr) }}
+{{- end }}
+{{- $extraEnv := list (dict "name" "RING" "value" (join " " $ring)) }}
+---
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: stress-net-{{ $path }}-client
+  labels:
+    app: stress
+    component: net-{{ $path }}-client
+spec:
+  selector:
+    matchLabels:
+      app: stress
+      component: net-{{ $path }}-client
+  template:
+    metadata:
+      labels:
+        app: stress
+        component: net-{{ $path }}-client
+    spec:
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 5
+      {{- if eq $path "host" }}
+      hostNetwork: true
+      {{- end }}
+      affinity:
+        {{- include "stress.nodeAffinity" $nodeNames | nindent 8 }}
+      securityContext:
+        {{- include "stress.podSecurityContext" $ | nindent 8 }}
+      containers:
+        {{- include "stress.netClientContainer" (dict "root" $ "path" $path "bitrate" $bitrate "extraEnv" $extraEnv) | nindent 8 }}
+      volumes:
+        - name: scripts
+          configMap:
+            name: stress-scripts
+{{- end }}
+{{- end }}
+{{- end }}

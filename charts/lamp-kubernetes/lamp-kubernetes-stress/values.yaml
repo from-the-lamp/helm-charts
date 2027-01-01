@@ -1,0 +1,44 @@
+image:
+  name: registry.gitlab.com/from-the-lamp/infra/docker-images/lamp-stress
+  tag: 0.1.0
+
+nodes: []
+
+allowCombined: false
+
+cpu:
+  enabled: false
+  mode: once
+  runId: "1"
+  nodes: []
+  workers: 8
+  method: matrixprod
+  durationSeconds: 300
+  resources:
+    requests:
+      cpu: 100m
+      memory: 64Mi
+    limits:
+      memory: 256Mi
+
+network:
+  enabled: false
+  mode: once
+  runId: "1"
+  paths:
+    - host
+    - pod
+  port: 15201
+  durationSeconds: 30
+  warmupSeconds: 3
+  repetitions: 1
+  streams: 1
+  bitrateMbps: 500
+  sustainedBitrateMbps: 250
+  backoffSeconds: 30
+  resources:
+    requests:
+      cpu: 50m
+      memory: 32Mi
+    limits:
+      memory: 128Mi

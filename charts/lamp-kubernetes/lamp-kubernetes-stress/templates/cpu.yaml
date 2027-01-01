@@ -1,0 +1,95 @@
+{{- if .Values.cpu.enabled }}
+{{- if eq .Values.cpu.mode "once" }}
+{{- range $node := .Values.cpu.nodes }}
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: stress-cpu-{{ $node }}-{{ $.Values.cpu.runId }}
+  labels:
+    app: stress
+    component: cpu
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: {{ add (int $.Values.cpu.durationSeconds) 120 }}
+  template:
+    metadata:
+      labels:
+        app: stress
+        component: cpu
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 5
+      nodeSelector:
+        kubernetes.io/hostname: {{ $node }}
+      securityContext:
+        {{- include "stress.podSecurityContext" $ | nindent 8 }}
+      containers:
+        - name: stress-ng
+          image: {{ include "stress.image" $ }}
+          command:
+            - stress-ng
+            - --cpu
+            - {{ $.Values.cpu.workers | quote }}
+            - --cpu-method
+            - {{ $.Values.cpu.method | quote }}
+            - --timeout
+            - {{ printf "%ds" (int $.Values.cpu.durationSeconds) | quote }}
+            - --metrics
+          securityContext:
+            {{- include "stress.containerSecurityContext" $ | nindent 12 }}
+          resources:
+            requests:
+              {{- toYaml $.Values.cpu.resources.requests | nindent 14 }}
+            limits:
+              cpu: {{ $.Values.cpu.workers | quote }}
+              {{- toYaml $.Values.cpu.resources.limits | nindent 14 }}
+{{- end }}
+{{- else }}
+---
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: stress-cpu
+  labels:
+    app: stress
+    component: cpu
+spec:
+  selector:
+    matchLabels:
+      app: stress
+      component: cpu
+  template:
+    metadata:
+      labels:
+        app: stress
+        component: cpu
+    spec:
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 5
+      affinity:
+        {{- include "stress.nodeAffinity" .Values.cpu.nodes | nindent 8 }}
+      securityContext:
+        {{- include "stress.podSecurityContext" . | nindent 8 }}
+      containers:
+        - name: stress-ng
+          image: {{ include "stress.image" . }}
+          command:
+            - stress-ng
+            - --cpu
+            - {{ .Values.cpu.workers | quote }}
+            - --cpu-method
+            - {{ .Values.cpu.method | quote }}
+            - --timeout
+            - "0"
+          securityContext:
+            {{- include "stress.containerSecurityContext" . | nindent 12 }}
+          resources:
+            requests:
+              {{- toYaml .Values.cpu.resources.requests | nindent 14 }}
+            limits:
+              cpu: {{ .Values.cpu.workers | quote }}
+              {{- toYaml .Values.cpu.resources.limits | nindent 14 }}
+{{- end }}
+{{- end }}

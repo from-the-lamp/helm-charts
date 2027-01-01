@@ -1,0 +1,4 @@
+apiVersion: v2
+name: lamp-kubernetes-stress
+version: 0.0.1
+description: Switchable stress tests for cluster nodes - stress-ng CPU burn and iperf3 inter-node network load over the host and pod networks
