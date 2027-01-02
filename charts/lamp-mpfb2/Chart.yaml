@@ -1,5 +1,0 @@
-apiVersion: v2
-name: lamp-mpfb2
-description: Headless Blender MPFB2 character generation service (procedural human + clothes, GLB out) - one-off comparison against the TripoSG pipeline
-version: 0.1.0
-appVersion: "0.1.2"
