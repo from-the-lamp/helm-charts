@@ -1,5 +1,5 @@
 apiVersion: v2
 name: lamp-blender
 description: Live headless-Blender sessions for agents, exposed as an MCP server in Toolhive (one pod per session, scene stays in memory)
-version: 0.2.0
+version: 0.2.1
 appVersion: "0.2.0"

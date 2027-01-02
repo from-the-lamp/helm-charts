@@ -17,7 +17,8 @@ spec:
         - ports:
             - port: "8000"
               protocol: TCP
-  egress: []
+  egress:
+    - {}
 
 ---
 apiVersion: cilium.io/v2
@@ -41,6 +42,16 @@ spec:
     - toEntities:
         - kube-apiserver
         - world
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-system
+            k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: UDP
+            - port: "53"
+              protocol: TCP
     - toEndpoints:
         - matchLabels:
             from-the-lamp.work/blender-session: "true"
