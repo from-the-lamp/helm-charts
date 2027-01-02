@@ -1,0 +1,51 @@
+{{- if .Values.networkPolicy.enabled }}
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: {{ include "blender.fullname" . }}-session
+  labels:
+    {{- include "blender.labels" . | nindent 4 }}
+spec:
+  endpointSelector:
+    matchLabels:
+      from-the-lamp.work/blender-session: "true"
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            {{- include "blender.selectorLabels" . | nindent 12 }}
+      toPorts:
+        - ports:
+            - port: "8000"
+              protocol: TCP
+  egress: []
+
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: {{ include "blender.fullname" . }}-api
+  labels:
+    {{- include "blender.labels" . | nindent 4 }}
+spec:
+  endpointSelector:
+    matchLabels:
+      {{- include "blender.selectorLabels" . | nindent 6 }}
+  ingress:
+    # MCPRemoteProxy reaches this Service from the toolhive namespace; its
+    # proxy pod labels aren't ours to pin down here, so this allows the
+    # whole cluster rather than under- or over-matching a label we don't
+    # own. Tighten once the proxy pod's own labels are confirmed live.
+    - fromEntities:
+        - cluster
+  egress:
+    - toEntities:
+        - kube-apiserver
+        - world
+    - toEndpoints:
+        - matchLabels:
+            from-the-lamp.work/blender-session: "true"
+      toPorts:
+        - ports:
+            - port: "8000"
+              protocol: TCP
+{{- end }}

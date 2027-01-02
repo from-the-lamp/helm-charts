@@ -7,15 +7,41 @@ replicaCount: 1
 
 resources:
   requests:
-    cpu: 100m
-    memory: 512Mi
+    cpu: 250m
+    memory: 256Mi
   limits:
-    cpu: "2"
-    memory: 2Gi
+    cpu: "1"
+    memory: 512Mi
 
-env:
-  maxUploadMB: 200
-  blenderTimeoutS: 600
+sessions:
+  image:
+    repository: registry.gitlab.com/from-the-lamp/infra/docker-images/lamp-blender
+    tag: ""
+  maxSessions: 3
+  idleTimeoutS: 1800
+  lifetimeS: 28800
+  snapshotIntervalS: 180
+  podReadyTimeoutS: 60
+  resources:
+    cpuRequest: "1"
+    cpuLimit: "2"
+    memoryLimit: 4Gi
+    ephemeralLimit: 8Gi
+
+storage:
+  accessKey:
+    remoteSecretKey: ""
+    property: access_key_id
+  secretKey:
+    remoteSecretKey: ""
+    property: secret_access_key
+  endpointUrl: ""
+  region: us-west-002
+  bucket: from-the-lamp
+
+uploadPrefix: blender/in/
+snapshotPrefix: blender/jobs/
+outputPrefix: blender/out/
 
 service:
   type: ClusterIP
@@ -26,6 +52,22 @@ serviceAccount:
   create: true
   name: ""
   annotations: {}
+
+resourceQuota:
+  enabled: true
+  pods: "10"
+  requestsCpu: "6"
+  requestsMemory: 24Gi
+  limitsCpu: "12"
+  limitsMemory: 48Gi
+
+networkPolicy:
+  enabled: true
+
+externalSecrets:
+  kind: ClusterSecretStore
+  name: vault
+  refreshInterval: 1h
 
 nameOverride: ""
 fullnameOverride: ""

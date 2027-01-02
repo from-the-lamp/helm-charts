@@ -1,6 +1,6 @@
 # lamp-toolhive-mcps
 
-![Version: 0.0.113](https://img.shields.io/badge/Version-0.0.113-informational?style=flat-square)
+![Version: 0.0.114](https://img.shields.io/badge/Version-0.0.114-informational?style=flat-square)
 
 ## Values
 
@@ -47,6 +47,9 @@
 | mcp.bitbucket.enabled | bool | `false` |  |
 | mcp.bitbucket.image | string | `"registry.gitlab.com/from-the-lamp/infra/docker-images/lamp-bitbucket-mcp:latest"` |  |
 | mcp.bitbucket.mcps | list | `[]` |  |
+| mcp.blender.enabled | bool | `false` |  |
+| mcp.blender.mcpPort | int | `8000` |  |
+| mcp.blender.mcps | list | `[]` |  |
 | mcp.cao.enabled | bool | `false` |  |
 | mcp.cao.image | string | `""` |  |
 | mcp.cao.mcps | list | `[]` |  |

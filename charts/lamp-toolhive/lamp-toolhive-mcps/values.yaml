@@ -505,6 +505,18 @@ mcp:
     image: europe-central2-docker.pkg.dev/common-infra-4585/docker-images/gcloud-mcp:0.1.0
     mcps: []
 
+  # blender proxies the lamp-blender API Deployment/Service (its own chart,
+  # deployed as apps/the-lamp/platform/blender) instead of running a backend
+  # here - same MCPRemoteProxy shape as playwright, but with no deployment/
+  # service of its own in this chart.
+  blender:
+    enabled: false
+    mcpPort: 8000
+    mcps: []
+    # - name: blender
+    #   serviceName: blender
+    #   namespace: blender
+
   # remote proxies an externally-hosted MCP server (MCPRemoteProxy) instead of
   # running one in-cluster, so there is no `image` at the type level.
   remote:

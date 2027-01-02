@@ -1,0 +1,22 @@
+{{- if .Values.mcp.blender.enabled }}
+{{- range $item := .Values.mcp.blender.mcps }}
+{{- if ne $item.enabled false }}
+---
+apiVersion: toolhive.stacklok.dev/v1beta1
+kind: MCPRemoteProxy
+metadata:
+  name: mcp-{{ $item.name }}
+spec:
+  remoteUrl: {{ $item.remoteUrl | default (printf "http://%s.%s.svc.cluster.local:%d/mcp" $item.serviceName (default $item.serviceName $item.namespace) ($.Values.mcp.blender.mcpPort | int)) }}
+  allowPrivateEndpoint: true
+  groupRef:
+    name: {{ $item.groupRef | default $.Values.mcp.defaults.groupRef }}
+  {{- include "lamp-toolhive-mcps.proxySpread" (dict "name" "mcpremoteproxy") | nindent 2 }}
+  proxyPort: 8080
+  {{- with ($item.authzConfigRef | default $.Values.mcp.defaults.authzConfigRef) }}
+  authzConfigRef:
+    name: {{ . }}
+  {{- end }}
+{{- end }}
+{{- end }}
+{{- end }}

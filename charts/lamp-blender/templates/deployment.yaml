@@ -24,30 +24,70 @@ spec:
         seccompProfile:
           type: RuntimeDefault
       containers:
-        - name: blender
+        - name: blender-api
           image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
           imagePullPolicy: {{ .Values.image.pullPolicy }}
+          command: ["python3", "server.py"]
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
             capabilities:
               drop: ["ALL"]
           env:
-            - name: MAX_UPLOAD_MB
-              value: {{ .Values.env.maxUploadMB | quote }}
-            - name: BLENDER_TIMEOUT_S
-              value: {{ .Values.env.blenderTimeoutS | quote }}
+            - name: PORT
+              value: "8000"
+            - name: POD_NAMESPACE
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.namespace
+            - name: SESSION_IMAGE
+              value: "{{ .Values.sessions.image.repository }}:{{ .Values.sessions.image.tag | default .Chart.AppVersion }}"
+            - name: MAX_SESSIONS
+              value: {{ .Values.sessions.maxSessions | quote }}
+            - name: IDLE_TIMEOUT_S
+              value: {{ .Values.sessions.idleTimeoutS | quote }}
+            - name: LIFETIME_S
+              value: {{ .Values.sessions.lifetimeS | quote }}
+            - name: SNAPSHOT_INTERVAL_S
+              value: {{ .Values.sessions.snapshotIntervalS | quote }}
+            - name: POD_READY_TIMEOUT_S
+              value: {{ .Values.sessions.podReadyTimeoutS | quote }}
+            - name: CPU_REQUEST
+              value: {{ .Values.sessions.resources.cpuRequest | quote }}
+            - name: CPU_LIMIT
+              value: {{ .Values.sessions.resources.cpuLimit | quote }}
+            - name: MEMORY_LIMIT
+              value: {{ .Values.sessions.resources.memoryLimit | quote }}
+            - name: EPHEMERAL_LIMIT
+              value: {{ .Values.sessions.resources.ephemeralLimit | quote }}
+            - name: UPLOAD_PREFIX
+              value: {{ .Values.uploadPrefix | quote }}
+            - name: SNAPSHOT_PREFIX
+              value: {{ .Values.snapshotPrefix | quote }}
+            - name: OUTPUT_PREFIX
+              value: {{ .Values.outputPrefix | quote }}
+            - name: S3_ENDPOINT_URL
+              value: {{ required "storage.endpointUrl must be set" .Values.storage.endpointUrl | quote }}
+            - name: S3_REGION
+              value: {{ .Values.storage.region | quote }}
+            - name: S3_BUCKET
+              value: {{ .Values.storage.bucket | quote }}
+            - name: AWS_ACCESS_KEY_ID
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "blender.fullname" . }}
+                  key: AWS_ACCESS_KEY_ID
+            - name: AWS_SECRET_ACCESS_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "blender.fullname" . }}
+                  key: AWS_SECRET_ACCESS_KEY
           ports:
             - name: http
               containerPort: 8000
               protocol: TCP
           readinessProbe:
-            httpGet:
-              path: /healthz
-              port: http
-          livenessProbe:
-            httpGet:
-              path: /healthz
+            tcpSocket:
               port: http
           resources:
             {{- toYaml .Values.resources | nindent 12 }}
@@ -55,7 +95,7 @@ spec:
             - name: tmp
               mountPath: /tmp
             - name: home
-              mountPath: /home/app
+              mountPath: /home/appuser
       volumes:
         - name: tmp
           emptyDir: {}
